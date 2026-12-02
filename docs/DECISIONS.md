@@ -2,6 +2,19 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-01 · Pendientes de la auditoría que no necesitan dispositivo
+
+### D54. Sin `AppResult`/`DataError` común `[Propuesta]`
+ARQ-03 pide un resultado común para los errores de datos. BestID no tiene red: todo pasa por Room, DataStore y
+archivos locales. Por eso cada caso de uso devuelve su propio resultado sellado, con los errores que la pantalla sabe
+mostrar (`SavePetResult`, `ImportResult`, `VaccineError`…). Un `DataError` común solo agregaría casos que no pasan.
+Se revisa cuando `CardReader` tenga implementación (M3): la lectura sí tiene errores de red, de cuota y de
+respuesta inválida, y ahí conviene un resultado común para la lectura.
+
+### D55. Medidas de rendimiento por release `[Propuesta]`
+PERF-01: cada release anota su tamaño y su arranque en frío en `docs/RENDIMIENTO.md`, para notar a tiempo si algo
+lo empeora. El tamaño se mide al compilar; el arranque, en la sesión de pruebas en dispositivo.
+
 ## 2026-11-26 · Arreglos de la auditoría KMP
 
 Ver `docs/auditorias/2026-11-26-base-kmp.md`.

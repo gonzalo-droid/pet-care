@@ -23,3 +23,9 @@ xcuserdata/
 # Firma (nunca en el repositorio)
 *.jks
 *.keystore
+
+# Capturas y material de marketing generados (SEC-05): se regeneran y pesan mucho.
+# Los guiones y la configuración que los generan (.md, .json) sí se versionan.
+docs/capturas/
+docs/tienda/salida/
+docs/tienda/capturas/
