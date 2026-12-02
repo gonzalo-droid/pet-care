@@ -6,13 +6,15 @@ La especificación completa está en [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIG
 
 ## Estado
 
+Versión 0.6.0 (build 4), candidata a App Store y Google Play en `release/0.6.0`; la 0.5.0 está en TestFlight. Cambios por versión en [`CHANGELOG.md`](CHANGELOG.md) y tareas abiertas en [`docs/PENDIENTES.md`](docs/PENDIENTES.md).
+
 | Hito | Contenido | Estado |
 |---|---|---|
 | M0 | Proyecto multimódulo, design system con previews, 4 pestañas, CI Android e iOS | Hecho |
 | M1 | Mascotas (crear, editar, eliminar, varias, selector), vacunas a mano, Cartilla, Detalle, Inicio | Hecho |
 | M2 | Motor de avisos, notificaciones, Salud (cuidados y peso con gráfico) | Hecho; falta la prueba en un iPhone real |
 | M3 | Fotos: bienvenida, fotos de la cartilla, sticker, foto de la mascota, visor | Hecho en código (sin lectura automática, ver D29); falta probar en teléfonos reales |
-| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Pendiente: falta elegir la tecnología de lectura |
+| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Pendiente: falta elegir la tecnología de lectura (opciones en [`docs/M3-LECTURA.md`](docs/M3-LECTURA.md)) |
 | M4 | PDF para compartir, respaldo (exportar e importar), Ajustes | Hecho en código; falta probar Android ↔ iOS en teléfonos reales |
 | M5 | Estados vacíos y de error, accesibilidad, textos finales, fichas de tienda, beta cerrada | Hecho en código; falta la beta con 10 dueños (ver [`docs/BETA.md`](docs/BETA.md)) |
 
@@ -81,11 +83,13 @@ Reglas de dependencia:
 Requisitos: JDK 21, Android Studio (aporta el Android SDK, que Gradle necesita incluso para compilar iOS) y, para iOS, un Mac con Xcode.
 
 - **Android:** abre el proyecto en Android Studio y corre `androidApp`, o por terminal `./gradlew :androidApp:assembleDebug`.
-- **iOS:** abre `iosApp/iosApp.xcodeproj` en Xcode y corre en un simulador. La primera compilación descarga Kotlin/Native y tarda varios minutos. Para un iPhone real, completa `TEAM_ID` en `iosApp/Configuration/Config.xcconfig`.
+- **iOS:** abre `iosApp/iosApp.xcodeproj` en Xcode y corre en un simulador. La primera compilación descarga Kotlin/Native y tarda varios minutos. Para un iPhone real, copia `iosApp/Configuration/Secrets.xcconfig.example` como `Secrets.xcconfig` y completa `TEAM_ID`.
 - **Reglas del proyecto:** `.github/scripts/check-rules.sh` (colores, tamaños, textos, privacidad, dependencias).
 - **Pruebas:** `./gradlew allTests` (JVM y host de Android). En Mac, también `./gradlew iosSimulatorArm64Test`, que incluye los flujos de M1 a M4 y la prueba de accesibilidad con texto al 200 % en el simulador.
 - **Fotos en Android:** el emulador no tiene cámara real (muestra una escena virtual); para la galería, arrastra imágenes a la ventana del emulador y se guardan en Descargas.
 - **Procesado de fotos en Android** (con un emulador o teléfono conectado): `./gradlew :core:platform:connectedAndroidDeviceTest`.
+- **Flujo E2E (Maestro, Android o iOS):** con un emulador o simulador abierto, `.github/scripts/e2e.sh android` (o `ios`). Recorre bienvenida, primera mascota, Inicio y Ajustes.
+- **Hook antes de cada push:** `git config core.hooksPath .githooks` una vez por clon. Corre las reglas y las pruebas de la JVM; `git push --no-verify` lo salta.
 - **Avisos en Android de punta a punta** (emulador encendido): `.github/scripts/android-reminders-e2e.sh build/android-e2e`.
 - **Respaldo:** Ajustes → Respaldo → "Exportar respaldo" lo manda a la hoja de compartir. En el otro teléfono, "Importar respaldo" (o "Tengo un respaldo" en la Bienvenida).
 - **Avisos (debug):** Ajustes → "Probar aviso en 1 minuto" programa un aviso de prueba; cierra la app (o reinicia el teléfono) y espera.
@@ -94,4 +98,4 @@ Requisitos: JDK 21, Android Studio (aporta el Android SDK, que Gradle necesita i
 
 ## Licencias de terceros
 
-Fuente Nunito (SIL OFL) e íconos Material Symbols (Apache 2.0): ver [`docs/licenses/`](docs/licenses/).
+Fuente Nunito (SIL OFL) e íconos Material Symbols (Apache 2.0): ver [`feature/settings/src/commonMain/composeResources/files/licenses/`](feature/settings/src/commonMain/composeResources/files/licenses/), y en Ajustes → Licencias.
