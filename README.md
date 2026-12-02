@@ -6,13 +6,15 @@ La especificación completa está en [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIG
 
 ## Estado
 
+Versión 0.6.0 (build 4), candidata a App Store y Google Play en `release/0.6.0`; la 0.5.0 está en TestFlight. Cambios por versión en [`CHANGELOG.md`](CHANGELOG.md) y tareas abiertas en [`docs/PENDIENTES.md`](docs/PENDIENTES.md).
+
 | Hito | Contenido | Estado |
 |---|---|---|
 | M0 | Proyecto multimódulo, design system con previews, 4 pestañas, CI Android e iOS | Hecho |
 | M1 | Mascotas (crear, editar, eliminar, varias, selector), vacunas a mano, Cartilla, Detalle, Inicio | Hecho |
 | M2 | Motor de avisos, notificaciones, Salud (cuidados y peso con gráfico) | Hecho; falta la prueba en un iPhone real |
 | M3 | Fotos: bienvenida, fotos de la cartilla, sticker, foto de la mascota, visor | Hecho en código (sin lectura automática, ver D29); falta probar en teléfonos reales |
-| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Pendiente: falta elegir la tecnología de lectura |
+| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Pendiente: falta elegir la tecnología de lectura (opciones en [`docs/M3-LECTURA.md`](docs/M3-LECTURA.md)) |
 | M4 | PDF para compartir, respaldo (exportar e importar), Ajustes | Hecho en código; falta probar Android ↔ iOS en teléfonos reales |
 | M5 | Estados vacíos y de error, accesibilidad, textos finales, fichas de tienda, beta cerrada | Hecho en código; falta la beta con 10 dueños (ver [`docs/BETA.md`](docs/BETA.md)) |
 
