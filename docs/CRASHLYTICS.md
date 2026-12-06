@@ -8,7 +8,9 @@ reporta nada (Gradle y Xcode lo avisan con un warning).
    - Android `com.nekodojo.bestid` → descargar `google-services.json` a `androidApp/`.
    - iOS `com.nekodojo.bestid` → descargar `GoogleService-Info.plist` a `iosApp/iosApp/`.
    Los dos están en `.gitignore` y el CI revisa que no se suban.
-2. Consola → Crashlytics → "Habilitar".
+2. Crashlytics ya no tiene botón "Habilitar": el panel se activa con el primer informe (el crash de prueba).
+
+Hecho el 2026-12-05 (paso 1).
 
 Con eso:
 - Android: `assembleRelease`/`bundleRelease` aplican los plugins (y suben el mapping de R8 cuando se active).
