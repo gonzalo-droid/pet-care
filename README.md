@@ -14,7 +14,7 @@ Versión 0.6.0 (build 4), candidata a App Store y Google Play en `release/0.6.0`
 | M1 | Mascotas (crear, editar, eliminar, varias, selector), vacunas a mano, Cartilla, Detalle, Inicio | Hecho |
 | M2 | Motor de avisos, notificaciones, Salud (cuidados y peso con gráfico) | Hecho; falta la prueba en un iPhone real |
 | M3 | Fotos: bienvenida, fotos de la cartilla, sticker, foto de la mascota, visor | Hecho en código (sin lectura automática, ver D29); falta probar en teléfonos reales |
-| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Pendiente: falta elegir la tecnología de lectura (opciones en [`docs/M3-LECTURA.md`](docs/M3-LECTURA.md)) |
+| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Elegida Firebase AI Logic + Gemini (D57); falta la prueba de 10 cartillas ([`tools/m3-eval/`](tools/m3-eval/)). No entra en 0.6.0 |
 | M4 | PDF para compartir, respaldo (exportar e importar), Ajustes | Hecho en código; falta probar Android ↔ iOS en teléfonos reales |
 | M5 | Estados vacíos y de error, accesibilidad, textos finales, fichas de tienda, beta cerrada | Hecho en código; falta la beta con 10 dueños (ver [`docs/BETA.md`](docs/BETA.md)) |
 

@@ -399,7 +399,7 @@ Especie propuesta: perro para los siete primeros, gato para calicivirus, rinotra
 3. `CardReader` las envía al modelo con las instrucciones y el esquema de respuesta.
 4. La respuesta se valida en común (sección 9) y se muestra en O4. Nada se guarda hasta "Guardar".
 
-### Opción elegida: Firebase AI Logic con Gemini `[Propuesta]`
+### Opción elegida: Firebase AI Logic con Gemini `[Decidido por Gonzalo, D57]`
 - La app llama a Gemini directamente con el SDK de Firebase AI Logic, sin servidor propio. La clave no vive en la app: Firebase la gestiona.
 - Firebase AI Logic tiene SDK oficial para Android (Kotlin) e iOS (Swift), pero no para KMP. Se usa detrás de la interfaz común `CardReader`, con una implementación por plataforma. Existe una librería KMP de la comunidad (`firebase-ai-kmp`), pero es experimental (versión 0.4) y no se usa en producción.
 - App Check es obligatorio: desde el 2 de noviembre de 2026 Firebase lo exige para usar Firebase AI Logic. Android usa Play Integrity e iOS usa App Attest.
