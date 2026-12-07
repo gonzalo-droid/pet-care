@@ -4,7 +4,7 @@
 
 Última actualización: [fecha]
 
-BestID es una app para llevar la cartilla de vacunación de tu mascota. La responsable es [nombre o razón social de Gonzalo], con domicilio en [dirección], contacto: [correo].
+BestID es una app para llevar la cartilla de vacunación de tu mascota. La responsable es [nombre o razón social de Gonzalo], con domicilio en [dirección], contacto: nekodojo.apps@gmail.com.
 
 ## Qué datos guarda la app
 
@@ -52,7 +52,7 @@ Como todo queda en tu teléfono, tú controlas tus datos:
 - Puedes borrarlo todo en Ajustes → "Borrar todos los datos".
 - Al desinstalar la app, se borran sus datos del teléfono.
 
-Para ejercer tus derechos de acceso, rectificación, cancelación y oposición, o para cualquier consulta, escríbenos a [correo].
+Para ejercer tus derechos de acceso, rectificación, cancelación y oposición, o para cualquier consulta, escríbenos a nekodojo.apps@gmail.com.
 
 ## Salud de tu mascota
 

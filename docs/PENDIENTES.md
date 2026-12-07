@@ -14,7 +14,6 @@ Release abierta: `release/0.6.0` (D50). No se cierra hasta que estén las de **A
 - [ ] **PUB-15 / NEK-01 / NEK-02 — Política, términos y descarga en neko-dojo:** páginas hechas en la rama
   `feat/bestid-pages` de neko-dojo (inicio, `privacy`, `terms`, `support`, `download` y la redirección de
   `/apps/bestid/descargar`). Falta publicarlas y la asesoría legal (sección 14) del texto de privacidad.
-- [ ] **Correo de contacto:** confirmar `contacto@gondroid.dev` en `AppLinks.kt` o cambiarlo por uno de Nekodojo.
 - [ ] **TAB-02 — Prueba en iPad** (letra grande, horizontal, Stage Manager) y **DOC-04 — capturas de tienda**,
   también las de iPad 13".
 - [ ] **SEC-04 — Respaldo de llaves:** completar la tabla de `docs/BETA.md` (sección 6).
