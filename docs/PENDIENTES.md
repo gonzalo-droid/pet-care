@@ -8,22 +8,21 @@ Release abierta: `release/0.6.0` (D50). No se cierra hasta que estén las de **A
 
 ## Alta (antes de cerrar 0.6.0)
 
-- [ ] **Firebase (D48):** apps Android e iOS `com.nekodojo.bestid` registradas en `bestid-c931a` y archivos en
-  `androidApp/` e `iosApp/iosApp/` (2026-12-05; `assembleRelease` compila con ellos). Falta el crash de prueba en
-  Android y en iOS (`docs/CRASHLYTICS.md`): el panel de Crashlytics se activa con el primer informe.
-- [ ] **PUB-15 / NEK-01 / NEK-02 — Política, términos y descarga en neko-dojo:** páginas hechas en la rama
-  `feat/bestid-pages` de neko-dojo (inicio, `privacy`, `terms`, `support`, `download` y la redirección de
-  `/apps/bestid/descargar`). Falta publicarlas y la asesoría legal (sección 14) del texto de privacidad.
-- [ ] **TAB-02 — Prueba en iPad** (letra grande, horizontal, Stage Manager) y **DOC-04 — capturas de tienda**,
-  también las de iPad 13".
+- [ ] **Crashlytics:** el crash de prueba salió de Android e iOS el 2026-12-07 (respuesta 200 del servidor). Falta
+  ver en la consola de Firebase que el panel se activó con los dos informes.
+- [ ] **Asesoría legal (sección 14):** la política y los términos ya están publicados en
+  https://nekodojo.app/apps/bestid/privacy y `/terms` sin revisión legal. Llevar también que con M3 las fotos de
+  la cartilla saldrán del teléfono (D57).
+- [ ] **TAB-02 — iPad en horizontal y con Stage Manager.** En vertical y con la letra más grande ya se revisó en el
+  simulador de iPad Pro 13" (2026-12-07): contenido centrado a 720 dp, sin cortes. Girar el simulador necesita el
+  permiso del panel de simuladores del escritorio.
 - [ ] **SEC-04 — Respaldo de llaves:** completar la tabla de `docs/BETA.md` (sección 6).
-- [ ] **M3 — Elegir la tecnología de lectura de la cartilla** (D4, D29, sección 10) y hacer la prueba con 10
-  cartillas reales. Opciones, recomendación y lo que hace falta de Gonzalo: [M3-LECTURA.md](M3-LECTURA.md).
+- [ ] **M3 — Prueba de 10 cartillas** (D57, ya no bloquea 0.6.0): faltan de Gonzalo las cartillas con su resultado
+  correcto en `testdata/private/m3/`, la clave de la Gemini API en `local.properties` y el nivel de pago con tope de
+  gasto. Luego `python3 tools/m3-eval/eval.py`.
 
 ## Media
 
-- [ ] **COD-07 — Commits con atribución de IA.** 63 commits (13 y 14 nov.) llevan `Co-Authored-By: Claude`.
-  Decidir si se reescribe `main` (repo privado, force-push) o se deja anotado.
 - [ ] **AJU-05 en iOS:** cuando haya ficha pública, abrir `itms-apps://…/id<ID>?action=write-review` en lugar
   del aviso nativo (`ExternalActions.ios.kt`).
 - [ ] **Pruebas en dispositivo (una sola sesión):**
@@ -38,8 +37,6 @@ Release abierta: `release/0.6.0` (D50). No se cierra hasta que estén las de **A
   - Que un aviso de prueba llegue en 1 minuto en Android.
   - Ver en un teléfono real las transiciones de D53 (entrar al detalle y a Ajustes, cerrar hojas).
   - Medir el arranque en frío de Android e iOS y anotarlo en `docs/RENDIMIENTO.md` (PERF-01, D55).
-- [ ] **DOC-03 — Capturas reales en el README:** hoy muestra el prototipo. Se sacan del simulador y del emulador
-  (skill `readme-format`) junto con las de tienda (DOC-04).
 - [ ] **Consolas de las tiendas:** Play App Signing (SEC-03), Data safety (PUB-10) y privacidad de App Store
   (PUB-12) según `docs/store/` (ahora declaran los informes de Crashlytics).
 - [ ] **TestFlight:** probar el build 3 en el iPhone (pestañas, onboarding, fechas, demora al escribir) e invitar a
