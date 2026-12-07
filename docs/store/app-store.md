@@ -12,8 +12,8 @@ Borrador para App Store Connect. Mercado: solo Perú (sección 20). Idioma princ
 | Categoría principal | Estilo de vida; secundaria: Medicina |
 | Precio | Gratis |
 | Clasificación por edad | 4+ |
-| URL de soporte | `[Pendiente]` |
-| URL de la política de privacidad | `[Pendiente]` URL pública con `docs/legal/politica-de-privacidad.md` |
+| URL de soporte | https://nekodojo.app/apps/bestid/support |
+| URL de la política de privacidad | https://nekodojo.app/apps/bestid/privacy |
 
 ## Texto promocional (máx. 170)
 
@@ -49,7 +49,9 @@ vacunas,mascota,perro,gato,cartilla,veterinaria,desparasitación,recordatorio,ca
 | Recurso | Tamaño | Estado |
 |---|---|---|
 | Ícono | 1024 × 1024, sin transparencia | En `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset` |
-| Capturas iPhone 6,9" | 1320 × 2868 | `[Pendiente]` desde el simulador; base en `docs/design/screens/` |
+| Capturas iPhone (pantalla mediana, obligatorio) | 1206 × 2622 | 7 en `docs/tienda/salida/ios/1206x2622/` |
+| Capturas iPhone (pantalla grande, opcional) | 1320 × 2868 | 7 en `docs/tienda/salida/ios/1320x2868/` |
+| Capturas iPad 13" | 2064 × 2752 | 6 en `docs/tienda/salida/ipad/2064x2752/` (capturas directas del simulador, sin diseño) |
 
 ## TestFlight
 
