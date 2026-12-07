@@ -7,5 +7,5 @@ internal object AppLinks {
     const val TERMS = "$BASE/terms"
     /** Redirige a la tienda de cada teléfono (AJU-04). */
     const val DOWNLOAD = "$BASE/descargar"
-    const val SUPPORT_EMAIL = "contacto@gondroid.dev"
+    const val SUPPORT_EMAIL = "nekodojo.apps@gmail.com"
 }

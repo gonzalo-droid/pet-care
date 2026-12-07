@@ -8,13 +8,12 @@ Release abierta: `release/0.6.0` (D50). No se cierra hasta que estén las de **A
 
 ## Alta (antes de cerrar 0.6.0)
 
-- [ ] **Firebase (D48):** registrar las apps Android e iOS `com.nekodojo.bestid` en `bestid-c931a`, descargar
-  `google-services.json` a `androidApp/` y `GoogleService-Info.plist` a `iosApp/iosApp/`, habilitar Crashlytics
-  y probar el crash de prueba (`docs/CRASHLYTICS.md`).
-- [ ] **PUB-15 / NEK-01 / NEK-02 — Política, términos y descarga en neko-dojo.** Tras la asesoría legal (sección 14):
-  ficha en `neko-dojo/src/content/apps.ts` y páginas `privacy`, `terms`, `support` y la ruta común
-  `/apps/[slug]/descargar`. Ajustes ya abre esas URLs (`AppLinks.kt`): deben responder 200 (PUB-06).
-- [ ] **Correo de contacto:** confirmar `contacto@gondroid.dev` en `AppLinks.kt` o cambiarlo por uno de Nekodojo.
+- [ ] **Firebase (D48):** apps Android e iOS `com.nekodojo.bestid` registradas en `bestid-c931a` y archivos en
+  `androidApp/` e `iosApp/iosApp/` (2026-12-05; `assembleRelease` compila con ellos). Falta el crash de prueba en
+  Android y en iOS (`docs/CRASHLYTICS.md`): el panel de Crashlytics se activa con el primer informe.
+- [ ] **PUB-15 / NEK-01 / NEK-02 — Política, términos y descarga en neko-dojo:** páginas hechas en la rama
+  `feat/bestid-pages` de neko-dojo (inicio, `privacy`, `terms`, `support`, `download` y la redirección de
+  `/apps/bestid/descargar`). Falta publicarlas y la asesoría legal (sección 14) del texto de privacidad.
 - [ ] **TAB-02 — Prueba en iPad** (letra grande, horizontal, Stage Manager) y **DOC-04 — capturas de tienda**,
   también las de iPad 13".
 - [ ] **SEC-04 — Respaldo de llaves:** completar la tabla de `docs/BETA.md` (sección 6).
