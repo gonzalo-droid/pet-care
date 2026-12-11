@@ -14,27 +14,23 @@ Versión 0.6.0 (build 4), candidata a App Store y Google Play en `release/0.6.0`
 | M1 | Mascotas (crear, editar, eliminar, varias, selector), vacunas a mano, Cartilla, Detalle, Inicio | Hecho |
 | M2 | Motor de avisos, notificaciones, Salud (cuidados y peso con gráfico) | Hecho; falta la prueba en un iPhone real |
 | M3 | Fotos: bienvenida, fotos de la cartilla, sticker, foto de la mascota, visor | Hecho en código (sin lectura automática, ver D29); falta probar en teléfonos reales |
-| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Pendiente: falta elegir la tecnología de lectura (opciones en [`docs/M3-LECTURA.md`](docs/M3-LECTURA.md)) |
+| M3b | Lectura automática de la cartilla (Leyendo, Revisar lectura, cola sin internet) | Elegida Firebase AI Logic + Gemini (D57); falta la prueba de 10 cartillas ([`tools/m3-eval/`](tools/m3-eval/)). No entra en 0.6.0 |
 | M4 | PDF para compartir, respaldo (exportar e importar), Ajustes | Hecho en código; falta probar Android ↔ iOS en teléfonos reales |
 | M5 | Estados vacíos y de error, accesibilidad, textos finales, fichas de tienda, beta cerrada | Hecho en código; falta la beta con 10 dueños (ver [`docs/BETA.md`](docs/BETA.md)) |
 
 ## Pantallas
 
-Capturas del prototipo de diseño ([`docs/design/`](docs/design/)), que la app sigue. Las capturas de la app real se generan en local al correr `./gradlew iosSimulatorArm64Test` en un Mac (quedan en `composeApp/build/ui-screenshots/`).
+Capturas de la app en un iPhone con datos de ejemplo (mascotas y personas inventadas). Las de Android y las de tienda
+se generan con `docs/tienda/guion.json` (ver [`docs/store/CAPTURAS.md`](docs/store/CAPTURAS.md)); el prototipo de
+diseño sigue en [`docs/design/`](docs/design/).
 
-| Inicio | Cartilla | Detalle de vacuna | Nueva vacuna |
-|---|---|---|---|
-| <img src="docs/design/screens/06-inicio.png" width="200" alt="Inicio"> | <img src="docs/design/screens/07-cartilla.png" width="200" alt="Cartilla"> | <img src="docs/design/screens/08-detalle-vacuna.png" width="200" alt="Detalle de vacuna"> | <img src="docs/design/screens/12-nueva-vacuna.png" width="200" alt="Nueva vacuna"> |
+| Inicio | Cartilla | Detalle de vacuna | Carnet |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-inicio.png" width="200" alt="Inicio"> | <img src="docs/screenshots/02-cartilla.png" width="200" alt="Cartilla"> | <img src="docs/screenshots/03-detalle.png" width="200" alt="Detalle de vacuna"> | <img src="docs/screenshots/04-mascota.png" width="200" alt="Carnet de la mascota"> |
 
-| Mascota (carnet) | Nueva mascota | Salud: cuidados | Salud: peso |
-|---|---|---|---|
-| <img src="docs/design/screens/11-mascota-carnet.png" width="200" alt="Carnet de la mascota"> | <img src="docs/design/screens/13-nueva-mascota.png" width="200" alt="Nueva mascota"> | <img src="docs/design/screens/09-salud-cuidados.png" width="200" alt="Salud: cuidados"> | <img src="docs/design/screens/10-salud-peso.png" width="200" alt="Salud: peso"> |
-
-| Bienvenida | Fotos de la cartilla | Revisar lectura | Compartir ficha |
-|---|---|---|---|
-| <img src="docs/design/screens/01-bienvenida.png" width="200" alt="Bienvenida"> | <img src="docs/design/screens/02-fotos-cartilla.png" width="200" alt="Fotos de la cartilla"> | <img src="docs/design/screens/04-revisar-lectura.png" width="200" alt="Revisar lectura"> | <img src="docs/design/screens/14-compartir-ficha.png" width="200" alt="Compartir ficha"> |
-
-Componentes y tokens: [`docs/design/screens/15-componentes.png`](docs/design/screens/15-componentes.png).
+| Salud: cuidados | Salud: peso | Compartir ficha |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/05-salud.png" width="200" alt="Salud: cuidados"> | <img src="docs/screenshots/06-peso.png" width="200" alt="Salud: peso"> | <img src="docs/screenshots/07-compartir.png" width="200" alt="Compartir ficha"> |
 
 ## Stack
 

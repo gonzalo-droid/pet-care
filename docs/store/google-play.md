@@ -11,8 +11,8 @@ Borrador para Google Play Console. Mercado: solo Perú (sección 20). Idioma: es
 | Categoría | Estilo de vida (alternativa: Medicina) |
 | Precio | Gratis, sin anuncios ni compras dentro de la app |
 | Público objetivo | Mayores de 18 años (dueños de mascotas) |
-| Correo de contacto | `[Pendiente]` correo de soporte de Gonzalo |
-| Política de privacidad | `[Pendiente]` URL pública con el texto de `docs/legal/politica-de-privacidad.md` |
+| Correo de contacto | nekodojo.apps@gmail.com |
+| Política de privacidad | https://nekodojo.app/apps/bestid/privacy |
 
 ## Descripción breve (máx. 80)
 
@@ -67,9 +67,9 @@ Revisar de nuevo cuando se agregue la lectura de la cartilla con un servicio ext
 
 | Recurso | Tamaño | Estado |
 |---|---|---|
-| Ícono | 512 × 512 PNG | `[Pendiente]` exportar desde el ícono adaptativo de `androidApp/src/main/res` |
-| Gráfico de funciones | 1024 × 500 | `[Pendiente]` |
-| Capturas de teléfono | 2 a 8, 1080 × 1920 o más | Base: `docs/design/screens/` (Inicio, Cartilla, Detalle, Fotos de la cartilla, Compartir ficha, Carnet) |
+| Ícono | 512 × 512 PNG | `docs/tienda/salida/play/icono-512.png` (del ícono de 1024) |
+| Gráfico de funciones | 1024 × 500 | `docs/tienda/salida/play/grafico-1024x500.png` |
+| Capturas de teléfono | 2 a 8, 1080 × 1920 o más | 7 en `docs/tienda/salida/play/1080x1920/` (ver `CAPTURAS.md`) |
 
 ## Prueba interna
 

@@ -2,6 +2,23 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-07 · Cierre de pendientes de 0.6.0
+
+### D56. Los commits viejos con atribución de IA se quedan como están `[Decidido por Gonzalo]`
+COD-07: 63 commits del 13 y 14 de noviembre llevan `Co-Authored-By: Claude`. No se reescribe `main`: cambiaría
+todos los hashes, obligaría a un force-push en `main` y en `release/0.6.0` y rompería los otros clones. Desde
+entonces ningún commit ni PR lleva atribución de IA.
+
+### D57. Lectura de la cartilla con Firebase AI Logic + Gemini `[Decidido por Gonzalo]`
+Cierra D4 y D29 con la opción A de `docs/M3-LECTURA.md`: una implementación de `CardReader` por plataforma con el
+SDK de Firebase AI Logic (Android en Kotlin, iOS en Swift), App Check (Play Integrity y App Attest) y la cola sin
+internet de la sección 4. Antes de escribir O3 y O4 se corre la prueba de 10 cartillas
+(`tools/m3-eval/`): exactitud por campo ≥ 85 % y 0 datos inventados. Si no alcanza, se prueba otro proveedor
+(opción B) o el escaneo sale como beta. M3b no entra en 0.6.0: esta versión sale con la carga a mano.
+Hace falta de Gonzalo: las 10 cartillas con su resultado correcto en `testdata/private/`, la clave de la Gemini
+API en `local.properties`, el nivel de pago con tope de gasto y llevar a la asesoría legal que las fotos salen del
+teléfono para leerse.
+
 ## 2026-12-01 · Pendientes de la auditoría que no necesitan dispositivo
 
 ### D54. Sin `AppResult`/`DataError` común `[Propuesta]`

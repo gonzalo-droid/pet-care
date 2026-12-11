@@ -1,5 +1,7 @@
 # M3: cómo leer la cartilla (opciones para decidir)
 
+**Decidido el 2026-12-07: opción A (D57).** El script de la prueba de 10 cartillas está en `tools/m3-eval/`.
+
 Documento para tomar la decisión pendiente de D4 y D29 (sección 10 de `SYSTEM_DESIGN.md`). No cambia código.
 Fecha: 2026-12-01. Las cifras de precios y las capacidades cambian seguido: lo marcado `[Verificar]` se confirma en
 la documentación oficial el día que se decida.
@@ -53,8 +55,8 @@ la documentación oficial el día que se decida.
 1. Juntas 10 cartillas reales (perros y gatos, distintas veterinarias, al menos 3 con letra a mano difícil) y las
    pones en `testdata/private/` (regla 7, no van al repositorio).
 2. Escribes a mano el resultado correcto de cada una (lo que una persona leería), en el mismo JSON de la sección 10.
-3. Un script en la Mac manda cada cartilla a 2 modelos con el prompt de la sección 10. El script lo armo yo y usa la
-   misma clave de Gemini del proyecto. Por ejemplo, un Gemini Flash y un Gemini Pro.
+3. `tools/m3-eval/eval.py` manda cada cartilla a 2 modelos con el prompt de la sección 10, con la clave de Gemini
+   del proyecto. Por ejemplo, un Gemini Flash y un Gemini Pro.
 4. Se mide por modelo:
    - **Exactitud por campo:** campos iguales al resultado correcto sobre el total.
    - **Inventados:** campos con valor cuando el correcto era `null`. Tiene que ser 0: es lo que rompe la regla 5.

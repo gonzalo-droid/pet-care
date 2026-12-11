@@ -1,0 +1,42 @@
+{
+  "app": "BestID",
+  "tiendas": ["play", "ios"],
+  "marca": {
+    "claro": "#FBF6EC",
+    "oscuro": "#1F3F37",
+    "acento": "#2F7D68",
+    "acentoSobreOscuro": "#8FD3BE",
+    "detalle": "#FFE0CC",
+    "fuenteTitulo": "../../core/designsystem/src/commonMain/composeResources/font/nunito_extrabold.ttf",
+    "icono": "../../iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png"
+  },
+  "laminas": [
+    {"tipo": "portada", "fondo": "claro", "etiqueta": "01 · Avisos",
+     "titular": "Su próxima vacuna,\n*sin olvidos*",
+     "sub": "Te avisa una semana antes, un día antes y el mismo día.",
+     "captura": {"play": "capturas/android-a-inicio.png", "ios": "capturas/ios-a-inicio.png"}},
+    {"tipo": "dos-telefonos", "fondo": "oscuro", "etiqueta": "02 · Cartilla",
+     "titular": "Toda su cartilla\n*en tu bolsillo*",
+     "sub": "Cada vacuna con su fecha, lote y veterinaria.",
+     "captura": {"play": "capturas/android-b-cartilla.png", "ios": "capturas/ios-b-cartilla.png"},
+     "captura2": {"play": "capturas/android-g-detalle.png", "ios": "capturas/ios-g-detalle.png"}},
+    {"tipo": "telefono-abajo", "fondo": "claro", "etiqueta": "03 · Cuidados",
+     "titular": "Desparasitaciones\n*al día*",
+     "sub": "Los avisos llegan aunque no tengas internet.",
+     "captura": {"play": "capturas/android-c-salud.png", "ios": "capturas/ios-c-salud.png"}},
+    {"tipo": "destacado", "fondo": "oscuro", "etiqueta": "04 · Peso",
+     "titular": "Mira cómo\n*crece*",
+     "captura": {"play": "capturas/android-f-peso.png", "ios": "capturas/ios-f-peso.png"},
+     "zona": {"play": [61, 744, 1158, 1015], "ios": [64, 775, 1078, 1008]}},
+    {"tipo": "telefono-abajo", "fondo": "claro", "etiqueta": "05 · Carnet",
+     "titular": "Su carnet,\n*siempre a mano*",
+     "captura": {"play": "capturas/android-d-mascota.png", "ios": "capturas/ios-d-mascota.png"}},
+    {"tipo": "telefono-arriba", "fondo": "oscuro", "etiqueta": "06 · Compartir",
+     "titular": "Su ficha en PDF\n*por WhatsApp*",
+     "sub": "Para el veterinario o la guardería.",
+     "captura": {"play": "capturas/android-e-compartir.png", "ios": "capturas/ios-e-compartir.png"}},
+    {"tipo": "lista", "fondo": "claro", "titular": "*Y además*",
+     "items": ["Sin cuenta", "Datos en tu teléfono", "Respaldo en un archivo", "Varias mascotas"]}
+  ],
+  "grafico": {"titular": "BestID", "sub": "La cartilla de vacunas de tu mascota, con avisos."}
+}
