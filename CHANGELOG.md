@@ -18,6 +18,8 @@ Primera versión candidata al App Store y a Google Play (`release/0.6.0`).
   la persona (D48).
 
 ### Cambiado
+- La ficha en PDF ahora es un reporte de salud: suma las desparasitaciones y otros cuidados, y el peso viene
+  marcado (D58).
 - Android: la versión de tienda pesa menos (de 17 a 7 MB).
 - Android: entrar al detalle de una vacuna, a un formulario o a Ajustes se ve más rápido y limpio, sin las dos
   pantallas encimadas (D53).

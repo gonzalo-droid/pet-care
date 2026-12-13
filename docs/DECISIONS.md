@@ -2,6 +2,14 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-13 · Ficha de salud
+
+### D58. La ficha en PDF incluye los cuidados y el peso `[Decidido por Gonzalo]`
+Cambia las casillas de D34. La ficha es el reporte de salud de la mascota: suma una tabla de desparasitaciones y
+otros cuidados (cuidado, última vez, próxima) y "Historial de peso" pasa a estar marcado por defecto. Todo se puede
+desmarcar. "Nombre del tutor" sigue sin marcar y la dirección nunca va. El encabezado del PDF pasa de "Ficha de
+vacunas" a "Ficha de salud". Una sección sin datos no aparece.
+
 ## 2026-12-07 · Cierre de pendientes de 0.6.0
 
 ### D56. Los commits viejos con atribución de IA se quedan como están `[Decidido por Gonzalo]`
@@ -118,6 +126,7 @@ Cumple D26: "Probar aviso en 1 minuto" y el catálogo de componentes se ven en A
 ## 2026-11-14 · M4
 
 ### D34. Qué incluye la ficha en PDF: se sigue el prototipo `[Propuesta, revisar]`
+Casillas por defecto cambiadas en D58.
 La sección 12 permite incluir propietario y dirección si se marcan. El prototipo (captura 14) es más estricto y es lo que se implementó: la dirección **nunca** va en la ficha, solo se puede marcar el nombre del tutor. Casillas: "Vacunas con lote y fecha" y "Fotos de la cartilla" marcadas; "Historial de peso" y "Nombre del tutor" sin marcar. Cumple el criterio de M4 (sin dirección por defecto).
 
 ### D35. Reprogramar todos los avisos al arrancar `[Propuesta]`

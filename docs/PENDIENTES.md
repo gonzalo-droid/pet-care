@@ -23,6 +23,8 @@ Release abierta: `release/0.6.0` (D50). No se cierra hasta que estén las de **A
 
 ## Media
 
+- [ ] **Capturas de "Compartir ficha":** la pantalla cambió (D58). Rehacer la 06 de las tiendas (Android, iPhone y
+  iPad, ver `docs/store/CAPTURAS.md`) y `docs/screenshots/07-compartir.png` del README.
 - [ ] **AJU-05 en iOS:** cuando haya ficha pública, abrir `itms-apps://…/id<ID>?action=write-review` en lugar
   del aviso nativo (`ExternalActions.ios.kt`).
 - [ ] **Pruebas en dispositivo (una sola sesión):**
