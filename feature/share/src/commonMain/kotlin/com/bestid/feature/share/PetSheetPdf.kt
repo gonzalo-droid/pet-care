@@ -1,6 +1,7 @@
 package com.bestid.feature.share
 
 import com.bestid.core.domain.share.PetSheet
+import com.bestid.core.model.CareKind
 import com.bestid.core.model.DatePrecision
 import com.bestid.core.platform.pdf.PdfBlock
 import com.bestid.core.platform.pdf.PdfColors
@@ -15,8 +16,11 @@ import com.bestid.feature.share.resources.pdf_birth
 import com.bestid.feature.share.resources.pdf_birth_approx
 import com.bestid.feature.share.resources.pdf_brand
 import com.bestid.feature.share.resources.pdf_breed
+import com.bestid.feature.share.resources.pdf_col_care
 import com.bestid.feature.share.resources.pdf_col_date
 import com.bestid.feature.share.resources.pdf_col_expiry
+import com.bestid.feature.share.resources.pdf_col_last
+import com.bestid.feature.share.resources.pdf_col_next
 import com.bestid.feature.share.resources.pdf_col_product
 import com.bestid.feature.share.resources.pdf_col_types
 import com.bestid.feature.share.resources.pdf_col_vet
@@ -30,6 +34,7 @@ import com.bestid.feature.share.resources.pdf_next_unconfirmed
 import com.bestid.feature.share.resources.pdf_no_vaccines
 import com.bestid.feature.share.resources.pdf_owner
 import com.bestid.feature.share.resources.pdf_page
+import com.bestid.feature.share.resources.pdf_section_care
 import com.bestid.feature.share.resources.pdf_section_data
 import com.bestid.feature.share.resources.pdf_section_next
 import com.bestid.feature.share.resources.pdf_section_vaccines
@@ -40,8 +45,8 @@ import com.bestid.feature.share.resources.pdf_vaccine_fallback
 import org.jetbrains.compose.resources.getString
 
 /**
- * Ficha en PDF (sección 12): encabezado con foto y datos, próxima dosis, tabla de vacunas, peso
- * (si se marcó) y fotos de la cartilla en páginas siguientes (si se marcó). Nunca la dirección.
+ * Ficha en PDF (sección 12): encabezado con foto y datos, próxima dosis y, según lo marcado, tablas
+ * de vacunas, cuidados y peso, y fotos de la cartilla en páginas siguientes. Nunca la dirección.
  */
 internal suspend fun PetSheet.toPdf(colors: PdfColors, photoPath: (String) -> String): PdfDocumentSpec {
     val blocks = mutableListOf<PdfBlock>()
@@ -109,6 +114,21 @@ internal suspend fun PetSheet.toPdf(colors: PdfColors, photoPath: (String) -> St
         )
     } else if (cardPhotos.isEmpty()) {
         blocks += PdfBlock.Paragraph(getString(Res.string.pdf_no_vaccines))
+    }
+
+    if (care.isNotEmpty()) {
+        blocks += PdfBlock.Section(getString(Res.string.pdf_section_care))
+        blocks += PdfBlock.Table(
+            headers = listOf(getString(Res.string.pdf_col_care), getString(Res.string.pdf_col_last), getString(Res.string.pdf_col_next)),
+            rows = care.map { task ->
+                listOf(
+                    task.title?.takeIf { task.kind == CareKind.OTHER } ?: getString(task.kind.label()),
+                    task.lastDate?.formatLongText().orEmpty(),
+                    task.nextDate?.formatLongText().orEmpty(),
+                )
+            },
+            weights = listOf(2f, 1f, 1f),
+        )
     }
 
     if (weights.isNotEmpty()) {

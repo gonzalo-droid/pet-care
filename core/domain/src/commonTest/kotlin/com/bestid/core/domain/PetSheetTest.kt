@@ -3,20 +3,26 @@ package com.bestid.core.domain
 import com.bestid.core.domain.catalog.VaccineCatalog
 import com.bestid.core.domain.share.BuildPetSheet
 import com.bestid.core.domain.share.SheetOptions
+import com.bestid.core.domain.usecase.CareDraft
 import com.bestid.core.domain.usecase.DeleteVaccineRecord
 import com.bestid.core.domain.usecase.ImportPhotos
 import com.bestid.core.domain.usecase.PetDraft
+import com.bestid.core.domain.usecase.SaveCareResult
+import com.bestid.core.domain.usecase.SaveCareTask
 import com.bestid.core.domain.usecase.SavePet
 import com.bestid.core.domain.usecase.SavePetResult
 import com.bestid.core.domain.usecase.SaveVaccineRecord
 import com.bestid.core.domain.usecase.SaveVaccineResult
 import com.bestid.core.domain.usecase.SaveWeight
 import com.bestid.core.domain.usecase.VaccineDraft
+import com.bestid.core.model.CareKind
+import com.bestid.core.model.IntervalUnit
 import com.bestid.core.model.Species
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -28,11 +34,12 @@ class PetSheetTest {
     private val records = FakeRecordRepository()
     private val types = FakeTypeRepository(VaccineCatalog.seed)
     private val vets = FakeVetRepository()
+    private val care = FakeCareRepository()
     private val weights = FakeWeightRepository()
     private val photos = FakePhotoRepository()
     private val saveVaccine = SaveVaccineRecord(records, types, vets, clock, ids)
     private val importPhotos = ImportPhotos(FakeImageProcessor(), FakePhotoFileStore(), photos, clock, ids)
-    private val build = BuildPetSheet(pets, records, types, vets, weights, photos, clock)
+    private val build = BuildPetSheet(pets, records, types, vets, care, weights, photos, clock)
 
     private suspend fun lilith(): String {
         val pet = (
@@ -51,15 +58,21 @@ class PetSheetTest {
         val deleted = (saveVaccine(VaccineDraft(petId = pet.id, petSpecies = Species.CAT, applicationDate = LocalDate(2023, 1, 1), typeIds = setOf("rabia"))) as SaveVaccineResult.Saved).record
         DeleteVaccineRecord(records, clock)(deleted.id)
         SaveWeight(weights, clock, ids)(pet.id, clock.today(), 3800)
+        assertIs<SaveCareResult.Saved>(
+            SaveCareTask(care, clock, ids)(
+                CareDraft(petId = pet.id, kind = CareKind.DEWORM_INTERNAL, lastDate = LocalDate(2025, 10, 1), intervalValue = 3, intervalUnit = IntervalUnit.MONTH, reminderEnabled = false),
+            ),
+        )
         return pet.id
     }
 
     @Test
-    fun byDefaultTheSheetHasVaccinesAndPhotosButNoOwnerAddressOrWeight() = runTest {
+    fun byDefaultTheSheetHasAllHealthDataButNoOwnerOrAddress() = runTest {
         val sheet = assertNotNull(build(lilith(), SheetOptions()))
         assertNull(sheet.pet.ownerName)
         assertNull(sheet.pet.ownerAddress)
-        assertTrue(sheet.weights.isEmpty())
+        assertEquals(listOf(3800), sheet.weights.map { it.grams })
+        assertEquals(listOf(LocalDate(2026, 1, 1)), sheet.care.map { it.nextDate })
         assertEquals(2, sheet.vaccines.size)
         // Sin repetir la página que comparten las dos vacunas.
         assertEquals(2, sheet.cardPhotos.size)
@@ -76,18 +89,19 @@ class PetSheetTest {
     }
 
     @Test
-    fun ownerNameAndWeightAreAddedWhenChosenButNeverTheAddress() = runTest {
-        val sheet = assertNotNull(build(lilith(), SheetOptions(includeOwnerName = true, includeWeight = true)))
+    fun ownerNameIsAddedWhenChosenButNeverTheAddress() = runTest {
+        val sheet = assertNotNull(build(lilith(), SheetOptions(includeOwnerName = true)))
         assertEquals("Tutor de Prueba", sheet.pet.ownerName)
         assertNull(sheet.pet.ownerAddress)
-        assertEquals(listOf(3800), sheet.weights.map { it.grams })
     }
 
     @Test
-    fun vaccinesAndPhotosCanBeLeftOut() = runTest {
-        val sheet = assertNotNull(build(lilith(), SheetOptions(includeVaccines = false, includeCardPhotos = false)))
+    fun eachPartCanBeLeftOut() = runTest {
+        val sheet = assertNotNull(build(lilith(), SheetOptions(includeVaccines = false, includeCardPhotos = false, includeCare = false, includeWeight = false)))
         assertTrue(sheet.vaccines.isEmpty())
         assertTrue(sheet.cardPhotos.isEmpty())
+        assertTrue(sheet.care.isEmpty())
+        assertTrue(sheet.weights.isEmpty())
         assertEquals(LocalDate(2026, 12, 21), sheet.nextDue?.date) // la próxima dosis sigue en la ficha
     }
 

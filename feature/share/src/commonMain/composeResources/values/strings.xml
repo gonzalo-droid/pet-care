@@ -7,6 +7,7 @@
     <string name="share_include">¿Qué incluimos?</string>
     <string name="share_vaccines">Vacunas con lote y fecha</string>
     <string name="share_card_photos">Fotos de la cartilla</string>
+    <string name="share_care">Desparasitaciones y cuidados</string>
     <string name="share_weight">Historial de peso</string>
     <string name="share_owner">Nombre del tutor</string>
     <string name="share_no_address">La dirección nunca se incluye en la ficha.</string>
@@ -21,7 +22,7 @@
     </plurals>
 
     <!-- Contenido del PDF (sección 12) -->
-    <string name="pdf_brand">BestID · Ficha de vacunas</string>
+    <string name="pdf_brand">BestID · Ficha de salud</string>
     <string name="pdf_file_name">Ficha-%1$s.pdf</string>
     <!-- Nombre de archivo cuando el de la mascota no tiene letras latinas. Sin tildes ni espacios. -->
     <string name="pdf_file_fallback">mascota</string>
@@ -46,6 +47,10 @@
     <string name="pdf_col_vet">Veterinaria</string>
     <string name="pdf_lot">lote %1$s</string>
     <string name="pdf_no_vaccines">Sin vacunas registradas.</string>
+    <string name="pdf_section_care">Desparasitaciones y cuidados</string>
+    <string name="pdf_col_care">Cuidado</string>
+    <string name="pdf_col_last">Última vez</string>
+    <string name="pdf_col_next">Próxima</string>
     <string name="pdf_section_weight">Historial de peso</string>
     <string name="pdf_col_weight">Peso</string>
     <string name="pdf_page">Cartilla, página %1$d</string>

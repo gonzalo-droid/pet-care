@@ -135,7 +135,7 @@ Cartilla → "Agregar vacuna" → "Agregar a mano" → C3 → Guardar → C1. Ob
 Salud → segmento → "+" → S2 o S3 → Guardar → S1. Guardar un cuidado con aviso activado programa los avisos.
 
 **F5. Compartir**
-Cartilla o Mascota → "Compartir" → SH1 → "Compartir PDF" → hoja del sistema. Por defecto incluye datos de la mascota y vacunas con lote y fecha. No incluye dirección ni propietario salvo que se marquen.
+Cartilla o Mascota → "Compartir" → SH1 → "Compartir PDF" → hoja del sistema. Por defecto incluye datos de la mascota, vacunas con lote y fecha, cuidados, peso y fotos de la cartilla (D58). No incluye dirección ni propietario salvo que se marquen.
 
 **F6. Respaldo**
 Ajustes → Respaldo → "Exportar" genera un archivo `.zip` y abre la hoja del sistema (Drive, Archivos, WhatsApp a uno mismo). "Importar" abre el selector de archivos, valida y combina por ID; si un registro existe en ambos lados gana el `updatedAt` más reciente.
@@ -399,7 +399,7 @@ Especie propuesta: perro para los siete primeros, gato para calicivirus, rinotra
 3. `CardReader` las envía al modelo con las instrucciones y el esquema de respuesta.
 4. La respuesta se valida en común (sección 9) y se muestra en O4. Nada se guarda hasta "Guardar".
 
-### Opción elegida: Firebase AI Logic con Gemini `[Propuesta]`
+### Opción elegida: Firebase AI Logic con Gemini `[Decidido por Gonzalo, D57]`
 - La app llama a Gemini directamente con el SDK de Firebase AI Logic, sin servidor propio. La clave no vive en la app: Firebase la gestiona.
 - Firebase AI Logic tiene SDK oficial para Android (Kotlin) e iOS (Swift), pero no para KMP. Se usa detrás de la interfaz común `CardReader`, con una implementación por plataforma. Existe una librería KMP de la comunidad (`firebase-ai-kmp`), pero es experimental (versión 0.4) y no se usa en producción.
 - App Check es obligatorio: desde el 2 de noviembre de 2026 Firebase lo exige para usar Firebase AI Logic. Android usa Play Integrity e iOS usa App Attest.
@@ -476,7 +476,7 @@ Función pura que, a partir de las vacunas con `nextDateConfirmed`, los cuidados
 
 ## 12. Compartir en PDF
 
-- Página A4 vertical: encabezado con nombre de la app, foto y datos de la mascota, tabla de vacunas (fecha, tipos, producto, lote, vencimiento, veterinaria), próximas fechas y, opcionalmente, historial de peso y fotos de la cartilla en páginas siguientes.
+- Página A4 vertical: encabezado con nombre de la app, foto y datos de la mascota, tabla de vacunas (fecha, tipos, producto, lote, vencimiento, veterinaria), próximas fechas, desparasitaciones y otros cuidados (última vez y próxima), historial de peso y fotos de la cartilla en páginas siguientes. Cada parte se puede desmarcar (D58).
 - Pie: "Generado por la app el {fecha}. Los datos fueron registrados por el dueño; verificar con la cartilla original."
 - No incluye dirección ni propietario salvo que se marquen.
 - Se genera en el teléfono, sin internet.

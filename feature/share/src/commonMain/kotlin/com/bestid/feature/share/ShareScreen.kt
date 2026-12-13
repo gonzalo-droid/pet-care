@@ -49,6 +49,7 @@ import com.bestid.feature.share.resources.pdf_file_fallback
 import com.bestid.feature.share.resources.pdf_file_name
 import com.bestid.feature.share.resources.share_button
 import com.bestid.feature.share.resources.share_card_photos
+import com.bestid.feature.share.resources.share_care
 import com.bestid.feature.share.resources.share_close
 import com.bestid.feature.share.resources.share_error
 import com.bestid.feature.share.resources.share_hint
@@ -179,9 +180,11 @@ fun ShareScreen(onClose: () -> Unit, viewModel: ShareViewModel = koinViewModel()
                     val o = state.options
                     CheckRow(stringResource(Res.string.share_vaccines), o.includeVaccines, { viewModel.setOptions(o.copy(includeVaccines = it)) })
                     HorizontalDivider(color = BestIdTheme.colors.line)
-                    CheckRow(stringResource(Res.string.share_card_photos), o.includeCardPhotos, { viewModel.setOptions(o.copy(includeCardPhotos = it)) })
+                    CheckRow(stringResource(Res.string.share_care), o.includeCare, { viewModel.setOptions(o.copy(includeCare = it)) })
                     HorizontalDivider(color = BestIdTheme.colors.line)
                     CheckRow(stringResource(Res.string.share_weight), o.includeWeight, { viewModel.setOptions(o.copy(includeWeight = it)) })
+                    HorizontalDivider(color = BestIdTheme.colors.line)
+                    CheckRow(stringResource(Res.string.share_card_photos), o.includeCardPhotos, { viewModel.setOptions(o.copy(includeCardPhotos = it)) })
                     HorizontalDivider(color = BestIdTheme.colors.line)
                     CheckRow(stringResource(Res.string.share_owner), o.includeOwnerName, { viewModel.setOptions(o.copy(includeOwnerName = it)) })
                 }
