@@ -174,8 +174,8 @@ fun SettingsScreen(
             Eyebrow(stringResource(Res.string.settings_privacy))
             Text(stringResource(Res.string.settings_privacy_body), style = BestIdTheme.typography.body)
             // AJU-01: páginas de nekodojo.app (NEK-01). Deben responder antes de cerrar la release (PUB-06).
-            TextAction(stringResource(Res.string.settings_privacy_policy), onClick = { external.openUrl(AppLinks.PRIVACY) })
-            TextAction(stringResource(Res.string.settings_terms), onClick = { external.openUrl(AppLinks.TERMS) })
+            TextAction(stringResource(Res.string.settings_privacy_policy), onClick = { external.openWebPage(AppLinks.PRIVACY) })
+            TextAction(stringResource(Res.string.settings_terms), onClick = { external.openWebPage(AppLinks.TERMS) })
         }
 
         PlainCard {

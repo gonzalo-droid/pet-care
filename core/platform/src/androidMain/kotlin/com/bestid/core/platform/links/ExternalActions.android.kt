@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -11,11 +12,10 @@ import androidx.core.net.toUri
 
 @Composable
 actual fun rememberExternalActions(): ExternalActions {
-    val context = LocalContext.current.applicationContext
+    val context = LocalContext.current
     return remember(context) { AndroidExternalActions(context) }
 }
 
-/** Intents implícitos desde el contexto de aplicación (por eso FLAG_ACTIVITY_NEW_TASK). */
 private class AndroidExternalActions(private val context: Context) : ExternalActions {
     override val deviceInfo = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
 
@@ -34,19 +34,23 @@ private class AndroidExternalActions(private val context: Context) : ExternalAct
         launch(Intent.createChooser(send, null))
     }
 
-    override fun openUrl(url: String) {
-        launch(Intent(Intent.ACTION_VIEW, url.toUri()))
+    // El extra de sesión (aunque sea nulo) es lo que pide un Custom Tab; sin navegador compatible abre el normal.
+    override fun openWebPage(url: String) {
+        val customTab = Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) }
+        launch(Intent(Intent.ACTION_VIEW, url.toUri()).putExtras(customTab), newTask = false)
     }
 
     override fun openStoreReview() {
         val pkg = context.packageName
         if (!launch(Intent(Intent.ACTION_VIEW, "market://details?id=$pkg".toUri()))) {
-            openUrl("https://play.google.com/store/apps/details?id=$pkg")
+            launch(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$pkg".toUri()))
         }
     }
 
-    private fun launch(intent: Intent): Boolean = try {
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    /** Otras apps van en su propia tarea; el Custom Tab se queda en la nuestra para volver con "atrás". */
+    private fun launch(intent: Intent, newTask: Boolean = true): Boolean = try {
+        if (newTask) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
         true
     } catch (_: ActivityNotFoundException) {
         false

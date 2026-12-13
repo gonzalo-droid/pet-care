@@ -10,6 +10,7 @@ import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.URLQueryAllowedCharacterSet
 import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
+import platform.SafariServices.SFSafariViewController
 import platform.StoreKit.SKStoreReviewController
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
@@ -38,7 +39,10 @@ private class IosExternalActions : ExternalActions {
         presenter.presentViewController(controller, animated = true, completion = null)
     }
 
-    override fun openUrl(url: String) = open(url)
+    override fun openWebPage(url: String) {
+        val nsUrl = NSURL.URLWithString(url) ?: return
+        topViewController()?.presentViewController(SFSafariViewController(uRL = nsUrl), animated = true, completion = null)
+    }
 
     // Sin el ID numérico del App Store (aún no hay ficha pública), el aviso nativo de reseña.
     // shortcut: cuando la app esté en el App Store, abrir itms-apps://apps.apple.com/app/id<ID>?action=write-review.
