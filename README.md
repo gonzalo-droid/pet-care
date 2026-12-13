@@ -6,7 +6,7 @@ La especificación completa está en [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIG
 
 ## Estado
 
-Versión 0.6.0 (build 4), candidata a App Store y Google Play en `release/0.6.0`; la 0.5.0 está en TestFlight. Cambios por versión en [`CHANGELOG.md`](CHANGELOG.md) y tareas abiertas en [`docs/PENDIENTES.md`](docs/PENDIENTES.md).
+Versión 0.6.0 (build 4), candidata a App Store y Google Play; la 0.5.0 está en TestFlight. Cambios por versión en [`CHANGELOG.md`](CHANGELOG.md) y tareas abiertas en [`docs/PENDIENTES.md`](docs/PENDIENTES.md).
 
 | Hito | Contenido | Estado |
 |---|---|---|

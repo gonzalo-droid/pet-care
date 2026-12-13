@@ -4,9 +4,9 @@ Tareas abiertas, por prioridad. Los IDs (`TAB-02`, `VER-01`…) son de la base K
 [auditorias/2026-11-26-base-kmp.md](auditorias/2026-11-26-base-kmp.md). Al cerrar una tarea, bórrala de aquí y
 anota la decisión en `DECISIONS.md` si hubo una.
 
-Release abierta: `release/0.6.0` (D50). No se cierra hasta que estén las de **Alta**.
+Se trabaja directo en `main` (D59). 0.6.0 no se publica en las tiendas hasta que estén las de **Alta**.
 
-## Alta (antes de cerrar 0.6.0)
+## Alta (antes de publicar 0.6.0)
 
 - [ ] **Crashlytics:** el crash de prueba salió de Android e iOS el 2026-12-07 (respuesta 200 del servidor). Falta
   ver en la consola de Firebase que el panel se activó con los dos informes.

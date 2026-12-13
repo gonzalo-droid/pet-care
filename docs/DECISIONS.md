@@ -2,7 +2,11 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
-## 2026-12-13 · Ficha de salud
+## 2026-12-13 · Ficha de salud, Ajustes y ramas
+
+### D59. Sin ramas `release/` hasta la primera versión pública `[Decidido por Gonzalo]`
+Reemplaza a D50. La app todavía no está en las tiendas, así que las ramas de trabajo hacen PR directo a `main`.
+El tag `v0.6.0` se pone al publicarla. Si después hace falta mantener dos versiones a la vez, se vuelve a D50.
 
 ### D58. La ficha en PDF incluye los cuidados y el peso `[Decidido por Gonzalo]`
 Cambia las casillas de D34. La ficha es el reporte de salud de la mascota: suma una tabla de desparasitaciones y
@@ -56,7 +60,7 @@ Reemplaza a D12 (Sentry) y precisa D4: la app usa Firebase solo para Crashlytics
 ### D49. iPad y tablets en 0.6.0 `[Decidido por Gonzalo]`
 Se mantiene iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). El contenido de las pantallas, la barra superior, la barra inferior y los botones al pie tienen un ancho máximo de 720 dp centrado (`BestIdSizes.contentMaxWidth`, `Modifier.centeredMaxWidth()` en los scaffolds del design system); en un teléfono no cambia nada. Las listas siguen en una columna. GIT-07 pide que iPad vaya en su propia release: 0.6.0 es la primera que se envía a revisión del App Store, así que no hay una versión publicada sin iPad. Antes de enviarla: prueba en iPad (letra grande, horizontal, Stage Manager) y capturas de iPad 13".
 
-### D50. Ramas `release/X.Y.Z` y tags desde 0.6.0 `[Decidido por Gonzalo]`
+### D50. Ramas `release/X.Y.Z` y tags desde 0.6.0 `[Reemplazada por D59]`
 Se adopta el flujo de la base (GIT-01..03): `main` solo recibe releases cerradas, con tag `vX.Y.Z`; la release abierta es `release/0.6.0` (creada desde `main`, su primer commit sube la versión) y las ramas de trabajo hacen PR a ella. El tag `v0.5.0` marca la beta que está en TestFlight (build 3).
 
 ### D51. R8 activo en el release de Android `[Propuesta]`
