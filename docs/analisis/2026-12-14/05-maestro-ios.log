@@ -1,0 +1,21 @@
+Running on BestID-QA-iPad13 - iOS 27.2 - CD814A58-CE40-4F09-9029-1554E2EEE935
+ > Flow smoke
+Launch app "com.nekodojo.bestid" with clear state... COMPLETED
+Assert that "La cartilla de tu mascota.*" is visible... COMPLETED
+Tap on "Saltar"... COMPLETED
+Tap on "Empezar sin cartilla"... COMPLETED
+Assert that "Nueva mascota" is visible... COMPLETED
+Tap on "Ej. Lilith"... COMPLETED
+Input text Toby... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Perro"... COMPLETED
+Scrolling DOWN until "Guardar mascota" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Guardar mascota"... COMPLETED
+Assert that ".*Toby.*" is visible... COMPLETED
+Tap on "Ajustes"... COMPLETED
+Assert that "Respaldo" is visible... COMPLETED
+Scrolling DOWN until "Licencias" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Licencias"... COMPLETED
+Assert that "Apache License 2.0" is visible... COMPLETED
+Assert that "SIL Open Font License 1.1" is visible... COMPLETED
+Take screenshot build/e2e/licencias... COMPLETED
