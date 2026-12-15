@@ -4,7 +4,8 @@ Tareas abiertas, por prioridad. Los IDs (`TAB-02`, `VER-01`…) son de la base K
 [auditorias/2026-11-26-base-kmp.md](auditorias/2026-11-26-base-kmp.md). Al cerrar una tarea, bórrala de aquí y
 anota la decisión en `DECISIONS.md` si hubo una.
 
-Se trabaja directo en `main` (D59). 0.6.0 no se publica en las tiendas hasta que estén las de **Alta**.
+Se trabaja directo en `main` (D59). La beta cerrada con 0.6.0 sale cuando estén las de **Alta**. Las fichas públicas
+de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
 
 ## Alta (antes de publicar 0.6.0)
 
@@ -17,9 +18,16 @@ Se trabaja directo en `main` (D59). 0.6.0 no se publica en las tiendas hasta que
   simulador de iPad Pro 13" (2026-12-07): contenido centrado a 720 dp, sin cortes. Girar el simulador necesita el
   permiso del panel de simuladores del escritorio.
 - [ ] **SEC-04 — Respaldo de llaves:** completar la tabla de `docs/BETA.md` (sección 6).
-- [ ] **M3 — Prueba de 10 cartillas** (D57, ya no bloquea 0.6.0): faltan de Gonzalo las cartillas con su resultado
-  correcto en `testdata/private/m3/`, la clave de la Gemini API en `local.properties` y el nivel de pago con tope de
-  gasto. Luego `python3 tools/m3-eval/eval.py`.
+
+## Antes del lanzamiento público (D60)
+
+- [ ] **M3 — Prueba de 10 cartillas** (D57): faltan de Gonzalo las cartillas con su resultado correcto en
+  `testdata/private/m3/`, la clave de la Gemini API en `local.properties` y el nivel de pago con tope de gasto.
+  Luego `python3 tools/m3-eval/eval.py`. Si pasa, M3b (lectura en la app) entra antes de publicar.
+- [ ] **Catálogo de vacunas validado por un veterinario** (SYSTEM_DESIGN, sección 2 y asignación por especie de la
+  sección de catálogo).
+- [ ] **Marca BestID en INDECOPI** (SYSTEM_DESIGN, secciones 2 y 20), antes de que el nombre salga en tiendas.
+- [ ] **Beta cerrada con 10 dueños** (M5): una semana sin errores bloqueantes.
 
 ## Media
 

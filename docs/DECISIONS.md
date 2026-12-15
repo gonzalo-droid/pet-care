@@ -2,6 +2,15 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-14 · Lanzamiento público
+
+### D60. El lanzamiento público espera la lectura con foto `[Decidido por Gonzalo]`
+Precisa D57. La beta cerrada (TestFlight y prueba interna de Google Play) arranca con 0.6.0 y la carga a mano.
+Las fichas públicas de App Store y Google Play salen cuando M3b pase la prueba de 10 cartillas (exactitud por campo
+≥ 85 % y 0 datos inventados): la lectura con foto es el diferenciador, y sin ella BestID se parece a cualquier otra
+app de recordatorios. Si la prueba no alcanza, se vuelve a decidir: otro proveedor (opción B), escaneo como beta o
+salir sin lectura.
+
 ## 2026-12-13 · Ficha de salud, Ajustes y ramas
 
 ### D59. Sin ramas `release/` hasta la primera versión pública `[Decidido por Gonzalo]`

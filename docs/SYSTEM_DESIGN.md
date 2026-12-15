@@ -529,6 +529,8 @@ Antes de M0 y en paralelo: ejecutar la prueba de lectura del plan de validación
 | M4 | PDF y compartir, respaldo exportar e importar, Ajustes | El PDF llega por WhatsApp sin dirección por defecto; un respaldo exportado en Android se importa en iOS y al revés |
 | M5 | Estados vacíos y de error, accesibilidad, textos finales, fichas de tienda, beta cerrada (prueba interna de Google Play y TestFlight) con 10 dueños | Sin errores bloqueantes en una semana de beta y métricas de la sección 16 registrándose |
 
+La beta cerrada de M5 puede salir con la carga a mano; las fichas públicas de las tiendas esperan a que M3 pase la prueba de 10 cartillas (D60).
+
 Cada hito incluye pruebas en `commonTest` del dominio (validaciones, motor de avisos, combinación del respaldo) y una prueba manual de los flujos en un teléfono real de cada plataforma.
 
 ### Infraestructura del equipo
