@@ -23,6 +23,7 @@ import com.bestid.core.domain.backup.ExportBackup
 import com.bestid.core.domain.backup.ImportBackup
 import com.bestid.core.domain.backup.ImportResult
 import com.bestid.core.domain.port.AppClock
+import com.bestid.core.domain.reminder.ShouldAskNotificationPermission
 import com.bestid.core.domain.usecase.ObserveLastBackup
 import com.bestid.core.navigation.BackupRoute
 import com.bestid.core.navigation.LicensesRoute
@@ -90,6 +91,8 @@ data class BackupState(
     val message: BackupMessage? = null,
     /** Respaldo listo para la hoja de compartir; la pantalla lo consume una vez. */
     val readyPath: String? = null,
+    /** Tras restaurar en un teléfono nuevo, "Continuar" pide el permiso de avisos si nunca se pidió. */
+    val askPermissionAfterRestore: Boolean = false,
 )
 
 /** Respaldo (A2): exportar a la hoja de compartir e importar desde un archivo. */
@@ -98,6 +101,7 @@ class BackupViewModel(
     private val export: ExportBackup,
     private val import: ImportBackup,
     private val clock: AppClock,
+    private val shouldAskPermission: ShouldAskNotificationPermission,
 ) : ViewModel() {
     private val local = MutableStateFlow(BackupState())
 
@@ -125,7 +129,8 @@ class BackupViewModel(
                 ImportResult.Invalid -> BackupMessage.Invalid
                 ImportResult.TooNew -> BackupMessage.TooNew
             }
-            local.update { it.copy(importing = false, message = message) }
+            val ask = message is BackupMessage.Imported && shouldAskPermission()
+            local.update { it.copy(importing = false, message = message, askPermissionAfterRestore = ask) }
         }
     }
 
@@ -133,7 +138,12 @@ class BackupViewModel(
 }
 
 @Composable
-fun BackupScreen(onClose: () -> Unit, restore: Boolean = false, viewModel: BackupViewModel = koinViewModel()) {
+fun BackupScreen(
+    onClose: () -> Unit,
+    restore: Boolean = false,
+    onAskPermission: () -> Unit = onClose,
+    viewModel: BackupViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val shareSheet = rememberShareSheet()
     val filePicker = rememberFilePicker(viewModel::importBackup)
@@ -153,7 +163,12 @@ fun BackupScreen(onClose: () -> Unit, restore: Boolean = false, viewModel: Backu
         closeIcon = BestIdIcons.ArrowBack,
         closeDescription = stringResource(Res.string.settings_back),
         bottomAction = if (restore && imported) {
-            { PrimaryButton(text = stringResource(Res.string.backup_continue), onClick = onClose) }
+            {
+                PrimaryButton(
+                    text = stringResource(Res.string.backup_continue),
+                    onClick = if (state.askPermissionAfterRestore) onAskPermission else onClose,
+                )
+            }
         } else {
             null
         },
@@ -227,6 +242,7 @@ fun NavGraphBuilder.settingsFlows(
     onOpenCatalog: () -> Unit,
     onOpenLicenses: () -> Unit,
     onDeletedAll: () -> Unit,
+    onAskPermission: () -> Unit,
 ) {
     composable<SettingsRoute> {
         SettingsScreen(
@@ -238,7 +254,9 @@ fun NavGraphBuilder.settingsFlows(
         )
     }
     composable<LicensesRoute> { LicensesScreen(onClose = onClose) }
-    composable<BackupRoute> { entry -> BackupScreen(onClose = onClose, restore = entry.toRoute<BackupRoute>().restore) }
+    composable<BackupRoute> { entry ->
+        BackupScreen(onClose = onClose, restore = entry.toRoute<BackupRoute>().restore, onAskPermission = onAskPermission)
+    }
 }
 
 val settingsModule = module {

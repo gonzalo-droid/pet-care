@@ -13,6 +13,10 @@
     <string name="settings_pm">p. m.</string>
     <string name="settings_reminder_time_dialog">¿A qué hora te avisamos?</string>
     <string name="settings_reminder_time_hint">Los avisos de vacunas y cuidados llegan a esta hora.</string>
+    <string name="settings_reminders_state">Estado</string>
+    <string name="settings_reminders_on">Activados</string>
+    <string name="settings_reminders_off">Apagados</string>
+    <string name="settings_reminders_enable">Activar avisos</string>
     <string name="settings_privacy">Privacidad</string>
     <string name="settings_privacy_body">Tus datos y fotos se guardan solo en este teléfono: BestID no tiene cuenta ni servidor. Solo salen del teléfono cuando tú compartes una ficha o exportas un respaldo. Si la app se cierra por un error, envía un informe técnico sin tus datos para poder arreglarlo.</string>
     <string name="settings_privacy_policy">Política de privacidad</string>

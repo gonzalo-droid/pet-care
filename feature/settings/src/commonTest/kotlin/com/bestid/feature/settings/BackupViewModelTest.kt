@@ -24,6 +24,7 @@ import com.bestid.core.domain.catalog.VaccineCatalog
 import com.bestid.core.domain.backup.BackupData
 import com.bestid.core.domain.port.AppInfo
 import com.bestid.core.domain.port.BackupStore
+import com.bestid.core.domain.reminder.ShouldAskNotificationPermission
 import com.bestid.core.domain.reminder.SyncReminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -76,6 +77,7 @@ class BackupViewModelTest {
             SyncReminders(pets, records, cares, types, FakeSettingsStore(), FakeScheduledRepository(), FakeScheduler(), clock) { TimeZone.UTC },
         ),
         clock = clock,
+        shouldAskPermission = ShouldAskNotificationPermission(FakeSettingsStore(), FakeScheduler()),
     )
 
     // El caso feliz de exportar lo cubre BackupTest (dominio): aquí el nombre del archivo sale de Compose

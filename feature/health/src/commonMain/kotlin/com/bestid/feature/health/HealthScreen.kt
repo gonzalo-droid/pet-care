@@ -1,5 +1,7 @@
 package com.bestid.feature.health
 
+import com.bestid.feature.health.resources.health_permission_ask_body
+import com.bestid.feature.health.resources.health_permission_enable
 import com.bestid.feature.health.resources.health_care_edit
 import com.bestid.core.ui.SaveFailedCard
 import org.jetbrains.compose.resources.painterResource
@@ -137,11 +139,19 @@ fun HealthScreen(
             )
             if (actionFailed) SaveFailedCard()
             if (segment == 0) {
-                if (state.permission == NotificationPermission.DENIED && state.cares.any { it.reminderEnabled }) {
+                val hasReminders = state.cares.any { it.reminderEnabled }
+                if (state.permission == NotificationPermission.DENIED && hasReminders) {
                     PermissionCard(
                         title = stringResource(Res.string.health_permission_title),
                         body = stringResource(Res.string.health_permission_body),
                         onOpenSettings = requester::openSettings,
+                    )
+                } else if (state.permission == NotificationPermission.NOT_DETERMINED && hasReminders) {
+                    PermissionCard(
+                        title = stringResource(Res.string.health_permission_title),
+                        body = stringResource(Res.string.health_permission_ask_body),
+                        onOpenSettings = requester::request,
+                        actionText = stringResource(Res.string.health_permission_enable),
                     )
                 }
                 CaresSection(state.cares, state.today, onOpenCare, viewModel::setReminder)
