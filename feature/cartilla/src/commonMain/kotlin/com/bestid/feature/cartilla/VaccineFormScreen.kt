@@ -59,6 +59,7 @@ import com.bestid.feature.cartilla.resources.form_error_next
 import com.bestid.feature.cartilla.resources.form_more
 import com.bestid.feature.cartilla.resources.form_new_title
 import com.bestid.feature.cartilla.resources.form_next_date
+import com.bestid.feature.cartilla.resources.form_next_date_helper
 import com.bestid.feature.cartilla.resources.form_no_pet
 import com.bestid.feature.cartilla.resources.form_save
 import com.bestid.feature.cartilla.resources.form_vet
@@ -177,6 +178,7 @@ fun VaccineFormScreen(
                     label = stringResource(Res.string.form_next_date),
                     value = state.nextDate?.formatLong(),
                     onClick = { pick(DateTarget.Next, state.nextDate ?: state.applicationDate) },
+                    helper = stringResource(Res.string.form_next_date_helper),
                     optional = true,
                     error = if (VaccineError.NextDateNotAfterApplication in state.errors) stringResource(Res.string.form_error_next) else null,
                 )

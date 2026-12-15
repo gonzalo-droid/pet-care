@@ -61,6 +61,8 @@ data class HomeState(
     val types: Map<String, VaccineType> = emptyMap(),
     /** Hay algo con aviso pero el sistema lo tiene bloqueado. */
     val remindersBlocked: Boolean = false,
+    /** Hay avisos pero nunca se pidió el permiso (por ejemplo, tocó "Ahora no"): se ofrece activarlos. */
+    val remindersNotAsked: Boolean = false,
 )
 
 /** Inicio (H1): mascota, lo próximo con días restantes, última vacuna y último peso. */
@@ -101,6 +103,7 @@ class HomeViewModel(
                             lastWeight = weights.lastOrNull(),
                             types = types.associateBy { it.id },
                             remindersBlocked = hasReminders && perm == NotificationPermission.DENIED,
+                            remindersNotAsked = hasReminders && perm == NotificationPermission.NOT_DETERMINED,
                         )
                     }
                 }

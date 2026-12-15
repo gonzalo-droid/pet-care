@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.bestid.core.domain.port.AppClock
 import com.bestid.core.domain.port.NotificationPermission
 import com.bestid.core.domain.reminder.ObserveNotificationPermission
+import com.bestid.core.domain.usecase.MarkCareDone
 import com.bestid.core.domain.reminder.ShouldAskNotificationPermission
 import com.bestid.core.domain.usecase.CareDraft
 import com.bestid.core.domain.usecase.DeleteCareTask
@@ -62,6 +63,7 @@ class HealthViewModel(
     observeCares: ObserveCareTasks,
     observeWeights: ObserveWeights,
     private val setCareReminder: SetCareReminder,
+    private val markCareDone: MarkCareDone,
     private val deleteWeight: DeleteWeight,
     private val observePermission: ObserveNotificationPermission,
     private val clock: AppClock,
@@ -72,6 +74,11 @@ class HealthViewModel(
 
     /** Falló cambiar un aviso o eliminar un peso: se muestra un aviso y el dato queda como estaba. */
     val actionFailed: StateFlow<Boolean> = _actionFailed.asStateFlow()
+
+    private val _doneCare = MutableStateFlow<CareTask?>(null)
+
+    /** Se marcó un cuidado como hecho hoy: la pantalla ofrece "Deshacer" con el cuidado como estaba. */
+    val doneCare: StateFlow<CareTask?> = _doneCare.asStateFlow()
 
     private val retryHealthState = Retry()
 
@@ -102,6 +109,21 @@ class HealthViewModel(
         viewModelScope.launch {
             _actionFailed.value = attempt { setCareReminder(careId, enabled) }.isFailure
         }
+    }
+
+    fun markDone(careId: String) {
+        viewModelScope.launch {
+            attempt { markCareDone(careId) }
+                .onSuccess { previous ->
+                    _actionFailed.value = false
+                    _doneCare.value = previous
+                }
+                .onFailure { _actionFailed.value = true }
+        }
+    }
+
+    fun doneShown() {
+        _doneCare.value = null
     }
 
     fun deleteWeight(id: String) {

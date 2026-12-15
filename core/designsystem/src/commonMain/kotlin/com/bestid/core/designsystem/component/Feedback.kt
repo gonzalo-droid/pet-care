@@ -122,13 +122,22 @@ fun ErrorState(text: String, modifier: Modifier = Modifier, onRetry: (() -> Unit
     }
 }
 
-/** Permiso denegado (cámara o avisos): explica y lleva a los ajustes del sistema. */
+/**
+ * Permiso que falta (cámara o avisos): explica y ofrece la acción. Por defecto lleva a los ajustes del
+ * sistema (permiso negado); con [actionText] la acción es otra, por ejemplo pedir el permiso de nuevo.
+ */
 @Composable
-fun PermissionCard(title: String, body: String, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+fun PermissionCard(
+    title: String,
+    body: String,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+) {
     AlertCard(modifier = modifier, icon = BestIdIcons.Notifications) {
         Text(title, style = BestIdTheme.typography.body, color = BestIdTheme.colors.alertInk)
         Text(body, style = BestIdTheme.typography.support, color = BestIdTheme.colors.alertInk)
-        SecondaryButton(text = stringResource(Res.string.ds_open_settings), onClick = onOpenSettings)
+        SecondaryButton(text = actionText ?: stringResource(Res.string.ds_open_settings), onClick = onOpenSettings)
     }
 }
 

@@ -24,13 +24,15 @@ import kotlinx.coroutines.IO
         ScheduledNotificationEntity::class,
         PhotoEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // v2 (M2): cuidados, pesos y avisos programados. Solo agrega tablas.
         AutoMigration(from = 1, to = 2),
         // v3 (M3): fotos. Solo agrega una tabla.
         AutoMigration(from = 2, to = 3),
+        // v4: microchip de la mascota. Solo agrega una columna que puede quedar vacía.
+        AutoMigration(from = 3, to = 4),
     ],
 )
 @ConstructedBy(BestIdDatabaseConstructor::class)

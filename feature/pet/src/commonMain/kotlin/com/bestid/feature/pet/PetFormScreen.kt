@@ -67,6 +67,8 @@ import com.bestid.feature.pet.resources.pet_form_breed_placeholder
 import com.bestid.feature.pet.resources.pet_form_delete
 import com.bestid.feature.pet.resources.pet_form_edit_title
 import com.bestid.feature.pet.resources.pet_form_marks
+import com.bestid.feature.pet.resources.pet_form_microchip
+import com.bestid.feature.pet.resources.pet_form_microchip_placeholder
 import com.bestid.feature.pet.resources.pet_form_marks_placeholder
 import com.bestid.feature.pet.resources.pet_form_more
 import com.bestid.feature.pet.resources.pet_form_name
@@ -218,6 +220,14 @@ fun PetFormScreen(
                 placeholder = stringResource(Res.string.pet_form_marks_placeholder),
                 optional = true,
                 kind = FieldKind.MULTILINE,
+            )
+            FormField(
+                label = stringResource(Res.string.pet_form_microchip),
+                value = state.microchip,
+                onValueChange = viewModel::onMicrochip,
+                placeholder = stringResource(Res.string.pet_form_microchip_placeholder),
+                optional = true,
+                kind = FieldKind.NUMBER,
             )
             FormField(stringResource(Res.string.pet_form_owner), state.owner, viewModel::onOwner, optional = true)
             FormField(

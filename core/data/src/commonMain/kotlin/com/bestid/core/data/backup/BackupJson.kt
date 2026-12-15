@@ -54,6 +54,8 @@ internal data class PetJson(
     val birthDate: String? = null, val birthDatePrecision: String? = null, val distinguishingMarks: String? = null,
     val ownerName: String? = null, val ownerAddress: String? = null, val photoPath: String? = null,
     val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null,
+    // Agregado en 0.6.x. Las versiones anteriores lo ignoran (ignoreUnknownKeys), así que no cambia el formato.
+    val microchip: String? = null,
 )
 
 @Serializable
@@ -102,6 +104,7 @@ internal fun BackupData.toJson() = DataJson(
         PetJson(
             it.id, it.name, it.species.name, it.breed, it.sex?.name, it.birthDate?.toString(), it.birthDatePrecision?.name,
             it.distinguishingMarks, it.ownerName, it.ownerAddress, it.photoPath, it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms(),
+            microchip = it.microchip,
         )
     },
     vets = vets.map { VetJson(it.id, it.name, it.contact, it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms()) },
@@ -133,6 +136,7 @@ internal fun DataJson.toModel() = BackupData(
             it.id, it.name, Species.valueOf(it.species), it.breed, it.sex?.let(Sex::valueOf), it.birthDate?.date(),
             it.birthDatePrecision?.let(DatePrecision::valueOf), it.distinguishingMarks, it.ownerName, it.ownerAddress,
             it.photoPath, it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant(),
+            microchip = it.microchip,
         )
     },
     vets = vets.map { Vet(it.id, it.name, it.contact, it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant()) },

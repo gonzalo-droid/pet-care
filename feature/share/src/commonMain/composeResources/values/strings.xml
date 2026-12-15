@@ -33,6 +33,7 @@
     <string name="pdf_birth">Nacimiento</string>
     <string name="pdf_birth_approx">%1$s (aproximada)</string>
     <string name="pdf_marks">Señas particulares</string>
+    <string name="pdf_microchip">Microchip</string>
     <string name="pdf_owner">Tutor</string>
     <string name="pdf_section_next">Próxima dosis</string>
     <string name="pdf_next_line">%1$s: %2$s</string>

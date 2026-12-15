@@ -184,6 +184,7 @@ fun BestIdNavHost(navController: NavHostController = rememberNavController()) {
             onOpenCatalog = { navController.navigate(ComponentCatalogRoute) },
             onOpenLicenses = { navController.navigate(LicensesRoute) },
             onDeletedAll = actions.deletedAll,
+            onAskPermission = actions.askPermission,
         )
         composable<ComponentCatalogRoute> {
             CatalogScreen(onClose = actions.back)

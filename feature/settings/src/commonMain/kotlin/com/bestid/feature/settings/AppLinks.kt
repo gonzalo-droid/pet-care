@@ -7,5 +7,7 @@ internal object AppLinks {
     const val TERMS = "$BASE/terms"
     /** Redirige a la tienda de cada teléfono (AJU-04). */
     const val DOWNLOAD = "$BASE/descargar"
+    /** Quién hace BestID: página del estudio Nekodojo. */
+    const val ABOUT_US = "https://nekodojo.app/about"
     const val SUPPORT_EMAIL = "nekodojo.apps@gmail.com"
 }

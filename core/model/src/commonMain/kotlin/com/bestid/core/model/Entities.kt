@@ -24,6 +24,8 @@ data class Pet(
     val createdAt: Instant,
     val updatedAt: Instant,
     val deletedAt: Instant?,
+    /** Número del microchip, tal como lo anotó la persona. */
+    val microchip: String? = null,
 )
 
 /** Veterinaria, se autocompleta en formularios. */

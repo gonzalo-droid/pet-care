@@ -38,7 +38,9 @@ data class SheetVaccine(val record: VaccineRecord, val typeLabels: List<String>,
 data class PetSheet(
     /** Nunca con dirección; con el nombre del tutor solo si se pidió. */
     val pet: Pet,
-    /** De la más reciente a la más antigua. */
+    /** Si se marcó "Vacunas". Sin marcar, la ficha no puede decir "sin vacunas registradas". */
+    val vaccinesIncluded: Boolean,
+    /** De la más reciente a la más antigua. Vacía si no se incluyeron o no hay. */
     val vaccines: List<SheetVaccine>,
     val nextDue: NextDue?,
     /** Desparasitaciones y otros cuidados, por próxima fecha. */
@@ -72,6 +74,7 @@ class BuildPetSheet(
         val pages = photos.get(pageIds).associateBy { it.id }
         return PetSheet(
             pet = pet.copy(ownerName = pet.ownerName.takeIf { options.includeOwnerName }, ownerAddress = null),
+            vaccinesIncluded = options.includeVaccines,
             vaccines = vaccines,
             nextDue = NextDueCalculator.nextDue(petRecords, today),
             care = if (options.includeCare) care.observeForPet(petId).first() else emptyList(),

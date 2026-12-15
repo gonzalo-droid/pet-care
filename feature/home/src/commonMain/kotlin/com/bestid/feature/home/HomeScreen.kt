@@ -42,6 +42,8 @@ import com.bestid.core.designsystem.component.ReviewStrip
 import com.bestid.core.designsystem.theme.isLargeFont
 import com.bestid.core.domain.schedule.countdownProgress
 import kotlinx.datetime.LocalDate
+import com.bestid.feature.home.resources.home_permission_ask_body
+import com.bestid.feature.home.resources.home_permission_enable
 import com.bestid.feature.home.resources.Res
 import com.bestid.feature.home.resources.home_summary
 import com.bestid.feature.home.resources.home_next_a11y
@@ -159,6 +161,13 @@ fun HomeScreen(
                     title = stringResource(Res.string.home_permission_title),
                     body = stringResource(Res.string.home_permission_body),
                     onOpenSettings = requester::openSettings,
+                )
+            } else if (state.remindersNotAsked) {
+                PermissionCard(
+                    title = stringResource(Res.string.home_permission_title),
+                    body = stringResource(Res.string.home_permission_ask_body),
+                    onOpenSettings = requester::request,
+                    actionText = stringResource(Res.string.home_permission_enable),
                 )
             }
             if (due != null) {

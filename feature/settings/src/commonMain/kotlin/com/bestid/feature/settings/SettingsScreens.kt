@@ -1,5 +1,8 @@
 package com.bestid.feature.settings
 
+import com.bestid.core.domain.reminder.ObserveNotificationPermission
+import com.bestid.core.domain.port.NotificationPermission
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.bestid.core.ui.DeleteFailedCard
 import com.bestid.core.ui.attempt
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,8 +39,13 @@ import com.bestid.core.domain.usecase.ShowDeveloperTools
 import com.bestid.core.platform.links.rememberExternalActions
 import com.bestid.core.platform.notification.rememberNotificationPermissionRequester
 import com.bestid.core.ui.formatLong
+import com.bestid.feature.settings.resources.settings_reminders_state
+import com.bestid.feature.settings.resources.settings_reminders_on
+import com.bestid.feature.settings.resources.settings_reminders_off
+import com.bestid.feature.settings.resources.settings_reminders_enable
 import com.bestid.feature.settings.resources.Res
 import com.bestid.feature.settings.resources.settings_about
+import com.bestid.feature.settings.resources.settings_about_us
 import com.bestid.feature.settings.resources.settings_about_body
 import com.bestid.feature.settings.resources.settings_am
 import com.bestid.feature.settings.resources.settings_back
@@ -93,6 +101,7 @@ data class SettingsState(
     val version: String = "",
     val showTools: Boolean = false,
     val deleted: Boolean = false,
+    val permission: NotificationPermission? = null,
 )
 
 /** Ajustes (A1). */
@@ -103,16 +112,22 @@ class SettingsViewModel(
     showTools: ShowDeveloperTools,
     private val setTime: SetReminderTime,
     private val deleteAll: DeleteAllData,
+    private val observePermission: ObserveNotificationPermission,
 ) : ViewModel() {
     private val deleted = MutableStateFlow(false)
+    private val permission = MutableStateFlow<NotificationPermission?>(null)
     private val _deleteFailed = MutableStateFlow(false)
 
     /** "Borrar todos los datos" falló: los datos siguen y se muestra el aviso. */
     val deleteFailed: StateFlow<Boolean> = _deleteFailed.asStateFlow()
 
-    val state: StateFlow<SettingsState> = combine(observeTime(), observeLastBackup(), deleted) { time, last, gone ->
-        SettingsState(time, last?.toLocalDateTime(TimeZone.currentSystemDefault())?.date, getVersion(), showTools(), gone)
+    val state: StateFlow<SettingsState> = combine(observeTime(), observeLastBackup(), deleted, permission) { time, last, gone, perm ->
+        SettingsState(time, last?.toLocalDateTime(TimeZone.currentSystemDefault())?.date, getVersion(), showTools(), gone, perm)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsState(version = getVersion(), showTools = showTools()))
+
+    fun refreshPermission() {
+        viewModelScope.launch { permission.value = observePermission() }
+    }
 
     fun setReminderTime(hour: Int, minute: Int) {
         viewModelScope.launch { setTime(LocalTime(hour, minute)) }
@@ -145,6 +160,11 @@ fun SettingsScreen(
     var editTime by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val external = rememberExternalActions()
+    val requester = rememberNotificationPermissionRequester { viewModel.refreshPermission() }
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshPermission()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(state.deleted) { if (state.deleted) onDeletedAll() }
 
@@ -169,6 +189,22 @@ fun SettingsScreen(
             ListRow(stringResource(Res.string.settings_reminder_time), time?.let { formatTime(it) }.orEmpty())
             Text(stringResource(Res.string.settings_reminder_time_hint), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
         }
+        // Aparte de la tarjeta de la hora (que se toca entera) para no mezclar dos acciones.
+        state.permission?.let { permission ->
+            PlainCard {
+                val on = permission == NotificationPermission.GRANTED
+                ListRow(
+                    stringResource(Res.string.settings_reminders_state),
+                    stringResource(if (on) Res.string.settings_reminders_on else Res.string.settings_reminders_off),
+                )
+                if (!on) {
+                    TextAction(
+                        stringResource(Res.string.settings_reminders_enable),
+                        onClick = if (permission == NotificationPermission.DENIED) requester::openSettings else requester::request,
+                    )
+                }
+            }
+        }
 
         PlainCard {
             Eyebrow(stringResource(Res.string.settings_privacy))
@@ -184,6 +220,7 @@ fun SettingsScreen(
             Text(stringResource(Res.string.settings_version, state.version), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
             val subject = stringResource(Res.string.settings_contact_subject)
             val body = stringResource(Res.string.settings_contact_body, state.version, external.deviceInfo)
+            TextAction(stringResource(Res.string.settings_about_us), onClick = { external.openWebPage(AppLinks.ABOUT_US) })
             TextAction(stringResource(Res.string.settings_contact), onClick = { external.email(AppLinks.SUPPORT_EMAIL, subject, body) })
             val shareText = stringResource(Res.string.settings_share_text, AppLinks.DOWNLOAD)
             TextAction(stringResource(Res.string.settings_share), onClick = { external.shareText(shareText) })

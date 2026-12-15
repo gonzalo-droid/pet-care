@@ -20,6 +20,8 @@
     <string name="health_offline_note">Los avisos llegan aunque no tengas internet.</string>
     <string name="health_permission_title">Los avisos están desactivados</string>
     <string name="health_permission_body">Actívalos en los ajustes del teléfono para saber cuándo toca el próximo cuidado.</string>
+    <string name="health_permission_ask_body">Actívalos para saber cuándo toca el próximo cuidado.</string>
+    <string name="health_permission_enable">Activar avisos</string>
 
     <string name="health_weight_empty_title">Aún no hay pesos</string>
     <string name="health_weight_empty_body">Registra el peso y mira su evolución en un gráfico.</string>
@@ -34,6 +36,8 @@
     <string name="health_delete">Eliminar</string>
     <string name="health_weight_deleted">Peso eliminado</string>
     <string name="health_undo">Deshacer</string>
+    <string name="health_care_done_today">Hecho hoy</string>
+    <string name="health_care_done_message">Marcado como hecho hoy</string>
     <string name="health_weight_delete_row">Eliminar el peso del %1$s: %2$s</string>
     <string name="health_care_edit">Editar cuidado</string>
 

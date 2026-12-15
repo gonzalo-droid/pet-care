@@ -23,6 +23,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -99,6 +100,7 @@ class PetSheetTest {
     fun eachPartCanBeLeftOut() = runTest {
         val sheet = assertNotNull(build(lilith(), SheetOptions(includeVaccines = false, includeCardPhotos = false, includeCare = false, includeWeight = false)))
         assertTrue(sheet.vaccines.isEmpty())
+        assertFalse(sheet.vaccinesIncluded) // el PDF no dirá "sin vacunas registradas"
         assertTrue(sheet.cardPhotos.isEmpty())
         assertTrue(sheet.care.isEmpty())
         assertTrue(sheet.weights.isEmpty())

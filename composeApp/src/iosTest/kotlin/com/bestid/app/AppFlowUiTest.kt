@@ -140,7 +140,7 @@ class AppFlowUiTest {
         waitForText("Todo su historial en tu teléfono")
         onNodeWithText("Saltar").performClick()
         waitForText("Te avisamos cuándo le toca")
-        onNodeWithText("Empezar con su cartilla").performClick()
+        onNodeWithText("Empezar con las fotos de su cartilla").performClick()
 
         // Lilith, con foto
         waitForText("Nueva mascota")
@@ -291,7 +291,7 @@ class AppFlowUiTest {
     private fun ComposeUiTest.addVaccine(date: LocalDate, types: List<String>) {
         onNodeWithText("Agregar vacuna").performScrollTo().performClick()
         waitForText("Una foto por cada página")
-        onNodeWithText("Prefiero llenarla a mano").performClick()
+        onNodeWithText("Seguir sin fotos").performClick()
         fillVaccine(date, types)
         waitForText("Agregar vacuna")
     }

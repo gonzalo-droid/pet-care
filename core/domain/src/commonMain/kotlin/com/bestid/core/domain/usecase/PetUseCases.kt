@@ -25,6 +25,7 @@ data class PetDraft(
     val birthDate: LocalDate? = null,
     val birthDatePrecision: DatePrecision? = null,
     val distinguishingMarks: String? = null,
+    val microchip: String? = null,
     val ownerName: String? = null,
     val ownerAddress: String? = null,
     /** Ruta relativa de la foto ya importada ([ImportPhotos]); `null` = sin foto. */
@@ -82,6 +83,7 @@ class SavePet(
             createdAt = existing?.createdAt ?: now,
             updatedAt = now,
             deletedAt = null,
+            microchip = draft.microchip.cleaned(),
         )
         pets.upsert(pet)
         if (existing == null) store.select(pet.id)

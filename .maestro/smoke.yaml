@@ -8,7 +8,7 @@ appId: com.nekodojo.bestid
     visible: "La cartilla de tu mascota.*"
     timeout: 30000
 - tapOn: "Saltar"
-- tapOn: "Empezar sin cartilla"
+- tapOn: "Empezar sin fotos"
 - assertVisible: "Nueva mascota"
 - tapOn: "Ej. Lilith"
 - inputText: "Toby"

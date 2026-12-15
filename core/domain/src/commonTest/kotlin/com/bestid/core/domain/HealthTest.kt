@@ -5,6 +5,8 @@ import com.bestid.core.domain.reminder.ShouldAskNotificationPermission
 import com.bestid.core.domain.reminder.SyncReminders
 import com.bestid.core.domain.schedule.CareSchedule
 import com.bestid.core.domain.usecase.CareDraft
+import com.bestid.core.domain.usecase.MarkCareDone
+import com.bestid.core.domain.usecase.UndoCareDone
 import com.bestid.core.domain.usecase.PetDraft
 import com.bestid.core.domain.usecase.SaveCareResult
 import com.bestid.core.domain.usecase.SaveCareTask
@@ -32,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -96,6 +99,23 @@ class HealthUseCasesTest {
         assertIs<SaveCareResult.Saved>(result)
         assertEquals(LocalDate(2027, 1, 1), result.task.nextDate)
         assertNull(result.task.title) // el título solo se guarda para "Otro"
+    }
+
+    @Test
+    fun markingACareDoneMovesItsDatesAndCanBeUndone() = runTest {
+        val repo = FakeCareRepository()
+        val saved = SaveCareTask(repo, clock, ids)(
+            CareDraft(petId = "p", kind = CareKind.DEWORM_INTERNAL, lastDate = LocalDate(2026, 8, 1), intervalValue = 3, intervalUnit = IntervalUnit.MONTH, reminderEnabled = true),
+        ) as SaveCareResult.Saved
+        val previous = assertNotNull(MarkCareDone(repo, clock)(saved.task.id))
+        val done = assertNotNull(repo.get(saved.task.id))
+        assertEquals(LocalDate(2026, 11, 13), done.lastDate)
+        assertEquals(LocalDate(2027, 2, 13), done.nextDate)
+        UndoCareDone(repo, clock)(previous)
+        val undone = assertNotNull(repo.get(saved.task.id))
+        assertEquals(LocalDate(2026, 8, 1), undone.lastDate)
+        assertEquals(LocalDate(2026, 11, 1), undone.nextDate)
+        assertTrue(undone.reminderEnabled)
     }
 
     @Test

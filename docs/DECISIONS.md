@@ -2,6 +2,17 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-15 · Mejoras del MVP
+
+### D64. Textos que no prometen la lectura con foto `[Decidido por Gonzalo]`
+Sale del análisis del MVP (`docs/analisis/2026-12-14-mvp.md`, UX A1, A3, A4 y C1). Mientras no haya M3b:
+"Empezar con su cartilla" pasa a "Empezar con las fotos de su cartilla" (ícono de imagen, no de cámara) y
+"Empezar sin cartilla" a "Empezar sin fotos". La captura explica que las fotos se guardan para copiar los datos
+mirándolas, y "Prefiero llenarla a mano" pasa a "Seguir sin fotos". "Está al día" pasa a "no tiene nada vencido".
+"Próxima" pasa a "Próxima dosis", con la ayuda de que sin esa fecha no hay aviso. Si los avisos nunca se pidieron
+(se tocó "Ahora no"), Inicio, Salud y Ajustes lo dicen y ofrecen "Activar avisos". Restaurar un respaldo también
+pide el permiso. Con M3b se puede volver a "Empezar con su cartilla" y a la cámara.
+
 ## 2026-12-14 · Guardado, avisos y planes
 
 ### D61. Las mascotas se guardan solo en el teléfono en el MVP `[Decidido por Gonzalo]`
