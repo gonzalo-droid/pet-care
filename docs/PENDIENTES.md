@@ -18,6 +18,11 @@ de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
   simulador de iPad Pro 13" (2026-12-07): contenido centrado a 720 dp, sin cortes. Girar el simulador necesita el
   permiso del panel de simuladores del escritorio.
 - [ ] **SEC-04 — Respaldo de llaves:** completar la tabla de `docs/BETA.md` (sección 6).
+- [ ] **Términos en nekodojo.app:** pasarlos al español y quitar el banner de cookies (va en el repo neko-dojo).
+- [ ] **Unos 20 testers para Google Play:** una cuenta personal necesita 12 o más testers activos durante 14 días
+  antes de poder publicar (análisis del 2026-12-14).
+- [ ] **Versión 0.7.0 para TestFlight** con las mejoras del PR #24: avisos, textos de D64, PDF, "Hecho hoy",
+  microchip (base v4) y "Sobre nosotros".
 
 ## Antes del lanzamiento público (D60)
 
@@ -27,7 +32,8 @@ de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
 - [ ] **Catálogo de vacunas validado por un veterinario** (SYSTEM_DESIGN, sección 2 y asignación por especie de la
   sección de catálogo).
 - [ ] **Marca BestID en INDECOPI** (SYSTEM_DESIGN, secciones 2 y 20), antes de que el nombre salga en tiendas.
-- [ ] **Beta cerrada con 10 dueños** (M5): una semana sin errores bloqueantes.
+- [ ] **Beta cerrada con 10 dueños** (M5): una semana sin errores bloqueantes. En Android hacen falta los ~20
+  testers de arriba.
 
 ## Media
 
@@ -47,10 +53,21 @@ de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
   - Que un aviso de prueba llegue en 1 minuto en Android.
   - Ver en un teléfono real las transiciones de D53 (entrar al detalle y a Ajustes, cerrar hojas).
   - Medir el arranque en frío de Android e iOS y anotarlo en `docs/RENDIMIENTO.md` (PERF-01, D55).
+  - Lo nuevo de 0.7.0: "Activar avisos" en Inicio, Salud y Ajustes sin haber respondido al permiso; restaurar un
+    respaldo y que pida el permiso; "Hecho hoy" con deshacer; microchip en el carnet y el PDF; actualizar desde
+    0.6.0 con datos (migración de la base 3 → 4).
 - [ ] **Consolas de las tiendas:** Play App Signing (SEC-03), Data safety (PUB-10) y privacidad de App Store
   (PUB-12) según `docs/store/` (ahora declaran los informes de Crashlytics).
 - [ ] **TestFlight:** probar el build 3 en el iPhone (pestañas, onboarding, fechas, demora al escribir) e invitar a
   Joseth y Miguel.
+
+## Decisiones abiertas (análisis del 2026-12-14)
+
+- [ ] Historial médico (cirugías, esterilización, visitas, alergias, condiciones): ¿MVP o después de la beta?
+  Recomendado: después.
+- [ ] Color por mascota: recomendado después de la beta.
+- [ ] Confirmar que no hay login hasta que haya nube (D61).
+- [ ] Precio de prueba de BestID Plus: S/ 39.90 al año o S/ 6.90 al mes.
 
 ## Baja
 
