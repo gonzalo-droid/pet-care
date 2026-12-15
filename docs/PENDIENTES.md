@@ -54,5 +54,8 @@ de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
 
 ## Baja
 
+- [ ] **BestID Plus con RevenueCat (D63):** después de la beta. Antes: acuerdos de pago en las dos tiendas,
+  productos, precios verificados y privacidad y términos al día.
+
 - [ ] **Flujo E2E en el CI:** hoy `.github/scripts/e2e.sh` corre local; en GitHub necesitaría un emulador (macOS
   o KVM), que gasta muchos minutos en un repo privado. Falta definir la estrategia antes de tocarlo.
