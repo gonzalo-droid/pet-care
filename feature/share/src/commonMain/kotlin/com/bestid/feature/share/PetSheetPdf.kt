@@ -28,6 +28,7 @@ import com.bestid.feature.share.resources.pdf_col_weight
 import com.bestid.feature.share.resources.pdf_footer
 import com.bestid.feature.share.resources.pdf_lot
 import com.bestid.feature.share.resources.pdf_marks
+import com.bestid.feature.share.resources.pdf_microchip
 import com.bestid.feature.share.resources.pdf_next_line
 import com.bestid.feature.share.resources.pdf_next_none
 import com.bestid.feature.share.resources.pdf_next_unconfirmed
@@ -70,6 +71,7 @@ internal suspend fun PetSheet.toPdf(colors: PdfColors, photoPath: (String) -> St
             pet.breed?.let { getString(Res.string.pdf_breed) to it },
             birth?.let { getString(Res.string.pdf_birth) to it },
             pet.distinguishingMarks?.let { getString(Res.string.pdf_marks) to it },
+            pet.microchip?.let { getString(Res.string.pdf_microchip) to it },
             pet.ownerName?.let { getString(Res.string.pdf_owner) to it },
         ),
     )

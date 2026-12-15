@@ -62,7 +62,7 @@ class BackupArchiveTest {
 
     private val lilith = Pet(
         "lilith", "Lilith", Species.CAT, "Mestiza", Sex.FEMALE, LocalDate(2023, 3, 1), null, "Mancha blanca en la cola",
-        "Tutor de Prueba", null, "photos/foto-lilith.jpg", t0, t0, null,
+        "Tutor de Prueba", null, "photos/foto-lilith.jpg", t0, t0, null, microchip = "604000000000001",
     )
     private val record = VaccineRecord(
         id = "v1", petId = "lilith", applicationDate = LocalDate(2025, 12, 21), nextDate = LocalDate(2026, 12, 21),

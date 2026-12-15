@@ -51,6 +51,7 @@ import com.bestid.feature.pet.resources.pet_row_birth
 import com.bestid.feature.pet.resources.pet_row_birth_approx
 import com.bestid.feature.pet.resources.pet_row_breed
 import com.bestid.feature.pet.resources.pet_row_marks
+import com.bestid.feature.pet.resources.pet_row_microchip
 import com.bestid.feature.pet.resources.pet_row_owner
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -94,6 +95,7 @@ fun PetScreen(
                 pet.breed?.takeIf(String::isNotBlank)?.let { stringResource(Res.string.pet_row_breed) to it },
                 birth?.let { stringResource(Res.string.pet_row_birth) to it },
                 pet.distinguishingMarks?.takeIf(String::isNotBlank)?.let { stringResource(Res.string.pet_row_marks) to it },
+                pet.microchip?.takeIf(String::isNotBlank)?.let { stringResource(Res.string.pet_row_microchip) to it },
                 pet.ownerName?.takeIf(String::isNotBlank)?.let { stringResource(Res.string.pet_row_owner) to it },
             )
             val missing = pet.missingFields()

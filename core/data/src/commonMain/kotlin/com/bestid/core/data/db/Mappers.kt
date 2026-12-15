@@ -61,6 +61,7 @@ internal fun PetEntity.toModel() = Pet(
     createdAt = createdAt.instant(),
     updatedAt = updatedAt.instant(),
     deletedAt = deletedAt?.instant(),
+    microchip = microchip,
 )
 
 internal fun Pet.toEntity() = PetEntity(
@@ -78,6 +79,7 @@ internal fun Pet.toEntity() = PetEntity(
     createdAt = createdAt.ms(),
     updatedAt = updatedAt.ms(),
     deletedAt = deletedAt?.ms(),
+    microchip = microchip,
 )
 
 internal fun VetEntity.toModel() = Vet(id, name, contact, createdAt.instant(), updatedAt.instant(), deletedAt?.instant())

@@ -23,6 +23,8 @@ data class PetEntity(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long?,
+    /** v4: microchip. */
+    val microchip: String? = null,
 )
 
 @Entity(tableName = "vets")

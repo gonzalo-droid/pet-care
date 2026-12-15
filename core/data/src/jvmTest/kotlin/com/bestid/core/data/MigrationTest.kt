@@ -51,4 +51,19 @@ class MigrationTest {
         db.execSQL("INSERT INTO photos (id, path, width, height, createdAt) VALUES ('p', 'photos/p.jpg', 2000, 1500, 1)")
         db.close()
     }
+
+    @Test
+    fun migrate3To4KeepsPetsAndAddsMicrochip() {
+        helper.createDatabase(3).apply {
+            execSQL("INSERT INTO pets (id, name, species, createdAt, updatedAt) VALUES ('lilith', 'Lilith', 'CAT', 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(4)
+        db.prepare("SELECT name, microchip FROM pets WHERE id = 'lilith'").use { st ->
+            st.step()
+            assertEquals("Lilith", st.getText(0))
+            assertEquals(true, st.isNull(1))
+        }
+        db.close()
+    }
 }

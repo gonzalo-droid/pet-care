@@ -83,6 +83,7 @@ data class PetFormState(
     val birthApproximate: Boolean = false,
     val breed: String = "",
     val marks: String = "",
+    val microchip: String = "",
     val owner: String = "",
     val address: String = "",
     /** Ruta relativa de la foto ("photos/…"), ya importada. */
@@ -144,6 +145,7 @@ class PetFormViewModel(
                         birthApproximate = pet.birthDatePrecision != null && pet.birthDatePrecision != DatePrecision.EXACT,
                         breed = pet.breed.orEmpty(),
                         marks = pet.distinguishingMarks.orEmpty(),
+                        microchip = pet.microchip.orEmpty(),
                         owner = pet.ownerName.orEmpty(),
                         address = pet.ownerAddress.orEmpty(),
                         photoPath = pet.photoPath,
@@ -160,6 +162,7 @@ class PetFormViewModel(
     fun onBirthApproximate(value: Boolean) = _state.update { it.copy(birthApproximate = value, dirty = true) }
     fun onBreed(value: String) = _state.update { it.copy(breed = value, dirty = true) }
     fun onMarks(value: String) = _state.update { it.copy(marks = value, dirty = true) }
+    fun onMicrochip(value: String) = _state.update { it.copy(microchip = value, dirty = true) }
     fun onOwner(value: String) = _state.update { it.copy(owner = value, dirty = true) }
     fun onAddress(value: String) = _state.update { it.copy(address = value, dirty = true) }
 
@@ -209,6 +212,7 @@ class PetFormViewModel(
                     birthDate = s.birthDate,
                     birthDatePrecision = if (s.birthApproximate) DatePrecision.MONTH else DatePrecision.EXACT,
                     distinguishingMarks = s.marks,
+                    microchip = s.microchip,
                     ownerName = s.owner,
                     ownerAddress = s.address,
                     photoPath = s.photoPath,
