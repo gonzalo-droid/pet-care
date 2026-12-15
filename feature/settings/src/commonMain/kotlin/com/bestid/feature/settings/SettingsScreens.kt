@@ -45,6 +45,7 @@ import com.bestid.feature.settings.resources.settings_reminders_off
 import com.bestid.feature.settings.resources.settings_reminders_enable
 import com.bestid.feature.settings.resources.Res
 import com.bestid.feature.settings.resources.settings_about
+import com.bestid.feature.settings.resources.settings_about_us
 import com.bestid.feature.settings.resources.settings_about_body
 import com.bestid.feature.settings.resources.settings_am
 import com.bestid.feature.settings.resources.settings_back
@@ -214,6 +215,7 @@ fun SettingsScreen(
             Text(stringResource(Res.string.settings_version, state.version), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
             val subject = stringResource(Res.string.settings_contact_subject)
             val body = stringResource(Res.string.settings_contact_body, state.version, external.deviceInfo)
+            TextAction(stringResource(Res.string.settings_about_us), onClick = { external.openWebPage(AppLinks.ABOUT_US) })
             TextAction(stringResource(Res.string.settings_contact), onClick = { external.email(AppLinks.SUPPORT_EMAIL, subject, body) })
             val shareText = stringResource(Res.string.settings_share_text, AppLinks.DOWNLOAD)
             TextAction(stringResource(Res.string.settings_share), onClick = { external.shareText(shareText) })

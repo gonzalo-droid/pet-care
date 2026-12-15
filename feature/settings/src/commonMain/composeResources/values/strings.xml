@@ -22,6 +22,7 @@
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_terms">Términos y condiciones</string>
     <string name="settings_about">Acerca de</string>
+    <string name="settings_about_us">Sobre nosotros</string>
     <string name="settings_contact">Escríbenos</string>
     <string name="settings_contact_subject">BestID: consulta</string>
     <string name="settings_contact_body">\n\n—\nBestID %1$s · %2$s</string>
