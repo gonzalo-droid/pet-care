@@ -67,7 +67,8 @@
     <string name="form_type_other_placeholder">Ej. Giardia</string>
     <string name="form_type_other_add">Agregar</string>
     <string name="form_date">Fecha</string>
-    <string name="form_next_date">Próxima</string>
+    <string name="form_next_date">Próxima dosis</string>
+    <string name="form_next_date_helper">Te avisamos 7 días antes, 1 día antes y el mismo día. Sin esta fecha no hay aviso.</string>
     <string name="form_more">Más detalles</string>
     <string name="form_sticker_title">Frasco %1$d</string>
     <string name="form_product">Producto o marca</string>
@@ -94,7 +95,7 @@
     <!-- Fotos (M3) -->
     <string name="capture_title">Fotos de la cartilla</string>
     <string name="capture_headline">Una foto por cada página con vacunas</string>
-    <string name="capture_limit">Puedes agregar hasta 4 páginas.</string>
+    <string name="capture_limit">Por ahora guardamos las fotos para que tengas la cartilla a la mano y copies los datos mirándolas. Puedes agregar hasta 4 páginas.</string>
     <string name="capture_first_page">Agregar página</string>
     <string name="capture_other_page">Otra página</string>
     <string name="capture_tips_title">Para que se vea mejor</string>
@@ -107,7 +108,7 @@
     </plurals>
     <string name="capture_take">Tomar foto</string>
     <string name="capture_gallery">Galería</string>
-    <string name="capture_by_hand">Prefiero llenarla a mano</string>
+    <string name="capture_by_hand">Seguir sin fotos</string>
     <string name="capture_importing">Guardando la foto…</string>
     <string name="photo_page">Pág. %1$d</string>
     <string name="photo_page_description">Página %1$d de la cartilla</string>

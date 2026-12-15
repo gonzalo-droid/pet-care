@@ -87,7 +87,7 @@ class AccessibilityUiTest {
         waitForText("Te avisamos cuándo le toca")
         checkScreen("Bienvenida 3")
 
-        onNodeWithText("Empezar sin cartilla").performScrollTo().performClick()
+        onNodeWithText("Empezar sin fotos").performScrollTo().performClick()
         waitForText("Nueva mascota")
         checkScreen("Nueva mascota")
         onNode(hasSetTextAction() and hasContentDescription("Nombre")).performTextInput("Lilith")

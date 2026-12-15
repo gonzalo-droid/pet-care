@@ -84,7 +84,7 @@ fun WelcomeScreen(onStartWithCard: () -> Unit, onStartWithoutCard: () -> Unit, o
                 PrimaryButton(stringResource(Res.string.welcome_next), onClick = { goTo(page + 1) })
                 TextAction(stringResource(Res.string.welcome_skip), onClick = { goTo(PAGES - 1) }, modifier = Modifier.align(Alignment.CenterHorizontally))
             } else {
-                PrimaryButton(stringResource(Res.string.welcome_scan), onClick = onStartWithCard, icon = BestIdIcons.PhotoCamera)
+                PrimaryButton(stringResource(Res.string.welcome_scan), onClick = onStartWithCard, icon = BestIdIcons.Image)
                 SecondaryButton(stringResource(Res.string.welcome_without_card), onClick = onStartWithoutCard)
                 // Teléfono nuevo: importar el respaldo del anterior (sección 13).
                 TextAction(stringResource(Res.string.welcome_restore), onClick = onRestore, modifier = Modifier.align(Alignment.CenterHorizontally))
