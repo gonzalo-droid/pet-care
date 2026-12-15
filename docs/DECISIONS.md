@@ -2,6 +2,42 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-14 · Guardado, avisos y planes
+
+### D61. Las mascotas se guardan solo en el teléfono en el MVP `[Decidido por Gonzalo]`
+Confirma la sección 2 ("Datos"). Sin Firestore, sin cuenta y sin login: Firestore obligaría a iniciar sesión, a
+borrar la cuenta desde la app (Apple y Google), a reglas de seguridad, a cambiar la política y a un costo que
+crece con los usuarios. El cambio de teléfono lo cubre el respaldo en archivo, también entre Android e iOS. El
+esquema ya trae UUID, `updatedAt` y `deletedAt` (sección 9), así que la sincronización en la nube se puede sumar
+después sin rehacer la base. Si llega, va como función de pago (D63).
+
+### D62. Avisos locales, sin notificaciones push `[Decidido por Gonzalo]`
+Los avisos de vacunas y cuidados los programa el teléfono (AlarmManager en Android, UNUserNotificationCenter en iOS,
+sección 11): llegan sin internet, sin cuenta y aunque Firebase falle. No se agrega Firebase Cloud Messaging en el
+MVP: no hay servidor que origine avisos y sumaría la llave APNs, filas en Data safety y en la privacidad de App
+Store y otro permiso. Se vuelve a evaluar si llega la nube o el compartir con la familia. Firebase queda solo con
+Crashlytics (D48) y, con M3, Firebase AI Logic (D57).
+
+### D63. Lanzamiento gratis; plan de pago con RevenueCat después de la beta `[Decidido por Gonzalo]`
+El cobro sigue fuera del MVP (sección 2). Orden: beta gratis con 10 dueños, lanzamiento público con la lectura con
+foto (D60) gratis o con un límite generoso, y "BestID Plus" cuando haya algo que justifique pagar (nube o familia).
+Propuesta, por validar con la beta:
+
+| Gratis | BestID Plus |
+|---|---|
+| 1 o 2 mascotas | Mascotas ilimitadas |
+| Vacunas a mano, cuidados, peso y gráfico | Lo mismo |
+| Avisos completos | Lo mismo |
+| Ficha en PDF y respaldo en archivo | Respaldo automático en la nube y cambio de teléfono sin archivo |
+| Unas 3 lecturas con foto al mes | Lecturas ilimitadas |
+| — | Compartir con la familia, ficha con enlace o QR, más adelante citas y medicamentos |
+
+Los avisos nunca se cobran: son el motivo de la app y tocan la salud de la mascota. El límite natural es la
+lectura con foto, porque cada una cuesta en Gemini. Se implementará con RevenueCat (`purchases-kmp`). Antes de
+cobrar: acuerdo de apps de pago en App Store Connect, perfil de pagos de Google Play con datos de Perú, productos
+en las dos tiendas, verificar precios de RevenueCat y precios de mercado en Perú, y actualizar privacidad y
+términos.
+
 ## 2026-12-14 · Lanzamiento público
 
 ### D60. El lanzamiento público espera la lectura con foto `[Decidido por Gonzalo]`

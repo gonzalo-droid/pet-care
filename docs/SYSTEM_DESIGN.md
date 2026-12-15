@@ -39,7 +39,7 @@ Enlaces:
 |---|---|---|
 | Plataformas | Android e iOS desde el lanzamiento | [Decidido] |
 | Tecnología | Kotlin Multiplatform con interfaz compartida en Compose Multiplatform | [Decidido] |
-| Datos | Solo en el teléfono. Sin cuenta, sin login, sin sincronización en el MVP | [Decidido] |
+| Datos | Solo en el teléfono. Sin cuenta, sin login, sin sincronización en el MVP (D61). Avisos locales, sin push (D62) | [Decidido] |
 | Backend | Sin servidor propio. **Por ahora sin Firebase** (13 nov 2026): datos solo en el teléfono. La forma de leer la cartilla (Firebase AI Logic, servicio propio sin estado u otra) se decide antes de M3; ver sección 10 y `docs/DECISIONS.md` D4 | [Decidido, lectura pendiente] |
 | Equipo | Gonzalo desarrolla | [Decidido] |
 | Nombre | BestID ("bestie" + ID: la identidad de tu mascota). En tienda va con complemento: "BestID: cartilla de tu mascota". Riesgos: en español puede leerse "vestid"; existen "bestID Attendance" (app de asistencia, otra categoría) y un desarrollador "VestID" en Google Play. Revisar marca en INDECOPI antes de publicar (sección 20) | [Decidido, con riesgo] |
@@ -48,7 +48,7 @@ Enlaces:
 | Primer uso | Empieza escaneando: la foto crea la mascota y sus vacunas | [Decidido] |
 | Navegación | 4 pestañas: Inicio, Cartilla, Salud, Mascota. Compartir es un botón, no una pestaña | [Decidido] |
 | Alcance del lanzamiento | Escaneo, vacunas a mano, cartilla, avisos, desparasitación y otros cuidados, peso con gráfico, compartir en PDF, varias mascotas | [Decidido] |
-| Fuera del MVP | Cuenta y nube, enlace compartible, tema oscuro, citas, recetas, gastos, QR, panel para veterinarias, cobro | [Decidido] |
+| Fuera del MVP | Cuenta y nube, enlace compartible, tema oscuro, citas, recetas, gastos, QR, panel para veterinarias, cobro (plan de pago con RevenueCat después de la beta, D63) | [Decidido] |
 
 ## 3. Historias de usuario
 
