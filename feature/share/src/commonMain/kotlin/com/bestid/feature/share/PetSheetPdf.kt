@@ -112,7 +112,7 @@ internal suspend fun PetSheet.toPdf(colors: PdfColors, photoPath: (String) -> St
             },
             weights = listOf(1.1f, 1.6f, 1.8f, 1.1f, 1.4f),
         )
-    } else if (cardPhotos.isEmpty()) {
+    } else if (vaccinesIncluded && cardPhotos.isEmpty()) {
         blocks += PdfBlock.Paragraph(getString(Res.string.pdf_no_vaccines))
     }
 
