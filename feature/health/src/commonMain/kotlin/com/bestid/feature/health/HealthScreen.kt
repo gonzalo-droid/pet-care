@@ -1,5 +1,9 @@
 package com.bestid.feature.health
 
+import com.bestid.core.designsystem.component.SecondaryButton
+import com.bestid.core.domain.usecase.UndoCareDone
+import com.bestid.feature.health.resources.health_care_done_message
+import com.bestid.feature.health.resources.health_care_done_today
 import com.bestid.feature.health.resources.health_permission_ask_body
 import com.bestid.feature.health.resources.health_permission_enable
 import com.bestid.feature.health.resources.health_care_edit
@@ -97,12 +101,21 @@ fun HealthScreen(
     val undo = LocalUndoController.current
     val restoreWeight = koinInject<RestoreWeight>()
     val deletedMessage = stringResource(Res.string.health_weight_deleted)
+    val undoCareDone = koinInject<UndoCareDone>()
+    val doneCare by viewModel.doneCare.collectAsStateWithLifecycle()
+    val doneMessage = stringResource(Res.string.health_care_done_message)
     val undoLabel = stringResource(Res.string.health_undo)
     val requester = rememberNotificationPermissionRequester { viewModel.refreshPermission() }
 
     LifecycleResumeEffect(Unit) {
         viewModel.refreshPermission()
         onPauseOrDispose { }
+    }
+    LaunchedEffect(doneCare) {
+        doneCare?.let { previous ->
+            undo.show(doneMessage, undoLabel) { undoCareDone(previous) }
+            viewModel.doneShown()
+        }
     }
     LaunchedEffect(state.deletedWeightId) {
         state.deletedWeightId?.let { id ->
@@ -154,7 +167,7 @@ fun HealthScreen(
                         actionText = stringResource(Res.string.health_permission_enable),
                     )
                 }
-                CaresSection(state.cares, state.today, onOpenCare, viewModel::setReminder)
+                CaresSection(state.cares, state.today, onOpenCare, viewModel::setReminder, viewModel::markDone)
                 PrimaryButton(stringResource(Res.string.health_add_care), onClick = onAddCare, icon = BestIdIcons.Add)
                 if (state.cares.isNotEmpty()) {
                     InfoCard(icon = BestIdIcons.Notifications) {
@@ -175,6 +188,7 @@ private fun CaresSection(
     today: LocalDate?,
     onOpen: (String) -> Unit,
     onReminder: (String, Boolean) -> Unit,
+    onDone: (String) -> Unit,
 ) {
     if (cares.isEmpty()) {
         EmptyState(
@@ -207,6 +221,13 @@ private fun CaresSection(
                 checked = care.reminderEnabled,
                 onCheckedChange = { onReminder(care.id, it) },
             )
+            if (care.lastDate != today) {
+                SecondaryButton(
+                    text = stringResource(Res.string.health_care_done_today),
+                    onClick = { onDone(care.id) },
+                    icon = BestIdIcons.CheckCircle,
+                )
+            }
         }
     }
 }

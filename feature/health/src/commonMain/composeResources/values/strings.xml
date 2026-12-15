@@ -36,6 +36,8 @@
     <string name="health_delete">Eliminar</string>
     <string name="health_weight_deleted">Peso eliminado</string>
     <string name="health_undo">Deshacer</string>
+    <string name="health_care_done_today">Hecho hoy</string>
+    <string name="health_care_done_message">Marcado como hecho hoy</string>
     <string name="health_weight_delete_row">Eliminar el peso del %1$s: %2$s</string>
     <string name="health_care_edit">Editar cuidado</string>
 

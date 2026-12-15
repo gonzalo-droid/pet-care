@@ -78,6 +78,33 @@ class SetCareReminder(private val repo: CareTaskRepository, private val clock: A
     }
 }
 
+/**
+ * "Hecho hoy" (S1): la última vez pasa a hoy y se recalcula la próxima. Devuelve el cuidado como estaba
+ * para poder deshacer con [UndoCareDone].
+ */
+class MarkCareDone(private val repo: CareTaskRepository, private val clock: AppClock) {
+    suspend operator fun invoke(id: String): CareTask? {
+        val task = repo.get(id) ?: return null
+        val today = clock.today()
+        repo.upsert(
+            task.copy(
+                lastDate = today,
+                nextDate = CareSchedule.nextDate(today, task.intervalValue, task.intervalUnit),
+                updatedAt = clock.now(),
+            ),
+        )
+        return task
+    }
+}
+
+/** Deshace "Hecho hoy": vuelve a las fechas de antes. */
+class UndoCareDone(private val repo: CareTaskRepository, private val clock: AppClock) {
+    suspend operator fun invoke(previous: CareTask) {
+        val current = repo.get(previous.id) ?: return
+        repo.upsert(current.copy(lastDate = previous.lastDate, nextDate = previous.nextDate, updatedAt = clock.now()))
+    }
+}
+
 class DeleteCareTask(private val repo: CareTaskRepository, private val clock: AppClock) {
     suspend operator fun invoke(id: String) {
         val task = repo.get(id) ?: return

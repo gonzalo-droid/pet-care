@@ -34,7 +34,9 @@ import com.bestid.core.domain.usecase.RestoreCareTask
 import com.bestid.core.domain.usecase.RestoreWeight
 import com.bestid.core.domain.usecase.SaveCareTask
 import com.bestid.core.domain.usecase.SaveWeight
+import com.bestid.core.domain.usecase.MarkCareDone
 import com.bestid.core.domain.usecase.SetCareReminder
+import com.bestid.core.domain.usecase.UndoCareDone
 import com.bestid.core.domain.usecase.CleanUpPhotos
 import com.bestid.core.domain.usecase.GetPhotos
 import com.bestid.core.domain.usecase.ImportPhotos
@@ -81,6 +83,8 @@ val domainModule = module {
     factoryOf(::ObserveCareTask)
     factoryOf(::SaveCareTask)
     factoryOf(::SetCareReminder)
+    factoryOf(::MarkCareDone)
+    factoryOf(::UndoCareDone)
     factoryOf(::DeleteCareTask)
     factoryOf(::RestoreCareTask)
     factoryOf(::ObserveWeights)
