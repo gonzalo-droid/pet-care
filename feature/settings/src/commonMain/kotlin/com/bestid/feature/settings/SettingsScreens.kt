@@ -188,16 +188,21 @@ fun SettingsScreen(
             Eyebrow(stringResource(Res.string.settings_reminders))
             ListRow(stringResource(Res.string.settings_reminder_time), time?.let { formatTime(it) }.orEmpty())
             Text(stringResource(Res.string.settings_reminder_time_hint), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
-            when (state.permission) {
-                NotificationPermission.GRANTED -> ListRow(stringResource(Res.string.settings_reminders_state), stringResource(Res.string.settings_reminders_on))
-                NotificationPermission.DENIED, NotificationPermission.NOT_DETERMINED -> {
-                    ListRow(stringResource(Res.string.settings_reminders_state), stringResource(Res.string.settings_reminders_off))
+        }
+        // Aparte de la tarjeta de la hora (que se toca entera) para no mezclar dos acciones.
+        state.permission?.let { permission ->
+            PlainCard {
+                val on = permission == NotificationPermission.GRANTED
+                ListRow(
+                    stringResource(Res.string.settings_reminders_state),
+                    stringResource(if (on) Res.string.settings_reminders_on else Res.string.settings_reminders_off),
+                )
+                if (!on) {
                     TextAction(
                         stringResource(Res.string.settings_reminders_enable),
-                        onClick = if (state.permission == NotificationPermission.DENIED) requester::openSettings else requester::request,
+                        onClick = if (permission == NotificationPermission.DENIED) requester::openSettings else requester::request,
                     )
                 }
-                null -> Unit
             }
         }
 
