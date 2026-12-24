@@ -18,13 +18,14 @@ private val LocalBestIdSizes = staticCompositionLocalOf { BestIdSizes() }
 private val LocalBestIdElevation = staticCompositionLocalOf { BestIdElevation() }
 
 /**
- * Aplica tokens, fuente Nunito y formas. Tema claro siempre: el tema oscuro está fuera del MVP.
+ * Aplica tokens, fuentes (Paytone One y Nunito) y formas, de día o de noche ([dark]).
  */
 @Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    val colors = LightBestIdColors
+fun AppTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+    val colors = if (dark) DarkBestIdColors else LightBestIdColors
     val family = nunitoFontFamily()
-    val typography = remember(family) { bestIdTypography(family) }
+    val titleFamily = paytoneFontFamily()
+    val typography = remember(family, titleFamily) { bestIdTypography(family, titleFamily) }
     val shapes = remember { BestIdShapes() }
 
     CompositionLocalProvider(
@@ -43,6 +44,12 @@ fun AppTheme(content: @Composable () -> Unit) {
             CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)
         }
     }
+}
+
+/** Lo que va dentro es de una mascota: sus fondos y tintes toman los colores de [palette]. */
+@Composable
+fun PetTint(palette: PetPalette, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalBestIdColors provides BestIdTheme.colors.tintedBy(palette), content = content)
 }
 
 /** Punto de acceso a los tokens desde cualquier componente. */

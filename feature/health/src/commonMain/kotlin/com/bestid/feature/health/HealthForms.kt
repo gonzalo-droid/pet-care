@@ -14,13 +14,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bestid.core.designsystem.component.AlertCard
 import com.bestid.core.designsystem.component.ChipChoice
 import com.bestid.core.designsystem.component.ConfirmSheet
 import com.bestid.core.designsystem.component.DateField
+import com.bestid.core.designsystem.component.ErrorState
 import com.bestid.core.designsystem.component.FieldKind
 import com.bestid.core.designsystem.component.FieldLabelText
-import com.bestid.core.designsystem.component.AlertCard
-import com.bestid.core.designsystem.component.ErrorState
 import com.bestid.core.designsystem.component.FlowScaffold
 import com.bestid.core.designsystem.component.FormField
 import com.bestid.core.designsystem.component.InfoCard
@@ -31,9 +31,6 @@ import com.bestid.core.designsystem.component.SwitchRow
 import com.bestid.core.designsystem.component.TextAction
 import com.bestid.core.designsystem.icon.BestIdIcons
 import com.bestid.core.designsystem.theme.BestIdTheme
-import com.bestid.core.ui.DeleteFailedCard
-import com.bestid.core.ui.LoadFailedState
-import com.bestid.core.ui.SaveFailedCard
 import com.bestid.core.domain.schedule.CareSchedule
 import com.bestid.core.domain.usecase.RestoreCareTask
 import com.bestid.core.domain.validation.CareError
@@ -41,12 +38,17 @@ import com.bestid.core.domain.validation.WeightError
 import com.bestid.core.model.CareKind
 import com.bestid.core.model.IntervalUnit
 import com.bestid.core.platform.date.rememberDatePickerLauncher
+import com.bestid.core.ui.DeleteFailedCard
+import com.bestid.core.ui.LoadFailedState
+import com.bestid.core.ui.SaveFailedCard
 import com.bestid.core.ui.formatLong
 import com.bestid.core.ui.label
+import com.bestid.core.ui.resources.Res as UiRes
+import com.bestid.core.ui.resources.action_undo
 import com.bestid.feature.health.resources.Res
-import com.bestid.feature.health.resources.care_deleted
 import com.bestid.feature.health.resources.care_delete_body
 import com.bestid.feature.health.resources.care_delete_title
+import com.bestid.feature.health.resources.care_deleted
 import com.bestid.feature.health.resources.care_error_future
 import com.bestid.feature.health.resources.care_error_interval
 import com.bestid.feature.health.resources.care_error_last_date
@@ -71,7 +73,6 @@ import com.bestid.feature.health.resources.care_form_title_placeholder
 import com.bestid.feature.health.resources.care_not_found
 import com.bestid.feature.health.resources.health_delete
 import com.bestid.feature.health.resources.health_no_pet
-import com.bestid.feature.health.resources.health_undo
 import com.bestid.feature.health.resources.weight_error_future
 import com.bestid.feature.health.resources.weight_error_range
 import com.bestid.feature.health.resources.weight_error_required
@@ -81,9 +82,11 @@ import com.bestid.feature.health.resources.weight_form_kg
 import com.bestid.feature.health.resources.weight_form_kg_placeholder
 import com.bestid.feature.health.resources.weight_form_save
 import com.bestid.feature.health.resources.weight_form_title
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.parameter.parametersOf
 
 /** Agregar o editar cuidado (S2): tipo, nombre si es "Otro", última fecha, intervalo y aviso. */
@@ -99,7 +102,7 @@ fun CareFormScreen(
     val undo = LocalUndoController.current
     val restore = koinInject<RestoreCareTask>()
     val deletedMessage = stringResource(Res.string.care_deleted)
-    val undoLabel = stringResource(Res.string.health_undo)
+    val undoLabel = stringResource(UiRes.string.action_undo)
     var confirmDelete by remember { mutableStateOf(false) }
     val picker = rememberDatePickerLauncher(viewModel::onLastDate)
 
@@ -260,6 +263,6 @@ fun WeightFormScreen(onClose: () -> Unit, viewModel: WeightFormViewModel = koinV
 
 /** Sin mascota seleccionada (por ejemplo, se borró mientras el formulario estaba abierto). */
 @Composable
-private fun NoPetCard() {
+internal fun NoPetCard() {
     AlertCard { Text(stringResource(Res.string.health_no_pet), style = BestIdTheme.typography.body) }
 }

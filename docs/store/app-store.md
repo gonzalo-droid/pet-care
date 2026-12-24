@@ -17,7 +17,7 @@ Borrador para App Store Connect. Mercado: solo Perú (sección 20). Idioma princ
 
 ## Texto promocional (máx. 170)
 
-Guarda la cartilla de vacunas de tu mascota con fotos y recibe avisos de la próxima vacuna o desparasitación. Sin cuenta: todo queda en tu iPhone.
+Guarda la cartilla de vacunas de tu mascota con fotos y recibe avisos de la próxima vacuna o desparasitación. Todo queda en tu iPhone.
 
 ## Descripción
 
@@ -29,7 +29,7 @@ vacunas,mascota,perro,gato,cartilla,veterinaria,desparasitación,recordatorio,ca
 
 ## Privacidad de la app ("etiquetas de privacidad")
 
-- **¿Recopilas datos de esta app?** Sí, solo diagnóstico (D48): **Diagnóstico → Datos de fallos** y **Otros datos de diagnóstico**, más **Identificadores → ID de dispositivo** (ID de instalación de Firebase). Para cada uno: no vinculado a la identidad, sin rastreo, finalidad "Funcionalidad de la app". Los datos de la mascota y las fotos no salen del iPhone salvo cuando la persona comparte un PDF o un respaldo.
+- **¿Recopilas datos de esta app?** Sí, diagnóstico (D48) y, si la persona entra, datos de su cuenta (D66). Diagnóstico: **Diagnóstico → Datos de fallos** y **Otros datos de diagnóstico**, más **Identificadores → ID de dispositivo** (ID de instalación de Firebase). Para cada uno: no vinculado a la identidad, sin rastreo, finalidad "Funcionalidad de la app". Cuenta: **Información de contacto → Nombre** y **Correo electrónico**, e **Identificadores → ID de usuario**; vinculados a la identidad, sin rastreo, finalidad "Funcionalidad de la app". Los datos de la mascota y las fotos no salen del iPhone salvo cuando la persona comparte un PDF o un respaldo.
 - `iosApp/iosApp/PrivacyInfo.xcprivacy` declara lo mismo, sin rastreo, y las API que Apple pide justificar.
 
 ## Cumplimiento de exportación
@@ -40,7 +40,7 @@ vacunas,mascota,perro,gato,cartilla,veterinaria,desparasitación,recordatorio,ca
 
 | Permiso | Texto (Info.plist) |
 |---|---|
-| Cámara | "BestID usa la cámara para tomar fotos de la cartilla de vacunación, del sticker de la vacuna y de tu mascota. Las fotos se guardan solo en tu teléfono." |
+| Cámara | "BestID usa la cámara para tomar fotos de la cartilla de vacunación, de tu mascota, y de sus recetas y documentos. Las fotos se guardan solo en tu teléfono." |
 | Fotos | No se pide: `PHPickerViewController` no necesita permiso. |
 | Notificaciones | Se pide desde la app, después de guardar la primera vacuna o cuidado (O5). |
 

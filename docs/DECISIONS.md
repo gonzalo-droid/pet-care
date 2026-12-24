@@ -2,6 +2,62 @@
 
 Registro de decisiones tomadas durante el desarrollo que cambian o precisan `SYSTEM_DESIGN.md`. La más reciente va arriba. Cada una dice quién la tomó y en qué hito.
 
+## 2026-12-23 · Identidad propia
+
+### D67. Medicinas, historial médico, comida y documentos `[Decidido por Gonzalo]`
+Entran en esta versión, con la regla de siempre: **la app nunca sugiere dosis ni diagnósticos**. Responde la pregunta
+abierta del 14/12 sobre el historial médico. Cómo quedó hecho `[Propuesta]`:
+- **Medicinas:** la persona copia la receta (dosis, cada cuántas horas, primera dosis y fin). Las dosis salen de la hora
+  local de la primera y de ese intervalo (`MedicationSchedule`, función pura). "Ya se la di" marca la que toca; se puede
+  marcar cuando falta menos de medio intervalo, para que un toque doble no marque dos. Una dosis que pasó sin marcar
+  queda así: no se sabe si se dio.
+- **Avisos por dosis:** a la hora de cada dosis no marcada, sin aviso previo ni seguimiento. Como iOS admite 64 avisos,
+  se programan hasta 30 dosis y el resto queda para vacunas y cuidados. En Android la alarma no es exacta (D28), así que
+  el aviso puede demorar.
+- **Historial médico, síntomas, y celo y gestación** son la misma entidad (`HealthEvent`) con distinto tipo. El celo no
+  se ofrece a los machos.
+- **Comida** es una ficha fija dentro de la mascota. El total del día solo se calcula si la cantidad empieza con un número.
+- **Documentos** guardan fotos y, si se anota, el vencimiento: se destaca en Mascota desde un mes antes, sin aviso del
+  sistema.
+- **Alergias y condiciones** se ven en el carnet y en la ficha en PDF, donde se pueden desmarcar.
+- Las especies sin vacunas en el catálogo tienen en Cartilla un álbum de cuidados hechos y visitas.
+- El respaldo pasa al formato 2: una versión anterior de la app no lo abre y pide actualizar.
+
+### D68. Tema oscuro e idioma `[Decidido por Gonzalo]`
+Ajustes → Apariencia: tema automático, claro u oscuro; idioma automático, español o inglés. Cómo quedó hecho `[Propuesta]`:
+- Los tokens tienen un juego oscuro (`DarkBestIdColors`). Correas, placas, dibujos y stickers no cambian de noche.
+- El inglés está en `values-en`. En automático, un teléfono en otro idioma ve la app en español.
+- Lo que escribió la persona no se traduce. Los nombres del catálogo de vacunas sí (`VaccineCatalog.nameIn`): en la
+  base y en el respaldo siguen en español.
+- La política de privacidad, los términos y las fichas de las tiendas siguen solo en español.
+
+### D65. Identidad visual: la placa del collar `[Decidido por Gonzalo]`
+Reemplaza los colores, la letra y los botones del prototipo (secciones 6 y 7). La acción principal es una placa con
+ojal; los títulos usan Paytone One; cada especie tiene su retrato y sus colores, y "Otro" es un dinosaurio. La
+Bienvenida mantiene las tres páginas de D46, cada una con una mascota, y las acciones pasan a una cuarta pantalla,
+"Empieza con tu mascota". Los textos siguen D64: no prometen la lectura con foto.
+Hecho: tokens, fuentes, componentes base, retratos, Bienvenida, Inicio con la placa y Cartilla como álbum de stickers.
+Estos dos reemplazan a `CountdownRing` y `TimelineItem` (D43). También el ícono de la app (la placa mitad gata, mitad
+perro), conejo, pez y tortuga como especies propias, y la barra de abajo con el botón "+" al centro.
+Una dosis atrasada deja de mostrarse como pendiente cuando la misma vacuna se registra con una fecha posterior.
+Los retratos salen del dibujo de la propuesta, convertidos a vectores. Paytone One (Google Fonts) es SIL OFL 1.1.
+
+### D66. Ingreso con Google, Apple o como invitado, solo local `[Decidido por Gonzalo]`
+Cambia D61 en una parte: esta versión incluye el ingreso, pero las mascotas siguen guardándose solo en el teléfono.
+Entrar es opcional y eliminar la cuenta no borra las mascotas. También quedan aprobados el tema oscuro y el cambio
+de idioma en Ajustes (D68).
+
+Servicio de cuentas: **Firebase Auth** `[Decidido por Gonzalo]`. Cómo quedó hecho `[Propuesta]`:
+- Se llama por REST con Ktor desde código común (`FirebaseAccounts`), sin el SDK de Firebase Auth.
+- En el teléfono solo quedan el ID, el nombre, el correo y el proveedor. No se guardan tokens: como nada se
+  sincroniza, no hacen falta. Por eso, para eliminar la cuenta se pide entrar una vez más.
+- iPhone: Apple y Google. Android: solo Google, porque Apple ahí necesita una página web y un servidor propios.
+- "Borrar todos los datos" cierra la sesión pero no elimina la cuenta: eso se pide en Tu cuenta.
+- En Android, `res/raw/keep.xml` conserva los datos de Firebase que se leen por nombre: sin eso, el build de release
+  los quita y el botón no aparece.
+- Si Firebase no está configurado (falta el ID de cliente de Google en `google-services.json` o en
+  `GoogleService-Info.plist`), los botones no aparecen y la app funciona como invitado. Pasos en `CUENTA.md`.
+
 ## 2026-12-15 · Mejoras del MVP
 
 ### D64. Textos que no prometen la lectura con foto `[Decidido por Gonzalo]`

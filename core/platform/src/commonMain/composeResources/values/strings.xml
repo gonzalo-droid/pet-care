@@ -16,4 +16,11 @@
     <string name="reminder_channel_vaccines_description">Te avisa antes de cada próxima vacuna.</string>
     <string name="reminder_channel_care_name">Desparasitación y cuidados</string>
     <string name="reminder_channel_care_description">Te avisa antes de cada desparasitación o cuidado.</string>
+    <string name="reminder_title_medication">Medicina de %1$s</string>
+    <string name="reminder_medication">Toca %1$s</string>
+    <string name="reminder_medication_dose">Toca %1$s: %2$s</string>
+    <string name="reminder_channel_medication_name">Medicinas</string>
+    <string name="reminder_channel_medication_description">Te avisa a la hora de cada dosis.</string>
+    <!-- El idioma de estos textos, para los nombres del catálogo de vacunas. -->
+    <string name="language_code">es</string>
 </resources>

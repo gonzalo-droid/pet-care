@@ -6,6 +6,7 @@ import com.bestid.core.domain.share.SheetOptions
 import com.bestid.core.domain.usecase.CareDraft
 import com.bestid.core.domain.usecase.DeleteVaccineRecord
 import com.bestid.core.domain.usecase.ImportPhotos
+import com.bestid.core.domain.usecase.ObserveTreatments
 import com.bestid.core.domain.usecase.PetDraft
 import com.bestid.core.domain.usecase.SaveCareResult
 import com.bestid.core.domain.usecase.SaveCareTask
@@ -40,11 +41,12 @@ class PetSheetTest {
     private val photos = FakePhotoRepository()
     private val saveVaccine = SaveVaccineRecord(records, types, vets, clock, ids)
     private val importPhotos = ImportPhotos(FakeImageProcessor(), FakePhotoFileStore(), photos, clock, ids)
-    private val build = BuildPetSheet(pets, records, types, vets, care, weights, photos, clock)
+    private val medications = FakeMedicationRepository()
+    private val build = BuildPetSheet(pets, records, types, vets, care, weights, ObserveTreatments(medications, clock), photos, clock)
 
     private suspend fun lilith(): String {
         val pet = (
-            SavePet(pets, FakeSelectedPetStore(), clock, ids)(
+            SavePet(pets, FakeSelectedPetStore(), vets, clock, ids)(
                 PetDraft(name = "Lilith", species = Species.CAT, ownerName = "Tutor de Prueba", ownerAddress = "Av. Siempre Viva 123"),
             ) as SavePetResult.Saved
             ).pet

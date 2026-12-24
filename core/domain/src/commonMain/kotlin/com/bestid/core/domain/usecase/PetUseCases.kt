@@ -4,12 +4,15 @@ import com.bestid.core.domain.port.AppClock
 import com.bestid.core.domain.port.IdGenerator
 import com.bestid.core.domain.port.PetRepository
 import com.bestid.core.domain.port.SelectedPetStore
+import com.bestid.core.domain.port.VaccineRecordRepository
+import com.bestid.core.domain.port.VetRepository
 import com.bestid.core.domain.validation.PetError
 import com.bestid.core.domain.validation.PetValidation
 import com.bestid.core.model.DatePrecision
 import com.bestid.core.model.Pet
 import com.bestid.core.model.Sex
 import com.bestid.core.model.Species
+import com.bestid.core.model.Vet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -30,6 +33,10 @@ data class PetDraft(
     val ownerAddress: String? = null,
     /** Ruta relativa de la foto ya importada ([ImportPhotos]); `null` = sin foto. */
     val photoPath: String? = null,
+    val allergies: String? = null,
+    val conditions: String? = null,
+    val vetName: String? = null,
+    val vetContact: String? = null,
 )
 
 sealed interface SavePetResult {
@@ -43,6 +50,14 @@ class ObservePets(private val pets: PetRepository) {
 
 class ObservePet(private val pets: PetRepository) {
     operator fun invoke(id: String): Flow<Pet?> = pets.observePet(id)
+}
+
+/** Su veterinaria: la que se anotó en su ficha o, si no hay, la de su vacuna más reciente que la tenga. */
+class ObservePetVet(private val vets: VetRepository, private val records: VaccineRecordRepository) {
+    operator fun invoke(pet: Pet): Flow<Vet?> = combine(vets.observeAll(), records.observeForPet(pet.id)) { all, petRecords ->
+        val id = pet.vetId ?: petRecords.firstNotNullOfOrNull { it.vetId }
+        all.firstOrNull { it.id == id }
+    }
 }
 
 /** La mascota seleccionada; si la guardada ya no existe, la primera activa. */
@@ -61,6 +76,7 @@ class SelectPet(private val store: SelectedPetStore) {
 class SavePet(
     private val pets: PetRepository,
     private val store: SelectedPetStore,
+    private val vets: VetRepository,
     private val clock: AppClock,
     private val ids: IdGenerator,
 ) {
@@ -84,6 +100,10 @@ class SavePet(
             updatedAt = now,
             deletedAt = null,
             microchip = draft.microchip.cleaned(),
+            allergies = draft.allergies.cleaned(),
+            conditions = draft.conditions.cleaned(),
+            food = existing?.food,
+            vetId = vets.resolve(draft.vetName, draft.vetContact, clock, ids),
         )
         pets.upsert(pet)
         if (existing == null) store.select(pet.id)

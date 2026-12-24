@@ -29,9 +29,11 @@ class PhotoTest {
     private val files = FakePhotoFileStore()
 
     private val import = ImportPhotos(FakeImageProcessor(), files, photos, clock, ids)
-    private val savePet = SavePet(pets, FakeSelectedPetStore(), clock, ids)
+    private val savePet = SavePet(pets, FakeSelectedPetStore(), FakeVetRepository(), clock, ids)
     private val saveVaccine = SaveVaccineRecord(records, FakeTypeRepository(VaccineCatalog.seed), FakeVetRepository(), clock, ids)
-    private val cleanUp = CleanUpPhotos(photos, files, pets, records, clock)
+    private val events = FakeHealthEventRepository()
+    private val documents = FakePetDocumentRepository()
+    private val cleanUp = CleanUpPhotos(photos, files, pets, records, events, documents, clock)
 
     private fun page(n: Int) = byteArrayOf(1, n.toByte())
 

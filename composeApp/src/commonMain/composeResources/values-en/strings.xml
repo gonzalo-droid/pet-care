@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Home</string>
+    <string name="tab_cartilla">Booklet</string>
+    <string name="tab_health">Health</string>
+    <string name="tab_pet">Pet</string>
+    <string name="settings">Settings</string>
+    <string name="catalog_title">Components</string>
+    <string name="back">Back</string>
+    <string name="photo_viewer_description">Enlarged photo. Pinch to zoom.</string>
+    <string name="add">Add</string>
+    <string name="add_title">What's new with %1$s?</string>
+    <string name="add_card_photo">Photo of the booklet</string>
+    <string name="add_by_hand">Or by hand</string>
+    <string name="add_vaccine">Vaccine</string>
+    <string name="add_medication">Medicine</string>
+    <string name="add_care">Care</string>
+    <string name="add_weight">Weight</string>
+    <string name="add_visit">Visit</string>
+    <string name="add_symptom">Symptom</string>
+    <string name="add_heat">Heat</string>
+    <string name="add_document">Papers</string>
+</resources>

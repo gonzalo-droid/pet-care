@@ -1,7 +1,11 @@
 package com.bestid.core.domain.backup
 
 import com.bestid.core.model.CareTask
+import com.bestid.core.model.DoseLog
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.Medication
 import com.bestid.core.model.Pet
+import com.bestid.core.model.PetDocument
 import com.bestid.core.model.Photo
 import com.bestid.core.model.VaccineRecord
 import com.bestid.core.model.VaccineType
@@ -11,9 +15,9 @@ import kotlin.time.Instant
 
 /**
  * Versión del formato del respaldo (no de la base). Sube solo si cambia `data.json` de forma que
- * una versión anterior de la app no lo pueda leer.
+ * una versión anterior de la app no lo pueda leer. v2: especies nuevas (conejo, pez y tortuga).
  */
-const val BACKUP_FORMAT_VERSION = 1
+const val BACKUP_FORMAT_VERSION = 2
 
 data class BackupManifest(
     val formatVersion: Int,
@@ -31,10 +35,14 @@ data class BackupData(
     val cares: List<CareTask> = emptyList(),
     val weights: List<WeightEntry> = emptyList(),
     val photos: List<Photo> = emptyList(),
+    val medications: List<Medication> = emptyList(),
+    val doses: List<DoseLog> = emptyList(),
+    val events: List<HealthEvent> = emptyList(),
+    val documents: List<PetDocument> = emptyList(),
 ) {
     val isEmpty: Boolean
         get() = pets.isEmpty() && vets.isEmpty() && vaccineTypes.isEmpty() && records.isEmpty() &&
-            cares.isEmpty() && weights.isEmpty() && photos.isEmpty()
+            cares.isEmpty() && weights.isEmpty() && photos.isEmpty() && medications.isEmpty() && events.isEmpty() && documents.isEmpty()
 }
 
 /** Lo que cambió al importar: nuevos o más recientes que los del teléfono, sin contar borrados. */
@@ -44,6 +52,9 @@ data class BackupSummary(
     val cares: Int,
     val weights: Int,
     val photos: Int,
+    val medications: Int = 0,
+    val events: Int = 0,
+    val documents: Int = 0,
 )
 
 /**
@@ -59,6 +70,10 @@ object BackupMerge {
         cares = newer(local.cares, incoming.cares, { it.id }, { it.updatedAt }),
         weights = newer(local.weights, incoming.weights, { it.id }, { it.updatedAt }),
         photos = missing(local.photos, incoming.photos) { it.id },
+        medications = newer(local.medications, incoming.medications, { it.id }, { it.updatedAt }),
+        doses = newer(local.doses, incoming.doses, { it.id }, { it.updatedAt }),
+        events = newer(local.events, incoming.events, { it.id }, { it.updatedAt }),
+        documents = newer(local.documents, incoming.documents, { it.id }, { it.updatedAt }),
     )
 
     /** Para el mensaje final: cuenta solo lo activo (lo borrado viaja, pero no se anuncia). */
@@ -68,6 +83,9 @@ object BackupMerge {
         cares = changes.cares.count { it.deletedAt == null },
         weights = changes.weights.count { it.deletedAt == null },
         photos = changes.photos.size,
+        medications = changes.medications.count { it.deletedAt == null },
+        events = changes.events.count { it.deletedAt == null },
+        documents = changes.documents.count { it.deletedAt == null },
     )
 
     private fun <T> newer(local: List<T>, incoming: List<T>, id: (T) -> String, updatedAt: (T) -> Instant): List<T> {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_empty_title">Start with your pet</string>
+    <string name="home_empty_body">Add them and record their vaccines. We'll show you here when the next one is due.</string>
+    <string name="home_add_pet">Add pet</string>
+    <string name="home_due_lead">Coming up for %1$s</string>
+    <string name="home_due_today_lead">Due today for %1$s</string>
+    <string name="home_overdue_lead">Overdue for %1$s</string>
+    <string name="home_overdue_date">Was due on %1$s</string>
+    <string name="home_start">Record %1$s's vaccines</string>
+    <string name="home_no_date">No date</string>
+    <string name="home_register_vaccine">Record the vaccine</string>
+    <string name="home_later">Coming up</string>
+    <string name="home_year_to_confirm">%1$s · Confirm the year</string>
+    <string name="home_in_days">In %1$s</string>
+    <string name="home_days_late">%1$s late</string>
+    <plurals name="home_days_unit">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="home_today">Today</string>
+    <string name="home_no_next">No upcoming vaccines recorded</string>
+    <string name="home_no_next_body">When you record a vaccine with its next date, you'll see here how many days are left.</string>
+    <string name="home_last_vaccine">Last vaccine</string>
+    <string name="home_none">Nothing recorded</string>
+    <string name="home_weight">Weight</string>
+    <string name="home_add_vaccine">Add vaccine</string>
+    <string name="home_vaccine_fallback">Vaccine</string>
+    <string name="home_add_weight">Add weight</string>
+    <string name="home_permission_title">Reminders are turned off</string>
+    <string name="home_permission_body">Turn them on in your phone's settings to know when the next vaccine or care is due.</string>
+    <string name="home_permission_ask_body">Turn them on to know when the next vaccine or care is due.</string>
+    <string name="home_permission_enable">Turn on reminders</string>
+    <string name="home_open_vaccine">View vaccine</string>
+    <string name="home_open_detail">View details</string>
+    <plurals name="home_days_overdue_unit">
+        <item quantity="one">day late</item>
+        <item quantity="other">days late</item>
+    </plurals>
+    <string name="home_next_a11y">Next: %1$s, %2$s, in %3$s</string>
+    <string name="home_next_a11y_today">Next: %1$s, %2$s, today</string>
+    <string name="home_next_a11y_overdue">Next: %1$s, %2$s, overdue by %3$s</string>
+    <string name="home_next_a11y_unconfirmed">%1$s. Confirm the year</string>
+    <string name="home_year_unreadable">Check the year of the next dose.</string>
+    <string name="home_confirm">Confirm</string>
+</resources>

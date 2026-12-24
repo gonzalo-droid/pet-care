@@ -4,6 +4,39 @@ Cambios de BestID por versión, para personas (no la lista de commits). Formato 
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 El número de build es el mismo en Android e iOS (`app-versionCode` en `gradle/libs.versions.toml`).
 
+## [Sin versión]
+
+### Agregado
+- Entrar con Google o con Apple (en iPhone), o seguir como invitado. Es opcional: los datos se guardan solo en el
+  teléfono, con o sin cuenta (D66).
+- Medicinas: anota lo que indicó la veterinaria, recibe un aviso a la hora de cada dosis y márcala con "Ya se la di".
+  La app no sugiere dosis (D67).
+- Historial médico con visitas, diagnósticos, cirugías y esterilización, y registros de síntomas y de celo o gestación,
+  con fotos.
+- Comida: qué come, cuánto, a qué hora y lo que le cae mal.
+- Documentos: certificado de viaje, seguro, pedigrí y otros, con fotos. Los que vencen pronto se destacan.
+- Alergias y condiciones, visibles en el carnet y en la ficha en PDF.
+- Veterinaria de la mascota, con botón para llamar.
+- Tema oscuro, y la app en inglés (Ajustes → Apariencia) (D68).
+- Botón "+" en la barra de abajo para anotar cualquier cosa desde cualquier pestaña.
+- Conejo, pez y tortuga como especies. Las que no llevan vacunas tienen un álbum con sus cuidados y visitas.
+- Ajustes → Tu cuenta: quién entró, cerrar sesión y eliminar la cuenta sin perder las mascotas.
+
+### Cambiado
+- Identidad nueva: colores, letra de los títulos y botón principal con forma de placa de collar (D65).
+- Cada especie tiene su dibujo y su color cuando la mascota no tiene foto: gato, perro, reptil, ave, roedor y,
+  para "Otro", un dinosaurio.
+- La bienvenida presenta la app con tres mascotas y termina en "Empieza con tu mascota".
+- Ícono de la app: la placa del collar, mitad gata y mitad perro.
+- Salud reúne medicinas, cuidados, peso e historial en una sola pantalla.
+- El respaldo incluye todo lo nuevo. Una versión anterior de la app no puede abrirlo.
+- Inicio muestra a la mascota con una placa que dice cuánto falta para lo próximo. Si algo toca hoy o está atrasado,
+  se marca o se registra desde ahí, y debajo aparece lo que sigue.
+- La cartilla es un álbum: cada vacuna es un sticker, agrupadas por año, y la próxima es un hueco por llenar.
+
+### Corregido
+- Una vacuna atrasada ya no aparece como pendiente si la misma vacuna se registró después.
+
 ## [0.6.0] - sin publicar (build 4)
 
 Primera versión candidata al App Store y a Google Play.

@@ -1,5 +1,8 @@
 package com.bestid.core.designsystem.component
 
+import org.jetbrains.compose.resources.stringResource
+import com.bestid.core.designsystem.resources.ds_decimal_separator
+import com.bestid.core.designsystem.resources.Res
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +43,7 @@ fun WeightChart(
     val labelStyle = BestIdTheme.typography.label.copy(color = colors.muted)
     val measurer = rememberTextMeasurer()
     val chartHeight = BestIdTheme.sizes.chartHeight
+    val separator = stringResource(Res.string.ds_decimal_separator)
 
     Canvas(
         modifier = modifier
@@ -54,7 +58,7 @@ fun WeightChart(
         val low = minKg - span * 0.2
         val high = maxKg + span * 0.2
 
-        val maxLabel = measurer.measure(formatKg(high), labelStyle)
+        val maxLabel = measurer.measure(formatKg(high, separator), labelStyle)
         val leftAxis = maxLabel.size.width + 8.dp.toPx()
         val bottomAxis = maxLabel.size.height + 8.dp.toPx()
         val plotWidth = size.width - leftAxis - 8.dp.toPx()
@@ -68,7 +72,7 @@ fun WeightChart(
         listOf(low, (low + high) / 2, high).forEach { kg ->
             val yy = y(kg)
             drawLine(colors.line, Offset(leftAxis, yy), Offset(leftAxis + plotWidth, yy), strokeWidth = 1.dp.toPx())
-            val text = measurer.measure(formatKg(kg), labelStyle)
+            val text = measurer.measure(formatKg(kg, separator), labelStyle)
             drawText(text, topLeft = Offset(0f, yy - text.size.height / 2))
         }
 
@@ -97,10 +101,10 @@ fun WeightChart(
     }
 }
 
-/** Formato de eje con coma decimal (es-PE): 4,2. */
-internal fun formatKg(kg: Double): String {
+/** Formato de eje: 4,2 en español; 4.2 en inglés. */
+internal fun formatKg(kg: Double, separator: String = ","): String {
     val tenths = (kg * 10).roundToLong()
-    return "${tenths / 10},${kotlin.math.abs(tenths % 10)}"
+    return "${tenths / 10}$separator${kotlin.math.abs(tenths % 10)}"
 }
 
 @Preview

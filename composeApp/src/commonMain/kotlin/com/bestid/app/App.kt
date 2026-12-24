@@ -12,7 +12,6 @@ import com.bestid.core.domain.usecase.CleanUpPhotos
 import coil3.compose.setSingletonImageLoaderFactory
 import com.bestid.core.designsystem.component.LocalUndoController
 import com.bestid.core.designsystem.component.rememberUndoController
-import com.bestid.core.designsystem.theme.AppTheme
 
 /** Raíz de la UI compartida. Android (MainActivity) e iOS (MainViewController) solo la montan. */
 @Composable
@@ -25,7 +24,7 @@ fun App() {
     LaunchedEffect(cleanUpPhotos) { cleanUpPhotos() }
     val photoFiles = koinInject<PhotoFileStore>()
     setSingletonImageLoaderFactory { context -> photoImageLoader(context, photoFiles) }
-    AppTheme {
+    AppRoot {
         CompositionLocalProvider(LocalUndoController provides rememberUndoController()) {
             BestIdNavHost()
         }

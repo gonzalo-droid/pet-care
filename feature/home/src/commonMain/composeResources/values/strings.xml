@@ -3,13 +3,17 @@
     <string name="home_empty_title">Empieza con tu mascota</string>
     <string name="home_empty_body">Agrégala y registra sus vacunas. Te mostraremos aquí cuándo le toca la próxima.</string>
     <string name="home_add_pet">Agregar mascota</string>
-    <string name="home_greeting_ok">¡Hola! %1$s no tiene nada vencido</string>
-    <string name="home_greeting_due">¡Hola! A %1$s le toca pronto</string>
-    <string name="home_greeting_overdue">¡Hola! %1$s tiene una vacuna pendiente</string>
-    <string name="home_greeting_overdue_care">¡Hola! %1$s tiene un cuidado atrasado</string>
-    <string name="home_greeting_review">¡Hola! Confirma la próxima fecha de %1$s</string>
-    <string name="home_greeting_start">¡Hola! Registra las vacunas de %1$s</string>
-    <string name="home_next">Próximo</string>
+    <string name="home_due_lead">A %1$s le toca</string>
+    <string name="home_due_today_lead">Hoy le toca a %1$s</string>
+    <string name="home_overdue_lead">A %1$s le falta</string>
+    <string name="home_overdue_date">Tocaba el %1$s</string>
+    <string name="home_start">Registra las vacunas de %1$s</string>
+    <string name="home_no_date">Sin fecha</string>
+    <string name="home_register_vaccine">Registrar la vacuna</string>
+    <string name="home_later">Lo que sigue</string>
+    <string name="home_year_to_confirm">%1$s · Año por confirmar</string>
+    <string name="home_in_days">En %1$s</string>
+    <string name="home_days_late">%1$s tarde</string>
     <plurals name="home_days_unit">
         <item quantity="one">día</item>
         <item quantity="other">días</item>
@@ -29,16 +33,6 @@
     <string name="home_permission_enable">Activar avisos</string>
     <string name="home_open_vaccine">Ver la vacuna</string>
     <string name="home_open_detail">Ver detalle</string>
-    <string name="home_summary">%1$s · %2$s</string>
-    <plurals name="home_vaccines_count">
-        <item quantity="one">%1$d vacuna registrada</item>
-        <item quantity="other">%1$d vacunas registradas</item>
-    </plurals>
-    <plurals name="home_to_confirm_count">
-        <item quantity="one">%1$d dato por confirmar</item>
-        <item quantity="other">%1$d datos por confirmar</item>
-    </plurals>
-    <string name="home_year_to_confirm">! Año por confirmar</string>
     <plurals name="home_days_overdue_unit">
         <item quantity="one">día tarde</item>
         <item quantity="other">días tarde</item>

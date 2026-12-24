@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -161,6 +162,63 @@ fun ListRow(label: String, value: String, modifier: Modifier = Modifier) {
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1.4f),
         )
+    }
+}
+
+/** Ícono dentro de un círculo del color de la mascota. */
+@Composable
+fun IconDisc(icon: DrawableResource, modifier: Modifier = Modifier, container: Color = BestIdTheme.colors.primarySoft, tint: Color = BestIdTheme.colors.ink) {
+    Box(modifier.size(BestIdTheme.sizes.minTouch).background(container, BestIdTheme.shapes.pill), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), contentDescription = null, tint = tint)
+    }
+}
+
+/**
+ * Fila de una lista dentro de una tarjeta: ícono, título y una línea de apoyo. Con [onClick] toda la fila
+ * se toca y lleva chevron, salvo que [trailing] ponga otra cosa a la derecha.
+ */
+@Composable
+fun NavRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: DrawableResource? = null,
+    destructive: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val colors = BestIdTheme.colors
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clip(BestIdTheme.shapes.field).clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = BestIdTheme.sizes.field)
+            .padding(vertical = BestIdTheme.spacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm),
+    ) {
+        if (icon != null) {
+            if (destructive) IconDisc(icon, container = colors.alert, tint = colors.alertInk) else IconDisc(icon)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = BestIdTheme.typography.bodyStrong, color = colors.ink)
+            if (!subtitle.isNullOrEmpty()) Text(subtitle, style = BestIdTheme.typography.support, color = colors.muted)
+        }
+        when {
+            trailing != null -> trailing()
+            onClick != null -> Icon(painterResource(BestIdIcons.ChevronRight), contentDescription = null, tint = colors.muted)
+        }
+    }
+}
+
+/** Filas de una misma tarjeta, separadas por una línea. Las `null` no se dibujan. */
+@Composable
+fun RowsCard(vararg rows: (@Composable () -> Unit)?, modifier: Modifier = Modifier) {
+    PlainCard(modifier) {
+        rows.filterNotNull().forEachIndexed { index, row ->
+            if (index > 0) HorizontalDivider(color = BestIdTheme.colors.line)
+            row()
+        }
     }
 }
 

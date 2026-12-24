@@ -1,5 +1,6 @@
 package com.bestid.core.domain.backup
 
+import com.bestid.core.domain.port.Accounts
 import com.bestid.core.domain.port.AppClock
 import com.bestid.core.domain.port.AppInfo
 import com.bestid.core.domain.port.ArchiveContent
@@ -72,17 +73,22 @@ class ImportBackup(
     }
 }
 
-/** "Borrar todos los datos" (sección 14): base, fotos, mascota seleccionada y avisos. */
+/**
+ * "Borrar todos los datos" (sección 14): base, fotos, mascota seleccionada, avisos y la sesión, que guarda
+ * nombre y correo. La cuenta no se elimina: eso se pide aparte, en Tu cuenta.
+ */
 class DeleteAllData(
     private val store: BackupStore,
     private val files: PhotoFileStore,
     private val selected: SelectedPetStore,
     private val sync: SyncReminders,
+    private val accounts: Accounts,
 ) {
     suspend operator fun invoke() {
         store.clearAll()
         files.list().forEach { files.delete(it) }
         selected.select(null)
+        accounts.signOut()
         // Sin datos no hay avisos deseados: cancela todos los programados.
         sync()
     }

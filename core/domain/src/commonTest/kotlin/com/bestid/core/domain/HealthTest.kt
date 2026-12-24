@@ -138,10 +138,11 @@ class SyncRemindersTest {
     private val settings = FakeSettingsStore()
     private val scheduled = FakeScheduledRepository()
     private val scheduler = FakeScheduler()
-    private val sync = SyncReminders(pets, records, cares, types, settings, scheduled, scheduler, clock) { TimeZone.of("America/Lima") }
+    private val medications = FakeMedicationRepository()
+    private val sync = SyncReminders(pets, records, cares, medications, types, settings, scheduled, scheduler, clock) { TimeZone.of("America/Lima") }
 
     private suspend fun lilithWithVaccine(): String {
-        val pet = (SavePet(pets, FakeSelectedPetStore(), clock, ids)(PetDraft(name = "Lilith", species = Species.CAT)) as SavePetResult.Saved).pet
+        val pet = (SavePet(pets, FakeSelectedPetStore(), FakeVetRepository(), clock, ids)(PetDraft(name = "Lilith", species = Species.CAT)) as SavePetResult.Saved).pet
         val saved = SaveVaccineRecord(records, types, FakeVetRepository(), clock, ids)(
             VaccineDraft(petId = pet.id, petSpecies = Species.CAT, applicationDate = LocalDate(2025, 12, 21), nextDate = LocalDate(2026, 12, 31), typeIds = setOf("leucemia")),
         ) as com.bestid.core.domain.usecase.SaveVaccineResult.Saved
@@ -155,8 +156,8 @@ class SyncRemindersTest {
         sync()
         val restoredTable = scheduled.all.value
         val newPhone = FakeScheduler()
-        val coordinatorSync = SyncReminders(pets, records, cares, types, settings, FakeScheduledRepository().also { it.all.value = restoredTable }, newPhone, clock) { TimeZone.of("America/Lima") }
-        val job = launch { com.bestid.core.domain.reminder.ReminderCoordinator(pets, records, cares, settings, coordinatorSync).run() }
+        val coordinatorSync = SyncReminders(pets, records, cares, medications, types, settings, FakeScheduledRepository().also { it.all.value = restoredTable }, newPhone, clock) { TimeZone.of("America/Lima") }
+        val job = launch { com.bestid.core.domain.reminder.ReminderCoordinator(pets, records, cares, medications, settings, FakeAppearanceStore(), coordinatorSync).run() }
         advanceTimeBy(1_000)
         job.cancel()
         assertEquals(4, newPhone.scheduled.size)

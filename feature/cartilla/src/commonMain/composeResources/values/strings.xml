@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cartilla_title">Cartilla</string>
+    <string name="cartilla_title">Su cartilla</string>
     <string name="cartilla_empty_title">Aún no hay vacunas</string>
     <string name="cartilla_empty_body">Agrega la primera vacuna de %1$s con los datos de su cartilla.</string>
     <string name="cartilla_no_pet_title">Primero agrega a tu mascota</string>
@@ -8,27 +8,27 @@
     <string name="cartilla_add_pet">Agregar mascota</string>
     <string name="cartilla_add_vaccine">Agregar vacuna</string>
     <string name="cartilla_share">Compartir ficha</string>
-    <string name="cartilla_next">Próxima</string>
+    <string name="cartilla_next">Su próximo sticker</string>
     <string name="cartilla_next_line">%1$s · %2$s</string>
     <string name="cartilla_in_days">En %1$s</string>
     <string name="cartilla_today">Hoy</string>
     <string name="cartilla_overdue">Atrasada %1$s</string>
-    <string name="cartilla_to_confirm">! %1$s, por confirmar</string>
+    <string name="cartilla_to_confirm">! Por confirmar</string>
     <string name="cartilla_year_to_confirm">! Confirma el año</string>
     <string name="cartilla_summary">%1$s · %2$s</string>
     <plurals name="cartilla_vaccines_count">
         <item quantity="one">%1$d vacuna registrada</item>
         <item quantity="other">%1$d vacunas registradas</item>
     </plurals>
+    <plurals name="cartilla_stickers_count">
+        <item quantity="one">%1$d sticker</item>
+        <item quantity="other">%1$d stickers</item>
+    </plurals>
     <plurals name="cartilla_to_confirm_count">
         <item quantity="one">%1$d dato por confirmar</item>
         <item quantity="other">%1$d datos por confirmar</item>
     </plurals>
     <string name="cartilla_open_record">Ver vacuna del %1$s</string>
-    <plurals name="cartilla_photos_count">
-        <item quantity="one">%1$d foto de la cartilla</item>
-        <item quantity="other">%1$d fotos de la cartilla</item>
-    </plurals>
     <string name="cartilla_vaccine_fallback">Vacuna</string>
 
     <string name="detail_title">Vacuna de %1$s</string>
@@ -126,4 +126,12 @@
     <string name="detail_photos">Fotos</string>
     <string name="detail_add_sticker_photo">Agregar foto del sticker</string>
     <string name="cartilla_open_vaccine">Ver la vacuna</string>
+    <!-- Especies sin vacunas en el catálogo: su álbum es de cuidados y visitas. -->
+    <string name="cartilla_add_care">Agregar cuidado</string>
+    <string name="cartilla_care_empty_title">Aún no hay stickers</string>
+    <string name="cartilla_care_empty_body">Cada cuidado hecho y cada visita de %1$s será un sticker de su álbum.</string>
+    <string name="cartilla_open_care">Ver registro del %1$s</string>
+    <string name="cartilla_open_next_care">Ver cuidado</string>
+    <string name="cartilla_overdue_care">%1$s tarde</string>
+    <string name="detail_type_to_confirm">! %1$s, por confirmar</string>
 </resources>

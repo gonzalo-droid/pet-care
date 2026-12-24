@@ -6,6 +6,9 @@ import com.bestid.core.data.db.toModel
 import com.bestid.core.domain.catalog.VaccineCatalog
 import com.bestid.core.domain.port.CareTaskRepository
 import com.bestid.core.domain.port.PetRepository
+import com.bestid.core.domain.port.PetDocumentRepository
+import com.bestid.core.domain.port.MedicationRepository
+import com.bestid.core.domain.port.HealthEventRepository
 import com.bestid.core.domain.port.PhotoRepository
 import com.bestid.core.model.Photo
 import com.bestid.core.domain.port.ScheduledNotificationRepository
@@ -15,6 +18,10 @@ import com.bestid.core.domain.port.VaccineTypeRepository
 import com.bestid.core.domain.port.VetRepository
 import com.bestid.core.model.CareTask
 import com.bestid.core.model.Pet
+import com.bestid.core.model.PetDocument
+import com.bestid.core.model.Medication
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.DoseLog
 import com.bestid.core.model.ScheduledNotification
 import com.bestid.core.model.WeightEntry
 import com.bestid.core.model.VaccineRecord
@@ -106,4 +113,31 @@ class RoomPhotoRepository(db: BestIdDatabase) : PhotoRepository {
     override suspend fun delete(ids: List<String>) {
         if (ids.isNotEmpty()) dao.delete(ids)
     }
+}
+
+class RoomMedicationRepository(db: BestIdDatabase) : MedicationRepository {
+    private val dao = db.medicationDao()
+    override fun observeForPet(petId: String): Flow<List<Medication>> = dao.observeForPet(petId).map { l -> l.map { it.toModel() } }
+    override fun observeAll(): Flow<List<Medication>> = dao.observeAll().map { l -> l.map { it.toModel() } }
+    override fun observe(id: String): Flow<Medication?> = dao.observe(id).map { it?.toModel() }
+    override suspend fun get(id: String): Medication? = dao.get(id)?.toModel()
+    override suspend fun upsert(medication: Medication) = dao.upsert(medication.toEntity())
+    override fun observeDoses(): Flow<List<DoseLog>> = dao.observeDoses().map { l -> l.map { it.toModel() } }
+    override suspend fun upsertDose(dose: DoseLog) = dao.upsertDose(dose.toEntity())
+}
+
+class RoomHealthEventRepository(db: BestIdDatabase) : HealthEventRepository {
+    private val dao = db.healthEventDao()
+    override fun observeForPet(petId: String): Flow<List<HealthEvent>> = dao.observeForPet(petId).map { l -> l.map { it.toModel() } }
+    override suspend fun get(id: String): HealthEvent? = dao.get(id)?.toModel()
+    override suspend fun getAllIncludingDeleted(): List<HealthEvent> = dao.getAll().map { it.toModel() }
+    override suspend fun upsert(event: HealthEvent) = dao.upsert(event.toEntity())
+}
+
+class RoomPetDocumentRepository(db: BestIdDatabase) : PetDocumentRepository {
+    private val dao = db.petDocumentDao()
+    override fun observeForPet(petId: String): Flow<List<PetDocument>> = dao.observeForPet(petId).map { l -> l.map { it.toModel() } }
+    override suspend fun get(id: String): PetDocument? = dao.get(id)?.toModel()
+    override suspend fun getAllIncludingDeleted(): List<PetDocument> = dao.getAll().map { it.toModel() }
+    override suspend fun upsert(document: PetDocument) = dao.upsert(document.toEntity())
 }

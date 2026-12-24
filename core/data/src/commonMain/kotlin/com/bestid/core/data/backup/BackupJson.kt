@@ -1,5 +1,8 @@
 package com.bestid.core.data.backup
 
+import com.bestid.core.data.db.FoodJson
+import com.bestid.core.data.db.toJson
+import com.bestid.core.data.db.toModel
 import com.bestid.core.domain.backup.BackupData
 import com.bestid.core.domain.backup.BackupManifest
 import com.bestid.core.model.CareKind
@@ -8,6 +11,12 @@ import com.bestid.core.model.DatePrecision
 import com.bestid.core.model.ExtractionMeta
 import com.bestid.core.model.IntervalUnit
 import com.bestid.core.model.Pet
+import com.bestid.core.model.PetDocument
+import com.bestid.core.model.Medication
+import com.bestid.core.model.HealthEventKind
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.DoseLog
+import com.bestid.core.model.DocumentKind
 import com.bestid.core.model.Photo
 import com.bestid.core.model.RecordSource
 import com.bestid.core.model.Sex
@@ -18,6 +27,7 @@ import com.bestid.core.model.VaccineType
 import com.bestid.core.model.Vet
 import com.bestid.core.model.WeightEntry
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Instant
@@ -46,6 +56,10 @@ internal data class DataJson(
     val cares: List<CareJson> = emptyList(),
     val weights: List<WeightJson> = emptyList(),
     val photos: List<PhotoJson> = emptyList(),
+    val medications: List<MedicationJson> = emptyList(),
+    val doses: List<DoseJson> = emptyList(),
+    val events: List<EventJson> = emptyList(),
+    val documents: List<DocumentJson> = emptyList(),
 )
 
 @Serializable
@@ -56,6 +70,7 @@ internal data class PetJson(
     val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null,
     // Agregado en 0.6.x. Las versiones anteriores lo ignoran (ignoreUnknownKeys), así que no cambia el formato.
     val microchip: String? = null,
+    val allergies: String? = null, val conditions: String? = null, val food: FoodJson? = null, val vetId: String? = null,
 )
 
 @Serializable
@@ -92,6 +107,27 @@ internal data class WeightJson(val id: String, val petId: String, val date: Stri
 @Serializable
 internal data class PhotoJson(val id: String, val path: String, val width: Int, val height: Int, val createdAt: Long)
 
+@Serializable
+internal data class MedicationJson(
+    val id: String, val petId: String, val name: String, val dose: String? = null, val everyHours: Int, val start: String,
+    val endDate: String? = null, val reminderEnabled: Boolean = false, val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null,
+)
+
+@Serializable
+internal data class DoseJson(val medicationId: String, val dose: Int, val givenAt: Long, val updatedAt: Long, val deletedAt: Long? = null)
+
+@Serializable
+internal data class EventJson(
+    val id: String, val petId: String, val kind: String, val date: String, val endDate: String? = null, val title: String? = null,
+    val notes: String? = null, val photoIds: List<String> = emptyList(), val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null,
+)
+
+@Serializable
+internal data class DocumentJson(
+    val id: String, val petId: String, val kind: String, val title: String? = null, val expiresOn: String? = null,
+    val notes: String? = null, val photoIds: List<String> = emptyList(), val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null,
+)
+
 private fun Instant.ms() = toEpochMilliseconds()
 private fun Long.instant() = Instant.fromEpochMilliseconds(this)
 private fun String.date() = LocalDate.parse(this)
@@ -104,7 +140,7 @@ internal fun BackupData.toJson() = DataJson(
         PetJson(
             it.id, it.name, it.species.name, it.breed, it.sex?.name, it.birthDate?.toString(), it.birthDatePrecision?.name,
             it.distinguishingMarks, it.ownerName, it.ownerAddress, it.photoPath, it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms(),
-            microchip = it.microchip,
+            microchip = it.microchip, allergies = it.allergies, conditions = it.conditions, food = it.food?.toJson(), vetId = it.vetId,
         )
     },
     vets = vets.map { VetJson(it.id, it.name, it.contact, it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms()) },
@@ -127,6 +163,25 @@ internal fun BackupData.toJson() = DataJson(
     },
     weights = weights.map { WeightJson(it.id, it.petId, it.date.toString(), it.grams, it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms()) },
     photos = photos.map { PhotoJson(it.id, it.path, it.width, it.height, it.createdAt.ms()) },
+    medications = medications.map {
+        MedicationJson(
+            it.id, it.petId, it.name, it.dose, it.everyHours, it.start.toString(), it.endDate?.toString(), it.reminderEnabled,
+            it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms(),
+        )
+    },
+    doses = doses.map { DoseJson(it.medicationId, it.dose, it.givenAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms()) },
+    events = events.map {
+        EventJson(
+            it.id, it.petId, it.kind.name, it.date.toString(), it.endDate?.toString(), it.title, it.notes, it.photoIds,
+            it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms(),
+        )
+    },
+    documents = documents.map {
+        DocumentJson(
+            it.id, it.petId, it.kind.name, it.title, it.expiresOn?.toString(), it.notes, it.photoIds,
+            it.createdAt.ms(), it.updatedAt.ms(), it.deletedAt?.ms(),
+        )
+    },
 )
 
 /** Lanza una excepción si un valor no se reconoce: el respaldo se trata como inválido. */
@@ -136,7 +191,7 @@ internal fun DataJson.toModel() = BackupData(
             it.id, it.name, Species.valueOf(it.species), it.breed, it.sex?.let(Sex::valueOf), it.birthDate?.date(),
             it.birthDatePrecision?.let(DatePrecision::valueOf), it.distinguishingMarks, it.ownerName, it.ownerAddress,
             it.photoPath, it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant(),
-            microchip = it.microchip,
+            microchip = it.microchip, allergies = it.allergies, conditions = it.conditions, food = it.food?.toModel(), vetId = it.vetId,
         )
     },
     vets = vets.map { Vet(it.id, it.name, it.contact, it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant()) },
@@ -160,4 +215,23 @@ internal fun DataJson.toModel() = BackupData(
     },
     weights = weights.map { WeightEntry(it.id, it.petId, it.date.date(), it.grams, it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant()) },
     photos = photos.map { Photo(it.id, it.path, it.width, it.height, it.createdAt.instant()) },
+    medications = medications.map {
+        Medication(
+            it.id, it.petId, it.name, it.dose, it.everyHours.also { hours -> require(hours > 0) }, LocalDateTime.parse(it.start), it.endDate?.date(),
+            it.reminderEnabled, it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant(),
+        )
+    },
+    doses = doses.map { DoseLog(it.medicationId, it.dose, it.givenAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant()) },
+    events = events.map {
+        HealthEvent(
+            it.id, it.petId, HealthEventKind.valueOf(it.kind), it.date.date(), it.endDate?.date(), it.title, it.notes, it.photoIds,
+            it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant(),
+        )
+    },
+    documents = documents.map {
+        PetDocument(
+            it.id, it.petId, DocumentKind.valueOf(it.kind), it.title, it.expiresOn?.date(), it.notes, it.photoIds,
+            it.createdAt.instant(), it.updatedAt.instant(), it.deletedAt?.instant(),
+        )
+    },
 )

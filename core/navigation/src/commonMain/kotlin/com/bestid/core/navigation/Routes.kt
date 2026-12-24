@@ -22,6 +22,9 @@ sealed interface Route
 /** Ajustes (A1). */
 @Serializable data object SettingsRoute : Route
 
+/** Tu cuenta (A3): quién entró, cerrar sesión y eliminar la cuenta. */
+@Serializable data object AccountRoute : Route
+
 /**
  * Respaldo (A2): exportar, importar y fecha del último respaldo. Con [restore] (desde la
  * Bienvenida), Importar es la acción principal y al terminar se ofrece "Continuar".
@@ -67,5 +70,31 @@ sealed interface Route
 /** Agregar peso (S3). */
 @Serializable data object WeightNewRoute : Route
 
+/** Historial de peso. */
+@Serializable data object WeightsRoute : Route
+
+/** Una medicina: la dosis que toca y cómo va el tratamiento. */
+@Serializable data class MedicationRoute(val medicationId: String) : Route
+
+/** Agregar (medicationId = null) o editar medicina. */
+@Serializable data class MedicationEditRoute(val medicationId: String? = null) : Route
+
+/** Lista de salud: [group] es "HISTORY", "SYMPTOMS" o "CYCLE". */
+@Serializable data class HealthLogRoute(val group: String) : Route
+
+/** Agregar (eventId = null) o editar algo de la salud. [kind] es el nombre de `HealthEventKind`. */
+@Serializable data class HealthEventEditRoute(val eventId: String? = null, val kind: String? = null) : Route
+
+/** Ficha de comida y su formulario. */
+@Serializable data object FoodRoute : Route
+@Serializable data object FoodEditRoute : Route
+
+/** Documentos, y agregar (documentId = null) o editar uno. [kind] es el nombre de `DocumentKind`. */
+@Serializable data object DocumentsRoute : Route
+@Serializable data class DocumentEditRoute(val documentId: String? = null, val kind: String? = null) : Route
+
+/** "¿Qué anotamos?", el botón + de la barra. */
+@Serializable data object AddRoute : Route
+
 /** Permiso de avisos (O5), después del primer logro. */
-@Serializable data object NotificationPermissionRoute : Route
+@Serializable data class NotificationPermissionRoute(val forMedication: Boolean = false) : Route

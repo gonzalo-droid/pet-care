@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retrato de la gata contenta (primer uso). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="300dp"
+    android:viewportWidth="240"
+    android:viewportHeight="300">
+    <path android:fillColor="#7D6BC4" android:pathData="M34 104C30 66 34 34 42 18 46 10 54 10 60 16L110 62z"/>
+    <group android:translateX="240" android:scaleX="-1">
+        <path android:fillColor="#7D6BC4" android:pathData="M34 104C30 66 34 34 42 18 46 10 54 10 60 16L110 62z"/>
+    </group>
+    <path android:fillColor="#7D6BC4" android:pathData="M28,116a92,70 0 1,0 184,0a92,70 0 1,0 -184,0z"/>
+    <path android:fillColor="#7D6BC4" android:pathData="M68 300C62 236 86 168 120 168S178 236 172 300z"/>
+    <path android:fillColor="#FFB5C5" android:pathData="M50 74C48 54 50 42 54 34L86 60z"/>
+    <group android:translateX="240" android:scaleX="-1">
+        <path android:fillColor="#FFB5C5" android:pathData="M50 74C48 54 50 42 54 34L86 60z"/>
+    </group>
+    <path android:strokeColor="#5E4DA3" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M120 50V74M102 54l3 16M138 54l-3 16"/>
+    <path android:strokeColor="#EDE7FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M30 118l22 4M34 138l20-3M210 118l-22 4M206 138l-20-3"/>
+    <path android:fillColor="#EDE7FF" android:pathData="M81,146a22,17 0 1,0 44,0a22,17 0 1,0 -44,0z"/>
+    <path android:fillColor="#EDE7FF" android:pathData="M115,146a22,17 0 1,0 44,0a22,17 0 1,0 -44,0z"/>
+    <path android:fillColor="#FF7F98" android:pathData="M110 132h20l-10 11z"/>
+    <path android:strokeColor="#10312A" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M120 143q-3 11-13 9M120 143q3 11 13 9"/>
+    <path android:strokeColor="#10312A" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M65 117Q80 101 95 117"/>
+    <path android:strokeColor="#10312A" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M145 117Q160 101 175 117"/>
+    <path android:strokeColor="#E23D78" android:strokeWidth="15" android:strokeLineCap="butt" android:strokeLineJoin="round" android:pathData="M74 186Q120 212 166 186"/>
+</vector>

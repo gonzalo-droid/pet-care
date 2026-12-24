@@ -8,17 +8,24 @@ BestID es una app para llevar la cartilla de vacunación de tu mascota. La respo
 
 ## Qué datos guarda la app
 
-- **De tu mascota:** nombre, especie, raza, sexo, fecha de nacimiento, señas particulares, foto, vacunas, cuidados y peso.
-- **Tuyos (opcionales):** tu nombre como tutor y tu dirección.
-- **Fotos** de la cartilla, del sticker de la vacuna y de tu mascota.
+- **De tu mascota:** nombre, especie, raza, sexo, fecha de nacimiento, señas particulares, microchip, foto, vacunas, cuidados, peso, medicinas, historial médico, síntomas, celo, alergias, condiciones, comida y documentos.
+- **Tuyos (opcionales):** tu nombre como tutor y tu dirección, y el nombre y el teléfono de tu veterinaria.
+- **Fotos** de la cartilla, del sticker de la vacuna, de tu mascota, de recetas y de sus documentos.
+- **De tu cuenta, solo si decides entrar:** tu nombre, tu correo y un identificador.
 
 ## Dónde se guardan
 
-Todo se guarda **solo en tu teléfono**. BestID no tiene cuenta, servidor ni base de datos en internet, y no recibe tus datos.
+Los datos y las fotos de tus mascotas se guardan **solo en tu teléfono**, con o sin cuenta. BestID no los recibe ni guarda una copia en internet.
 
 Las fotos se guardan sin su ubicación ni otros metadatos.
 
-## Cuándo salen del teléfono
+## Tu cuenta (opcional)
+
+Puedes usar BestID como invitado. Si entras con Google o con Apple, ellos nos confirman quién eres y Firebase Authentication (Google) guarda tu nombre, tu correo y un identificador. Con Apple puedes ocultar tu correo. Usamos esos datos solo para mostrar tu cuenta, y pueden procesarse en servidores de Google en EE. UU. BestID no recibe tu contraseña.
+
+Puedes eliminar tu cuenta en Ajustes → Tu cuenta → "Eliminar cuenta". Se borra de Firebase y tus mascotas siguen en tu teléfono.
+
+## Cuándo salen del teléfono los datos de tus mascotas
 
 Solo cuando tú lo decides:
 
@@ -37,20 +44,21 @@ dirección. El informe viaja cifrado, puede procesarse en servidores de Google e
 
 - No usa publicidad.
 - No usa analítica ni rastreo publicitario.
-- No vende ni cede datos a terceros.
+- No vende tus datos ni los cede a terceros para sus propios fines.
 
 ## Permisos
 
-- **Cámara:** para tomar fotos de la cartilla, del sticker y de tu mascota.
-- **Notificaciones:** para avisarte de las próximas vacunas y cuidados. Los avisos se programan en el teléfono.
+- **Cámara:** para tomar fotos de la cartilla, del sticker, de tu mascota, de recetas y de sus documentos.
+- **Notificaciones:** para avisarte de las próximas vacunas, cuidados y dosis de medicina. Los avisos se programan en el teléfono.
 
 ## Tus derechos
 
-Como todo queda en tu teléfono, tú controlas tus datos:
+Tú controlas tus datos:
 
 - Puedes corregirlos o eliminarlos en la app.
-- Puedes borrarlo todo en Ajustes → "Borrar todos los datos".
-- Al desinstalar la app, se borran sus datos del teléfono.
+- Puedes borrar todo lo del teléfono en Ajustes → "Borrar todos los datos". Eso también cierra tu sesión.
+- Puedes eliminar tu cuenta en Ajustes → Tu cuenta.
+- Al desinstalar la app, se borran sus datos del teléfono, pero no tu cuenta: elimínala antes o escríbenos.
 
 Para ejercer tus derechos de acceso, rectificación, cancelación y oposición, o para cualquier consulta, escríbenos a nekodojo.apps@gmail.com.
 

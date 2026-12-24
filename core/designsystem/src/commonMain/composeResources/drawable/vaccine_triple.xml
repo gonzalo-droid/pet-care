@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sticker de vacuna del álbum: una forma y un color por vacuna. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+    <group android:translateX="6" android:translateY="6">
+        <group android:translateX="0" android:translateY="2.5">
+            <path android:fillColor="#2910312A" android:strokeColor="#2910312A" android:strokeWidth="12" android:strokeLineJoin="round" android:pathData="M50.0 12.0Q67.2 2.6 74.4 20.9Q93.6 24.8 87.4 43.4Q99.6 58.8 82.9 69.0Q82.4 88.6 63.0 85.7Q50.0 100.4 37.0 85.7Q17.6 88.6 17.1 69.0Q0.4 58.8 12.6 43.4Q6.4 24.8 25.6 20.9Q32.8 2.6 50.0 12.0Z"/>
+        </group>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="12" android:strokeLineJoin="round" android:pathData="M50.0 12.0Q67.2 2.6 74.4 20.9Q93.6 24.8 87.4 43.4Q99.6 58.8 82.9 69.0Q82.4 88.6 63.0 85.7Q50.0 100.4 37.0 85.7Q17.6 88.6 17.1 69.0Q0.4 58.8 12.6 43.4Q6.4 24.8 25.6 20.9Q32.8 2.6 50.0 12.0Z"/>
+        <path android:fillColor="#6A4BE0" android:pathData="M50.0 12.0Q67.2 2.6 74.4 20.9Q93.6 24.8 87.4 43.4Q99.6 58.8 82.9 69.0Q82.4 88.6 63.0 85.7Q50.0 100.4 37.0 85.7Q17.6 88.6 17.1 69.0Q0.4 58.8 12.6 43.4Q6.4 24.8 25.6 20.9Q32.8 2.6 50.0 12.0Z"/>
+        <group android:translateX="27" android:translateY="27" android:scaleX="1.92" android:scaleY="1.92">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12 7.500a4.500 4.500 0 1 0 .01 0zM12 3v4.500M12 16.500V21M3 12h4.500M16.500 12H21M5.600 5.600l3.200 3.200M15.200 15.200l3.200 3.200M18.400 5.600l-3.200 3.200M8.800 15.200l-3.200 3.200"/>
+        </group>
+    </group>
+</vector>

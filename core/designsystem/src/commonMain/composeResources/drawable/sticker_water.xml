@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sticker del álbum: cuidados y visitas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+    <group android:translateX="6" android:translateY="6">
+        <group android:translateX="0" android:translateY="2.5">
+            <path android:fillColor="#2910312A" android:strokeColor="#2910312A" android:strokeWidth="12" android:strokeLineJoin="round" android:pathData="M50 6a44 44 0 1 0 .01 0z"/>
+        </group>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="12" android:strokeLineJoin="round" android:pathData="M50 6a44 44 0 1 0 .01 0z"/>
+        <path android:fillColor="#147F8C" android:pathData="M50 6a44 44 0 1 0 .01 0z"/>
+        <group android:translateX="27" android:translateY="27" android:scaleX="1.92" android:scaleY="1.92">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>
+        </group>
+    </group>
+</vector>

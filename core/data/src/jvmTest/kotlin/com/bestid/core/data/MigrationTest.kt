@@ -66,4 +66,24 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun migrate4To5KeepsPetsAndAddsHealthLog() {
+        helper.createDatabase(4).apply {
+            execSQL("INSERT INTO pets (id, name, species, createdAt, updatedAt, microchip) VALUES ('lilith', 'Lilith', 'CAT', 1, 1, '604')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(5)
+        db.prepare("SELECT name, microchip, allergies, food, vetId FROM pets WHERE id = 'lilith'").use { st ->
+            st.step()
+            assertEquals("Lilith", st.getText(0))
+            assertEquals("604", st.getText(1))
+            assertEquals(listOf(true, true, true), listOf(st.isNull(2), st.isNull(3), st.isNull(4)))
+        }
+        db.execSQL("INSERT INTO medications (id, petId, name, everyHours, start, reminderEnabled, createdAt, updatedAt) VALUES ('m', 'lilith', 'Gotas', 12, '2026-12-03T08:00', 1, 1, 1)")
+        db.execSQL("INSERT INTO dose_logs (id, medicationId, dose, givenAt, updatedAt) VALUES ('m:0', 'm', 0, 1, 1)")
+        db.execSQL("INSERT INTO health_events (id, petId, kind, date, photoIds, createdAt, updatedAt) VALUES ('e', 'lilith', 'VISIT', '2026-12-03', '[]', 1, 1)")
+        db.execSQL("INSERT INTO pet_documents (id, petId, kind, photoIds, createdAt, updatedAt) VALUES ('d', 'lilith', 'INSURANCE', '[]', 1, 1)")
+        db.close()
+    }
 }

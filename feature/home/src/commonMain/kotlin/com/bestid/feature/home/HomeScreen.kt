@@ -1,90 +1,117 @@
 package com.bestid.feature.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bestid.core.platform.notification.rememberNotificationPermissionRequester
-import com.bestid.core.designsystem.component.Badge
-import com.bestid.core.designsystem.component.BadgeTone
+import com.bestid.core.designsystem.component.AdaptivePair
+import com.bestid.core.designsystem.component.CollarTag
+import com.bestid.core.designsystem.component.DateTile
+import com.bestid.core.designsystem.component.EmptyCollarTag
 import com.bestid.core.designsystem.component.EmptyState
-import com.bestid.core.designsystem.component.Eyebrow
 import com.bestid.core.designsystem.component.ErrorState
 import com.bestid.core.designsystem.component.LoadingState
+import com.bestid.core.designsystem.component.LocalUndoController
 import com.bestid.core.designsystem.component.PermissionCard
+import com.bestid.core.designsystem.component.PetHero
 import com.bestid.core.designsystem.component.PlainCard
 import com.bestid.core.designsystem.component.PrimaryButton
-import com.bestid.core.designsystem.component.AdaptivePair
+import com.bestid.core.designsystem.component.ReviewStrip
+import com.bestid.core.designsystem.component.SecondaryButton
+import com.bestid.core.designsystem.component.SectionTitle
 import com.bestid.core.designsystem.component.StatCard
+import com.bestid.core.designsystem.component.TextAction
+import com.bestid.core.designsystem.component.centeredMaxWidth
+import com.bestid.core.designsystem.component.palette
 import com.bestid.core.designsystem.icon.BestIdIcons
 import com.bestid.core.designsystem.theme.BestIdTheme
-import com.bestid.core.ui.resources.Res as UiRes
-import com.bestid.core.ui.resources.state_load_error
-import com.bestid.core.ui.displayName
-import com.bestid.core.ui.formatWeight
+import com.bestid.core.domain.usecase.UndoCareDone
+import com.bestid.core.domain.usecase.UndoDose
+import com.bestid.core.model.VaccineType
+import com.bestid.core.platform.notification.rememberNotificationPermissionRequester
+import com.bestid.core.ui.DoseCard
+import com.bestid.core.ui.SaveFailedCard
+import com.bestid.core.ui.avatar
 import com.bestid.core.ui.daysText
+import com.bestid.core.ui.displayName
 import com.bestid.core.ui.formatLong
-import androidx.compose.ui.semantics.contentDescription
-import com.bestid.core.designsystem.component.CountdownRing
-import com.bestid.core.designsystem.component.ReviewStrip
-import com.bestid.core.designsystem.theme.isLargeFont
-import com.bestid.core.domain.schedule.countdownProgress
-import kotlinx.datetime.LocalDate
-import com.bestid.feature.home.resources.home_permission_ask_body
-import com.bestid.feature.home.resources.home_permission_enable
+import com.bestid.core.ui.formatMonthShort
+import com.bestid.core.ui.formatWeight
+import com.bestid.core.ui.resources.Res as UiRes
+import com.bestid.core.ui.resources.action_undo
+import com.bestid.core.ui.resources.care_done_message
+import com.bestid.core.ui.resources.care_done_today
+import com.bestid.core.ui.resources.dose_given_message
+import com.bestid.core.ui.resources.state_load_error
+import com.bestid.core.ui.vaccineNames
 import com.bestid.feature.home.resources.Res
-import com.bestid.feature.home.resources.home_summary
-import com.bestid.feature.home.resources.home_next_a11y
-import com.bestid.feature.home.resources.home_next_a11y_today
-import com.bestid.feature.home.resources.home_next_a11y_unconfirmed
-import com.bestid.feature.home.resources.home_next_a11y_overdue
-import com.bestid.feature.home.resources.home_year_unreadable
-import com.bestid.feature.home.resources.home_confirm
-import com.bestid.feature.home.resources.home_year_to_confirm
-import com.bestid.feature.home.resources.home_vaccines_count
-import com.bestid.feature.home.resources.home_to_confirm_count
 import com.bestid.feature.home.resources.home_add_pet
 import com.bestid.feature.home.resources.home_add_vaccine
 import com.bestid.feature.home.resources.home_add_weight
-import com.bestid.feature.home.resources.home_permission_body
-import com.bestid.feature.home.resources.home_permission_title
-import com.bestid.feature.home.resources.home_days_unit
+import com.bestid.feature.home.resources.home_confirm
+import com.bestid.feature.home.resources.home_days_late
 import com.bestid.feature.home.resources.home_days_overdue_unit
+import com.bestid.feature.home.resources.home_days_unit
+import com.bestid.feature.home.resources.home_due_lead
+import com.bestid.feature.home.resources.home_due_today_lead
 import com.bestid.feature.home.resources.home_empty_body
 import com.bestid.feature.home.resources.home_empty_title
-import com.bestid.feature.home.resources.home_greeting_due
-import com.bestid.feature.home.resources.home_greeting_ok
-import com.bestid.feature.home.resources.home_greeting_overdue
-import com.bestid.feature.home.resources.home_greeting_overdue_care
-import com.bestid.feature.home.resources.home_greeting_review
-import com.bestid.feature.home.resources.home_greeting_start
+import com.bestid.feature.home.resources.home_in_days
 import com.bestid.feature.home.resources.home_last_vaccine
-import com.bestid.feature.home.resources.home_next
+import com.bestid.feature.home.resources.home_later
+import com.bestid.feature.home.resources.home_next_a11y
+import com.bestid.feature.home.resources.home_next_a11y_overdue
+import com.bestid.feature.home.resources.home_next_a11y_today
+import com.bestid.feature.home.resources.home_next_a11y_unconfirmed
+import com.bestid.feature.home.resources.home_no_date
 import com.bestid.feature.home.resources.home_no_next
 import com.bestid.feature.home.resources.home_no_next_body
 import com.bestid.feature.home.resources.home_none
 import com.bestid.feature.home.resources.home_open_detail
 import com.bestid.feature.home.resources.home_open_vaccine
+import com.bestid.feature.home.resources.home_overdue_date
+import com.bestid.feature.home.resources.home_overdue_lead
+import com.bestid.feature.home.resources.home_permission_ask_body
+import com.bestid.feature.home.resources.home_permission_body
+import com.bestid.feature.home.resources.home_permission_enable
+import com.bestid.feature.home.resources.home_permission_title
+import com.bestid.feature.home.resources.home_register_vaccine
+import com.bestid.feature.home.resources.home_start
 import com.bestid.feature.home.resources.home_today
 import com.bestid.feature.home.resources.home_vaccine_fallback
 import com.bestid.feature.home.resources.home_weight
+import com.bestid.feature.home.resources.home_year_to_confirm
+import com.bestid.feature.home.resources.home_year_unreadable
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
 
-/** Inicio (H1). El peso llega en M2; mientras tanto "Sin registro". */
+/** Inicio (H1): la mascota con su placa, qué le toca, lo que sigue, su última vacuna y su peso. */
 @Composable
 fun HomeScreen(
     onOpenRecord: (String) -> Unit,
@@ -92,15 +119,37 @@ fun HomeScreen(
     onAddRecord: () -> Unit,
     onAddPet: () -> Unit,
     onOpenCare: (String) -> Unit,
+    onOpenMedication: (String) -> Unit,
     onAddWeight: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val actionFailed by viewModel.actionFailed.collectAsStateWithLifecycle()
     val requester = rememberNotificationPermissionRequester { viewModel.refreshPermission() }
     LifecycleResumeEffect(Unit) {
         viewModel.refreshPermission()
         onPauseOrDispose { }
+    }
+    val undo = LocalUndoController.current
+    val undoCareDone = koinInject<UndoCareDone>()
+    val doneCare by viewModel.doneCare.collectAsStateWithLifecycle()
+    val doneMessage = stringResource(UiRes.string.care_done_message)
+    val undoLabel = stringResource(UiRes.string.action_undo)
+    LaunchedEffect(doneCare) {
+        doneCare?.let { previous ->
+            undo.show(doneMessage, undoLabel) { undoCareDone(previous) }
+            viewModel.doneShown()
+        }
+    }
+    val undoDose = koinInject<UndoDose>()
+    val givenDose by viewModel.givenDose.collectAsStateWithLifecycle()
+    val givenMessage = stringResource(UiRes.string.dose_given_message)
+    LaunchedEffect(givenDose) {
+        givenDose?.let { (medicationId, dose) ->
+            undo.show(givenMessage, undoLabel) { undoDose(medicationId, dose) }
+            viewModel.givenShown()
+        }
     }
     val pet = state.pet
     when {
@@ -115,180 +164,211 @@ fun HomeScreen(
                 onAction = onAddPet,
             )
         }
-        else -> Column(
-            modifier = modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = BestIdTheme.spacing.screen, vertical = BestIdTheme.spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm),
-        ) {
-            val due = state.upcoming
-            val overdue = state.overdue
-            val greeting = when {
-                state.vaccineCount == 0 -> Res.string.home_greeting_start
-                overdue is Upcoming.Vaccine -> Res.string.home_greeting_overdue
-                overdue is Upcoming.Care -> Res.string.home_greeting_overdue_care
-                due is Upcoming.Vaccine && !due.record.nextDateConfirmed -> Res.string.home_greeting_review
-                due != null && due.daysLeft <= 7 -> Res.string.home_greeting_due
-                else -> Res.string.home_greeting_ok
+        else -> Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            val next = state.agenda.firstOrNull()
+            val isDue = next != null && next.daysLeft <= 0
+            val open: (Upcoming) -> Unit = {
+                when (it) {
+                    is Upcoming.Vaccine -> onOpenRecord(it.record.id)
+                    is Upcoming.Care -> onOpenCare(it.task.id)
+                }
             }
-            Text(
-                stringResource(greeting, pet.name),
-                style = BestIdTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
-            )
-
-            // Con 0 vacunas el saludo ya pide registrarlas; el contador "0 vacunas" sobraba.
-            if (state.vaccineCount > 0) {
-                val vaccines = pluralStringResource(Res.plurals.home_vaccines_count, state.vaccineCount, state.vaccineCount)
-                Text(
-                    if (state.toConfirm > 0) {
-                        stringResource(
-                            Res.string.home_summary,
-                            vaccines,
-                            pluralStringResource(Res.plurals.home_to_confirm_count, state.toConfirm, state.toConfirm),
+            PetHero(pet.species.avatar(), pet.photoPath) {
+                if (next == null) EmptyCollarTag(stringResource(Res.string.home_no_date)) else DueTag(next.daysLeft)
+            }
+            Column(
+                modifier = Modifier
+                    .centeredMaxWidth()
+                    .padding(horizontal = BestIdTheme.spacing.screen, vertical = BestIdTheme.spacing.xs),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm),
+            ) {
+                if (next == null) {
+                    Text(
+                        if (state.vaccineCount == 0) stringResource(Res.string.home_start, pet.name) else stringResource(Res.string.home_no_next),
+                        style = BestIdTheme.typography.title,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(Res.string.home_no_next_body),
+                        style = BestIdTheme.typography.body,
+                        color = BestIdTheme.colors.muted,
+                        textAlign = TextAlign.Center,
+                    )
+                } else {
+                    NextHeadline(next, pet.name, state.types)
+                    if (next is Upcoming.Vaccine && !next.record.nextDateConfirmed) {
+                        ReviewStrip(
+                            text = stringResource(Res.string.home_year_unreadable),
+                            actionText = stringResource(Res.string.home_confirm),
+                            onAction = { onEditRecord(next.record.id) },
                         )
-                    } else {
-                        vaccines
-                    },
-                    style = BestIdTheme.typography.body,
-                    color = BestIdTheme.colors.muted,
-                )
-            }
+                    }
+                }
+                when {
+                    next == null -> PrimaryButton(stringResource(Res.string.home_add_vaccine), onClick = onAddRecord, icon = BestIdIcons.Add)
+                    isDue && next is Upcoming.Care ->
+                        PrimaryButton(stringResource(UiRes.string.care_done_today), onClick = { viewModel.markDone(next.task.id) }, icon = BestIdIcons.Check)
+                    isDue -> PrimaryButton(stringResource(Res.string.home_register_vaccine), onClick = onAddRecord, icon = BestIdIcons.Vaccines)
+                }
+                if (actionFailed) SaveFailedCard()
+                if (next != null) TextAction(stringResource(Res.string.home_open_detail), onClick = { open(next) })
 
-            if (state.remindersBlocked) {
-                PermissionCard(
-                    title = stringResource(Res.string.home_permission_title),
-                    body = stringResource(Res.string.home_permission_body),
-                    onOpenSettings = requester::openSettings,
-                )
-            } else if (state.remindersNotAsked) {
-                PermissionCard(
-                    title = stringResource(Res.string.home_permission_title),
-                    body = stringResource(Res.string.home_permission_ask_body),
-                    onOpenSettings = requester::request,
-                    actionText = stringResource(Res.string.home_permission_enable),
-                )
-            }
-            if (due != null) {
-                NextDueHero(
-                    due,
-                    state.types,
-                    state.today,
-                    onClick = {
-                        when (due) {
-                            is Upcoming.Vaccine -> onOpenRecord(due.record.id)
-                            is Upcoming.Care -> onOpenCare(due.task.id)
-                        }
-                    },
-                )
-                if (due is Upcoming.Vaccine && !due.record.nextDateConfirmed) {
-                    ReviewStrip(
-                        text = stringResource(Res.string.home_year_unreadable),
-                        actionText = stringResource(Res.string.home_confirm),
-                        onAction = { onEditRecord(due.record.id) },
+                state.today?.let { today ->
+                    state.doses.forEach { treatment ->
+                        val medication = treatment.medication
+                        DoseCard(
+                            treatment,
+                            title = medication.name,
+                            subtitle = medication.dose,
+                            today = today,
+                            onGive = { viewModel.give(medication.id, it) },
+                            onClick = { onOpenMedication(medication.id) },
+                        )
+                    }
+                }
+
+                if (state.remindersBlocked) {
+                    PermissionCard(
+                        title = stringResource(Res.string.home_permission_title),
+                        body = stringResource(Res.string.home_permission_body),
+                        onOpenSettings = requester::openSettings,
+                    )
+                } else if (state.remindersNotAsked) {
+                    PermissionCard(
+                        title = stringResource(Res.string.home_permission_title),
+                        body = stringResource(Res.string.home_permission_ask_body),
+                        onOpenSettings = requester::request,
+                        actionText = stringResource(Res.string.home_permission_enable),
                     )
                 }
-            } else if (state.vaccineCount > 0) {
-                PlainCard {
-                    Text(stringResource(Res.string.home_no_next), style = BestIdTheme.typography.card)
-                    Text(stringResource(Res.string.home_no_next_body), style = BestIdTheme.typography.body, color = BestIdTheme.colors.muted)
+
+                val later = state.agenda.drop(1).take(LATER_ROWS)
+                if (later.isNotEmpty()) {
+                    SectionTitle(stringResource(Res.string.home_later), Modifier.fillMaxWidth())
+                    val tint = pet.species.avatar().palette().ground
+                    PlainCard { later.forEach { LaterRow(it, state.types, tint, onClick = { open(it) }) } }
+                }
+
+                val last = state.lastRecord
+                val weight = state.lastWeight
+                AdaptivePair(
+                    first = { cardModifier ->
+                        StatCard(
+                            icon = BestIdIcons.Vaccines,
+                            label = stringResource(Res.string.home_last_vaccine),
+                            value = last?.applicationDate?.formatLong() ?: stringResource(Res.string.home_none),
+                            detail = last?.typeIds?.vaccineNames(state.types),
+                            onClick = last?.let { { onOpenRecord(it.id) } },
+                            onClickLabel = stringResource(Res.string.home_open_vaccine),
+                            actionText = if (last == null) stringResource(Res.string.home_add_vaccine) else null,
+                            onAction = if (last == null) onAddRecord else null,
+                            modifier = cardModifier,
+                        )
+                    },
+                    second = { cardModifier ->
+                        StatCard(
+                            icon = BestIdIcons.Weight,
+                            label = stringResource(Res.string.home_weight),
+                            value = weight?.let { formatWeight(it.grams) } ?: stringResource(Res.string.home_none),
+                            detail = weight?.date?.formatLong(),
+                            actionText = if (weight == null) stringResource(Res.string.home_add_weight) else null,
+                            onAction = if (weight == null) onAddWeight else null,
+                            modifier = cardModifier,
+                        )
+                    },
+                )
+                // Con la vacuna atrasada o sin fecha, el botón de arriba ya abre el mismo formulario.
+                when {
+                    next == null || (isDue && next is Upcoming.Vaccine) -> Unit
+                    isDue -> SecondaryButton(stringResource(Res.string.home_add_vaccine), onClick = onAddRecord, icon = BestIdIcons.Add)
+                    else -> PrimaryButton(stringResource(Res.string.home_add_vaccine), onClick = onAddRecord, icon = BestIdIcons.Add)
                 }
             }
-
-            val last = state.lastRecord
-            val weight = state.lastWeight
-            AdaptivePair(
-                first = { cardModifier ->
-                    StatCard(
-                        icon = BestIdIcons.Vaccines,
-                        label = stringResource(Res.string.home_last_vaccine),
-                        value = last?.applicationDate?.formatLong() ?: stringResource(Res.string.home_none),
-                        detail = last?.typeIds?.mapNotNull { state.types[it]?.label }?.joinToString(", "),
-                        onClick = last?.let { { onOpenRecord(it.id) } },
-                        onClickLabel = stringResource(Res.string.home_open_vaccine),
-                        actionText = if (last == null) stringResource(Res.string.home_add_vaccine) else null,
-                        onAction = if (last == null) onAddRecord else null,
-                        modifier = cardModifier,
-                    )
-                },
-                second = { cardModifier ->
-                    StatCard(
-                        icon = BestIdIcons.Weight,
-                        label = stringResource(Res.string.home_weight),
-                        value = weight?.let { formatWeight(it.grams) } ?: stringResource(Res.string.home_none),
-                        detail = weight?.date?.formatLong(),
-                        actionText = if (weight == null) stringResource(Res.string.home_add_weight) else null,
-                        onAction = if (weight == null) onAddWeight else null,
-                        modifier = cardModifier,
-                    )
-                },
-            )
-
-            PrimaryButton(
-                text = stringResource(Res.string.home_add_vaccine),
-                onClick = onAddRecord,
-                icon = BestIdIcons.Add,
-            )
         }
     }
 }
 
-/** "PRÓXIMO", anillo con los días que faltan, nombre y fecha. Se lee como un solo bloque. */
+/** Filas de "Lo que sigue": el resto está en Cartilla y en Salud. */
+private const val LATER_ROWS = 3
+
+/** La placa del collar con los días que faltan, "Hoy" o los días de atraso en rojo. */
 @Composable
-private fun NextDueHero(due: Upcoming, types: Map<String, com.bestid.core.model.VaccineType>, today: LocalDate?, onClick: () -> Unit) {
-    val name = when (due) {
-        is Upcoming.Vaccine -> due.record.nextDateLabel
-            ?: due.record.typeIds.firstNotNullOfOrNull { types[it]?.label }
-            ?: stringResource(Res.string.home_vaccine_fallback)
-        is Upcoming.Care -> due.task.displayName()
+private fun DueTag(daysLeft: Int) = when {
+    daysLeft == 0 -> CollarTag(stringResource(Res.string.home_today), "")
+    daysLeft > 0 -> CollarTag(daysLeft.toString(), pluralStringResource(Res.plurals.home_days_unit, daysLeft))
+    else -> CollarTag((-daysLeft).toString(), pluralStringResource(Res.plurals.home_days_overdue_unit, -daysLeft), overdue = true)
+}
+
+@Composable
+private fun Upcoming.label(types: Map<String, VaccineType>): String = when (this) {
+    is Upcoming.Vaccine -> record.nextDateLabel
+        ?: record.typeIds.vaccineNames(types).ifEmpty { stringResource(Res.string.home_vaccine_fallback) }
+    is Upcoming.Care -> task.displayName()
+}
+
+/** "A Lilith le toca / Triple felina / 21 dic 2026". Se lee como una sola frase, con los días de la placa. */
+@Composable
+private fun NextHeadline(next: Upcoming, petName: String, types: Map<String, VaccineType>) {
+    val name = next.label(types)
+    val date = next.date.formatLong()
+    val lead = when {
+        next.daysLeft < 0 -> Res.string.home_overdue_lead
+        next.daysLeft == 0 -> Res.string.home_due_today_lead
+        else -> Res.string.home_due_lead
     }
-    val urgent = due.daysLeft <= 7
-    val longDate = due.date.formatLong()
-    val overdue = due.daysLeft < 0
-    val ringValue = when {
-        due.daysLeft == 0 -> stringResource(Res.string.home_today)
-        overdue -> (-due.daysLeft).toString()
-        else -> due.daysLeft.toString()
-    }
-    val ringUnit = when {
-        due.daysLeft == 0 -> ""
-        overdue -> pluralStringResource(Res.plurals.home_days_overdue_unit, -due.daysLeft)
-        else -> pluralStringResource(Res.plurals.home_days_unit, due.daysLeft)
-    }
-    val progress = if (overdue) null else today?.let { countdownProgress(due.from, due.date, it) }
-    val unconfirmed = due is Upcoming.Vaccine && !due.record.nextDateConfirmed
     val spoken = when {
-        due.daysLeft == 0 -> stringResource(Res.string.home_next_a11y_today, name, longDate)
-        overdue -> stringResource(Res.string.home_next_a11y_overdue, name, longDate, daysText(-due.daysLeft))
-        else -> stringResource(Res.string.home_next_a11y, name, longDate, daysText(due.daysLeft))
+        next.daysLeft == 0 -> stringResource(Res.string.home_next_a11y_today, name, date)
+        next.daysLeft < 0 -> stringResource(Res.string.home_next_a11y_overdue, name, date, daysText(-next.daysLeft))
+        else -> stringResource(Res.string.home_next_a11y, name, date, daysText(next.daysLeft))
     }
+    val unconfirmed = next is Upcoming.Vaccine && !next.record.nextDateConfirmed
     val a11y = if (unconfirmed) stringResource(Res.string.home_next_a11y_unconfirmed, spoken) else spoken
-    val ring: @Composable () -> Unit = { CountdownRing(ringValue, ringUnit, progress) }
-    val details: @Composable (Modifier) -> Unit = { m ->
-        Column(m, verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
-            Text(name, style = BestIdTheme.typography.card, color = BestIdTheme.colors.ink)
-            Text(longDate, style = BestIdTheme.typography.body, color = BestIdTheme.colors.muted)
-            if (unconfirmed) {
-                Badge(stringResource(Res.string.home_year_to_confirm), BadgeTone.ALERT)
-            }
-        }
-    }
-    PlainCard(
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = a11y },
-        onClick = onClick,
-        onClickLabel = stringResource(Res.string.home_open_detail),
-        showChevron = true,
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            heading()
+            contentDescription = a11y
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Eyebrow(stringResource(Res.string.home_next), color = if (urgent) BestIdTheme.colors.alertInk else BestIdTheme.colors.primaryInk)
-        if (isLargeFont()) {
-            ring()
-            details(Modifier)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.md)) {
-                ring()
-                details(Modifier.weight(1f))
+        Text(stringResource(lead, petName), style = BestIdTheme.typography.bodyStrong, color = BestIdTheme.colors.muted, textAlign = TextAlign.Center)
+        Text(name, style = BestIdTheme.typography.title, textAlign = TextAlign.Center)
+        Text(
+            if (next.daysLeft < 0) stringResource(Res.string.home_overdue_date, date) else date,
+            style = BestIdTheme.typography.body,
+            color = BestIdTheme.colors.muted,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Fila de "Lo que sigue": la fecha en una medalla, qué es y cuánto falta. */
+@Composable
+private fun LaterRow(due: Upcoming, types: Map<String, VaccineType>, tint: Color, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(BestIdTheme.shapes.field)
+            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.home_open_detail), onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm),
+    ) {
+        val unconfirmed = due is Upcoming.Vaccine && !due.record.nextDateConfirmed
+        DateTile(due.date.day.toString(), due.date.formatMonthShort(), due.date.formatLong(), review = unconfirmed, tint = tint)
+        Column(Modifier.weight(1f)) {
+            Text(due.label(types), style = BestIdTheme.typography.bodyStrong)
+            val whenText = when {
+                due.daysLeft == 0 -> stringResource(Res.string.home_today)
+                due.daysLeft < 0 -> stringResource(Res.string.home_days_late, daysText(-due.daysLeft))
+                else -> stringResource(Res.string.home_in_days, daysText(due.daysLeft))
             }
+            Text(
+                if (unconfirmed) stringResource(Res.string.home_year_to_confirm, whenText) else whenText,
+                style = BestIdTheme.typography.support,
+                color = if (due.daysLeft < 0) BestIdTheme.colors.error else BestIdTheme.colors.muted,
+            )
         }
+        Icon(painterResource(BestIdIcons.ChevronRight), contentDescription = null, tint = BestIdTheme.colors.muted)
     }
 }

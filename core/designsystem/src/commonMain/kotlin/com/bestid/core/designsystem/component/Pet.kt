@@ -1,10 +1,15 @@
 package com.bestid.core.designsystem.component
 
+import com.bestid.core.designsystem.theme.PetTint
+import com.bestid.core.designsystem.resources.ds_close
+import androidx.compose.runtime.Immutable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import com.bestid.core.designsystem.resources.ds_loading
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -37,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -50,18 +56,17 @@ import com.bestid.core.designsystem.preview.PreviewSurface
 import com.bestid.core.designsystem.resources.Res
 import com.bestid.core.designsystem.resources.ds_add_pet
 import com.bestid.core.designsystem.resources.ds_change_pet
-import com.bestid.core.designsystem.resources.ds_id_card_title
-import com.bestid.core.designsystem.resources.ds_id_card_next
 import com.bestid.core.designsystem.theme.isLargeFont
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.DrawableResource
+import com.bestid.core.designsystem.resources.ds_add
 import com.bestid.core.designsystem.resources.ds_pet_photo
 import com.bestid.core.designsystem.resources.ds_pets_title
 import com.bestid.core.designsystem.theme.BestIdTheme
+import com.bestid.core.designsystem.theme.PetPalette
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -69,15 +74,60 @@ import org.jetbrains.compose.resources.stringResource
  * Especie para el placeholder del avatar. El design system no depende del modelo de dominio:
  * cada feature traduce su especie a este valor.
  */
-enum class AvatarSpecies { DOG, CAT, OTHER }
+enum class AvatarSpecies { DOG, CAT, REPTILE, BIRD, SMALL_MAMMAL, OTHER, RABBIT, FISH, TURTLE }
 
 /** Tamaño del avatar. */
 enum class AvatarSize { SMALL, MEDIUM, LARGE }
 
+/** Retrato y colores de cada especie. "Otro" es un dinosaurio. */
+@Composable
+private fun AvatarSpecies.look(): Pair<DrawableResource, PetPalette> {
+    val colors = BestIdTheme.colors
+    return when (this) {
+        AvatarSpecies.CAT -> BestIdIcons.PetCat to colors.cat
+        AvatarSpecies.DOG -> BestIdIcons.PetDog to colors.dog
+        AvatarSpecies.REPTILE -> BestIdIcons.PetReptile to colors.reptile
+        AvatarSpecies.BIRD -> BestIdIcons.PetBird to colors.bird
+        AvatarSpecies.SMALL_MAMMAL -> BestIdIcons.PetSmallMammal to colors.smallMammal
+        AvatarSpecies.RABBIT -> BestIdIcons.PetRabbit to colors.rabbit
+        AvatarSpecies.FISH -> BestIdIcons.PetFish to colors.fish
+        AvatarSpecies.TURTLE -> BestIdIcons.PetTurtle to colors.turtle
+        AvatarSpecies.OTHER -> BestIdIcons.PetOther to colors.other
+    }
+}
+
+/** Los colores con los que la especie tiñe las pantallas de la mascota. */
+@Composable
+fun AvatarSpecies.palette(): PetPalette = look().second
+
 /**
- * Foto de la mascota o, si no hay, un placeholder por especie: el gato provisional del prototipo
- * para gatos y la huella para el resto. `[Pendiente]` ilustraciones propias (sección 20).
+ * Encabezado de Inicio: la mascota sobre el color de su especie y, colgada de su collar, la placa
+ * [tag]. Es decorativo: lo que diga la placa va también en el texto de abajo.
  */
+@Composable
+fun PetHero(species: AvatarSpecies, photo: String?, modifier: Modifier = Modifier, tag: @Composable () -> Unit) {
+    val sizes = BestIdTheme.sizes
+    val (portrait, palette) = species.look()
+    Box(modifier.fillMaxWidth().background(palette.ground).clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
+        if (photo == null) {
+            Image(painterResource(portrait), contentDescription = null, modifier = Modifier.height(sizes.heroPortrait))
+        } else {
+            AsyncImage(
+                model = photo,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(sizes.heroPhoto)
+                    .clip(BestIdTheme.shapes.pill)
+                    .border(BorderStroke(sizes.eyeletRing, BestIdTheme.colors.surface), BestIdTheme.shapes.pill),
+            )
+        }
+        Box(Modifier.matchParentSize().padding(top = sizes.heroSheetTop).background(palette.soft, BestIdTheme.shapes.sheet))
+        Box(Modifier.padding(top = sizes.heroTagTop)) { tag() }
+    }
+}
+
+/** Foto de la mascota o, si no hay, el retrato de su especie sobre su color. */
 @Composable
 fun PetAvatar(
     photo: String?,
@@ -94,11 +144,12 @@ fun PetAvatar(
     }
     val description = stringResource(Res.string.ds_pet_photo, name)
     val shape = BestIdTheme.shapes.pill
+    val (portrait, palette) = species.look()
     Box(
         modifier = modifier
             .size(dp)
             .clip(shape)
-            .background(colors.primarySoft, shape)
+            .background(palette.ground, shape)
             .border(BorderStroke(BestIdTheme.sizes.border, colors.surface), shape)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -110,14 +161,14 @@ fun PetAvatar(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(dp),
             )
-        } else if (species == AvatarSpecies.CAT) {
-            Image(painterResource(BestIdIcons.CatIllustration), contentDescription = null, modifier = Modifier.size(dp))
         } else {
-            Icon(
-                painterResource(BestIdIcons.PetsFilled),
+            // El retrato mide 240 x 300: el círculo muestra los 240 de arriba.
+            Image(
+                painterResource(portrait),
                 contentDescription = null,
-                tint = colors.primaryInk,
-                modifier = Modifier.size(dp / 2),
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.TopCenter,
+                modifier = Modifier.size(dp),
             )
         }
     }
@@ -245,6 +296,41 @@ fun PetSelector(
     }
 }
 
+/** Las mascotas colgadas de la correa y, al final, el hueco para agregar otra. Si no entran, se desplaza. */
+@Composable
+fun PetMedals(pets: List<PetSelectorItem>, onSelect: (String) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = BestIdTheme.colors
+    Box(modifier.fillMaxWidth()) {
+        Strap(colors.brand.strap, Modifier.clip(BestIdTheme.shapes.pill))
+        Row(Modifier.padding(top = BestIdTheme.sizes.strap / 2).horizontalScroll(rememberScrollState())) {
+            pets.forEach { pet ->
+                Medal(pet.name, onClick = { onSelect(pet.id) }) { PetAvatar(pet.photo, pet.species, pet.name) }
+            }
+            Medal(stringResource(Res.string.ds_add), onClick = onAdd) {
+                Box(Modifier.size(BestIdTheme.sizes.avatarMedium).background(colors.surface, BestIdTheme.shapes.pill).dashedCircle(colors.primary), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(BestIdIcons.Add), contentDescription = null, tint = colors.primary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Medal(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .clip(BestIdTheme.shapes.card)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = BestIdTheme.spacing.sm)
+            .padding(bottom = BestIdTheme.spacing.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xxs),
+    ) {
+        Hanging(content = content)
+        Text(label, style = BestIdTheme.typography.bodyStrong, color = BestIdTheme.colors.ink)
+    }
+}
+
 /**
  * Foto de la mascota en su formulario: círculo punteado con cámara si no hay foto, o la foto.
  * [actionLabel] es "Agregar foto" o "Cambiar foto"; al tocar se eligen la cámara o la galería.
@@ -260,8 +346,6 @@ fun PetPhotoPicker(
     loading: Boolean = false,
 ) {
     val colors = BestIdTheme.colors
-    val strokeWidth = BestIdTheme.sizes.border
-    val outline = colors.outlineStrong
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -277,14 +361,7 @@ fun PetPhotoPicker(
                     .size(BestIdTheme.sizes.avatarLarge)
                     .clip(BestIdTheme.shapes.pill)
                     .background(colors.surface)
-                    .drawWithContent {
-                        drawContent()
-                        drawCircle(
-                            color = outline,
-                            style = Stroke(strokeWidth.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))),
-                            radius = size.minDimension / 2 - strokeWidth.toPx() / 2,
-                        )
-                    },
+                    .dashedCircle(colors.outlineStrong),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(painterResource(BestIdIcons.PhotoCamera), contentDescription = null, tint = colors.primary)
@@ -299,10 +376,9 @@ fun PetPhotoPicker(
 }
 
 /**
- * Carnet BestID de la pestaña Mascota: encabezado verde con trama de puntos y la marca, foto que lo
- * monta con aro blanco, nombre y [subtitle] ("Gata · Hembra"), [details] en dos columnas (una con
- * letra grande), [completion] opcional (por ejemplo, la fila "Faltan…"), separador perforado y pie
- * con [vaccineCount] ("2 vacunas") y la próxima fecha.
+ * Carnet BestID de la pestaña Mascota, colgado de su gancho: el nombre y [subtitle] ("Gata · 3 años")
+ * junto al retrato, las [alerts] (alergias y condiciones) siempre arriba de todo, [details] en dos
+ * columnas (una con letra grande) y [completion] opcional (por ejemplo, la fila "Faltan…").
  */
 @Composable
 fun PetIdCard(
@@ -311,156 +387,197 @@ fun PetIdCard(
     species: AvatarSpecies,
     subtitle: String,
     details: List<Pair<String, String>>,
-    vaccineCount: String,
-    nextDate: String,
-    completion: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
+    alerts: List<String> = emptyList(),
+    completion: (@Composable () -> Unit)? = null,
 ) {
     val colors = BestIdTheme.colors
     val sizes = BestIdTheme.sizes
     val spacing = BestIdTheme.spacing
     val shape = BestIdTheme.shapes.cardLarge
-    val largeFont = isLargeFont()
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(BestIdTheme.elevation.card, shape, ambientColor = colors.shadow, spotColor = colors.shadow)
-            .clip(shape)
-            .background(colors.surface, shape),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = sizes.idCardHeader)
-                .background(colors.primary)
-                .drawBehind {
-                    val step = sizes.idCardDots.toPx()
-                    val start = sizes.idCardDotOffset.toPx()
-                    val radius = sizes.idCardDotRadius.toPx()
-                    var y = start
-                    while (y < size.height + step) {
-                        var x = start
-                        while (x < size.width + step) {
-                            drawCircle(colors.idCardDot, radius = radius, center = Offset(x, y))
-                            x += step
-                        }
-                        y += step
-                    }
-                }
-                .padding(horizontal = spacing.lg, vertical = spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            BrandLogo(style = BestIdTheme.typography.subtitle, onPrimary = true)
-            Text(
-                stringResource(Res.string.ds_id_card_title),
-                style = BestIdTheme.typography.eyebrow,
-                color = colors.onPrimary,
-                textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f).padding(top = spacing.xxs),
-            )
-        }
+    val (portrait, palette) = species.look()
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Column(
-            modifier = Modifier.padding(start = spacing.lg, end = spacing.lg, bottom = spacing.md),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            modifier = Modifier
+                .padding(top = sizes.hookHeight / 2)
+                .fillMaxWidth()
+                .shadow(BestIdTheme.elevation.card, shape, ambientColor = colors.shadow, spotColor = colors.shadow)
+                .clip(shape)
+                .background(colors.surface, shape),
         ) {
-            val avatar: @Composable () -> Unit = {
-                Box(Modifier.background(colors.surface, BestIdTheme.shapes.pill).padding(sizes.idCardRing)) {
-                    PetAvatar(photo, species, name, size = AvatarSize.LARGE)
-                }
-            }
-            val identity: @Composable (Modifier) -> Unit = { m ->
-                Column(m.padding(bottom = spacing.xxs)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(palette.ground).padding(start = spacing.md, end = spacing.xs, top = spacing.xl),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Column(Modifier.weight(1f).padding(bottom = spacing.sm)) {
                     Text(name, style = BestIdTheme.typography.title, color = colors.ink, modifier = Modifier.semantics { heading() })
-                    Text(subtitle, style = BestIdTheme.typography.body, color = colors.muted)
+                    Text(subtitle, style = BestIdTheme.typography.bodyStrong, color = colors.ink)
+                }
+                if (photo == null) {
+                    // El retrato mide 240 x 300 y el carnet muestra los 240 de arriba.
+                    Image(
+                        painterResource(portrait),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter,
+                        modifier = Modifier.size(sizes.idCardPortrait),
+                    )
+                } else {
+                    PetAvatar(photo, species, name, Modifier.padding(spacing.sm), AvatarSize.LARGE)
                 }
             }
-            if (largeFont) {
-                Box(Modifier.liftBy(sizes.idCardAvatarLift)) { avatar() }
-                identity(Modifier)
-            } else {
-                Row(
-                    modifier = Modifier.liftBy(sizes.idCardAvatarLift),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
-                ) {
-                    avatar()
-                    identity(Modifier.weight(1f))
-                }
-            }
-            val columns = if (largeFont) 1 else 2
-            details.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    row.forEach { (label, value) ->
-                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                            Eyebrow(label)
-                            Text(value, style = BestIdTheme.typography.bodyStrong, color = colors.ink)
+            Column(Modifier.padding(spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                if (alerts.isNotEmpty()) {
+                    AlertCard {
+                        alerts.forEachIndexed { index, alert ->
+                            Text(alert, style = if (index == 0) BestIdTheme.typography.bodyStrong else BestIdTheme.typography.body)
                         }
                     }
-                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
+                val columns = if (isLargeFont()) 1 else 2
+                details.chunked(columns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        row.forEach { (label, value) ->
+                            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                                Text(label, style = BestIdTheme.typography.support, color = colors.muted)
+                                Text(value, style = BestIdTheme.typography.bodyStrong, color = colors.ink)
+                            }
+                        }
+                        repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+                    }
+                }
+                completion?.invoke()
             }
-            completion?.invoke()
         }
-        PerforatedDivider()
-        val next = stringResource(Res.string.ds_id_card_next, nextDate)
-        val footer: @Composable (Modifier, Modifier) -> Unit = { first, second ->
-            IdFooterItem(BestIdIcons.CheckCircle, vaccineCount, first)
-            IdFooterItem(BestIdIcons.Calendar, next, second)
-        }
-        if (largeFont) {
-            Column(Modifier.padding(horizontal = spacing.lg, vertical = spacing.md), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                footer(Modifier, Modifier)
-            }
-        } else {
-            Row(Modifier.padding(horizontal = spacing.lg, vertical = spacing.md), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                footer(Modifier.weight(1f), Modifier.weight(1f))
+        // La ranura del carnet y el gancho que pasa por ella.
+        Box(Modifier.padding(top = sizes.hookHeight - sizes.eyeletRing).size(sizes.icon * 2, sizes.dayBar).background(colors.surface, BestIdTheme.shapes.pill))
+        Box(Modifier.size(sizes.hookWidth, sizes.hookHeight + sizes.eyeletRing).border(BorderStroke(sizes.eyeletRing, colors.hook), BestIdTheme.shapes.pill))
+    }
+}
+
+/** Una especie en [SpeciesPicker]. */
+@Immutable
+data class SpeciesOption(val species: AvatarSpecies, val label: String)
+
+/** "¿Quién es?": los retratos de a tres (de a dos con letra grande). El elegido lleva aro y un visto, no solo color. */
+@Composable
+fun SpeciesPicker(options: List<SpeciesOption>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val colors = BestIdTheme.colors
+    val sizes = BestIdTheme.sizes
+    val columns = if (isLargeFont()) 2 else 3
+    Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm)) {
+        options.withIndex().chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
+                row.forEach { (index, option) ->
+                    val selected = index == selectedIndex
+                    val (portrait, palette) = option.species.look()
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(BestIdTheme.shapes.field)
+                            .selectable(selected, role = Role.RadioButton) { onSelect(index) }
+                            .padding(vertical = BestIdTheme.spacing.xxs),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xxs),
+                    ) {
+                        Box(contentAlignment = Alignment.BottomEnd) {
+                            Image(
+                                painterResource(portrait),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter,
+                                modifier = Modifier
+                                    .widthIn(max = sizes.avatarLarge)
+                                    .fillMaxWidth()
+                                    .aspectRatio(1f)
+                                    .border(BorderStroke(sizes.eyeletRing, if (selected) colors.primary else colors.surface), BestIdTheme.shapes.pill)
+                                    .padding(sizes.eyeletRing)
+                                    .clip(BestIdTheme.shapes.pill)
+                                    .background(palette.ground),
+                            )
+                            if (selected) {
+                                Box(Modifier.size(sizes.icon).background(colors.primary, BestIdTheme.shapes.pill), contentAlignment = Alignment.Center) {
+                                    Icon(painterResource(BestIdIcons.Check), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(sizes.iconSmall))
+                                }
+                            }
+                        }
+                        Text(option.label, style = if (selected) BestIdTheme.typography.bodyStrong else BestIdTheme.typography.body, textAlign = TextAlign.Center)
+                    }
+                }
+                repeat(columns - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }
 }
 
-/** Sube el contenido [lift] sin dejar el hueco abajo (el avatar monta el encabezado). */
-private fun Modifier.liftBy(lift: Dp): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val px = lift.roundToPx()
-    layout(placeable.width, (placeable.height - px).coerceAtLeast(0)) { placeable.place(0, -px) }
-}
+/** Una forma de anotar algo en [AddPage]. */
+@Immutable
+data class AddOption(val icon: DrawableResource, val label: String, val onClick: () -> Unit)
 
-/** Línea punteada de borde a borde con dos muescas del color del fondo, como un boleto. */
+/**
+ * "Agregar": la mascota arriba y, en la hoja, la acción principal [main] y las [options] colgadas de su
+ * correa, de a cuatro (de a dos con letra grande).
+ */
 @Composable
-private fun PerforatedDivider() {
-    val colors = BestIdTheme.colors
-    val stroke = BestIdTheme.sizes.border
-    val dash = BestIdTheme.spacing.xs
-    val gap = BestIdTheme.spacing.xxs
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(BestIdTheme.sizes.idCardNotch)
-            .drawBehind {
-                val mid = size.height / 2
-                drawLine(
-                    colors.line,
-                    Offset(0f, mid),
-                    Offset(size.width, mid),
-                    strokeWidth = stroke.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash.toPx(), gap.toPx())),
-                )
-                drawCircle(colors.bg, radius = mid, center = Offset(0f, mid))
-                drawCircle(colors.bg, radius = mid, center = Offset(size.width, mid))
-            },
-    )
-}
-
-@Composable
-private fun IdFooterItem(icon: DrawableResource, text: String, modifier: Modifier) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs),
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = BestIdTheme.colors.primary, modifier = Modifier.size(BestIdTheme.sizes.iconSmall))
-        Text(text, style = BestIdTheme.typography.bodyStrong, color = BestIdTheme.colors.ink)
+fun AddPage(
+    title: String,
+    species: AvatarSpecies,
+    photo: String?,
+    onClose: () -> Unit,
+    optionsTitle: String,
+    options: List<AddOption>,
+    modifier: Modifier = Modifier,
+    main: @Composable () -> Unit,
+) {
+    val sizes = BestIdTheme.sizes
+    val spacing = BestIdTheme.spacing
+    val (portrait, palette) = species.look()
+    PetTint(palette) {
+        Column(modifier.fillMaxSize().background(palette.soft).verticalScroll(rememberScrollState())) {
+            Box(Modifier.fillMaxWidth().background(palette.ground).statusBarsPadding().padding(top = spacing.md), contentAlignment = Alignment.TopCenter) {
+                if (photo == null) {
+                    Image(
+                        painterResource(portrait),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter,
+                        modifier = Modifier.size(sizes.addPortrait),
+                    )
+                } else {
+                    AsyncImage(
+                        model = photo,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.padding(bottom = spacing.md).size(sizes.addPortrait - spacing.md).clip(BestIdTheme.shapes.pill),
+                    )
+                }
+            }
+            Box(Modifier.background(palette.ground)) {
+                Column(
+                    Modifier.fillMaxWidth().background(palette.soft, BestIdTheme.shapes.sheet).padding(vertical = spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(spacing.md),
+                ) {
+                    val inset = Modifier.centeredMaxWidth().padding(horizontal = spacing.screen)
+                    Row(inset, verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, style = BestIdTheme.typography.title, color = BestIdTheme.colors.ink, modifier = Modifier.weight(1f).semantics { heading() })
+                        IconAction(BestIdIcons.Close, stringResource(Res.string.ds_close), onClose)
+                    }
+                    Box(inset) { main() }
+                    SectionTitle(optionsTitle, inset)
+                    val columns = if (isLargeFont()) 2 else 4
+                    options.chunked(columns).forEach { row ->
+                        Box {
+                            Strap(palette.strap)
+                            Row(Modifier.padding(top = sizes.strap / 2).centeredMaxWidth().padding(horizontal = spacing.xs)) {
+                                row.forEach { HangingMedal(it.icon, it.label, Modifier.weight(1f), it.onClick) }
+                                repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+                            }
+                        }
+                    }
+                    Box(Modifier.navigationBarsPadding())
+                }
+            }
+        }
     }
 }
 
@@ -476,6 +593,7 @@ private fun PetPreview() = PreviewSurface {
         PetAvatar(null, AvatarSpecies.CAT, PreviewData.PET_NAME, size = AvatarSize.SMALL)
         PetAvatar(null, AvatarSpecies.DOG, PreviewData.PET_NAME_2, size = AvatarSize.MEDIUM)
         PetAvatar(null, AvatarSpecies.OTHER, PreviewData.PET_NAME, size = AvatarSize.LARGE)
+        listOf(AvatarSpecies.REPTILE, AvatarSpecies.BIRD, AvatarSpecies.SMALL_MAMMAL).forEach { PetAvatar(null, it, PreviewData.PET_NAME) }
     }
     PetSelector(previewPets, selectedId = "1", onSelect = {}, onAdd = {})
     PetSelector(emptyList(), selectedId = null, onSelect = {}, onAdd = {})
@@ -485,10 +603,10 @@ private fun PetPreview() = PreviewSurface {
         species = AvatarSpecies.CAT,
         subtitle = PreviewData.ID_SUBTITLE,
         details = listOf(PreviewData.ID_OWNER to PreviewData.ID_OWNER_NAME),
-        vaccineCount = PreviewData.ID_VACCINES,
-        nextDate = PreviewData.ID_NEXT,
+        alerts = listOf(PreviewData.ALERT),
         completion = { ProgressRow(PreviewData.ID_MISSING, 0.25f, PreviewData.ID_COMPLETE, onClick = {}) },
     )
+    SpeciesPicker(AvatarSpecies.entries.map { SpeciesOption(it, it.name) }, selectedIndex = 1, onSelect = {})
 }
 
 @Preview(fontScale = 2f)
@@ -507,7 +625,5 @@ private fun PetLongTextPreview() = PreviewSurface {
         subtitle = PreviewData.LONG_TEXT,
         details = listOf(PreviewData.ID_BIRTH to PreviewData.LONG_TEXT, PreviewData.ID_OWNER to PreviewData.ID_OWNER_NAME),
         completion = { ProgressRow(PreviewData.ID_MISSING, 0.5f, PreviewData.ID_COMPLETE, onClick = {}) },
-        vaccineCount = PreviewData.ID_VACCINES,
-        nextDate = PreviewData.LONG_TEXT,
     )
 }

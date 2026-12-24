@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_review_reason">Check: %1$s</string>
+    <string name="ds_undo">Undo</string>
+    <string name="ds_retry">Try again</string>
+    <string name="ds_loading">Loading…</string>
+    <string name="ds_open_settings">Open settings</string>
+    <string name="ds_optional">Optional</string>
+    <string name="ds_more_details">More details</string>
+    <string name="ds_close">Close</string>
+    <string name="ds_cancel">Cancel</string>
+    <string name="ds_discard_title">Leave without saving?</string>
+    <string name="ds_discard_body">You'll lose what you typed in this form.</string>
+    <string name="ds_discard_confirm">Leave without saving</string>
+    <string name="ds_discard_keep">Keep editing</string>
+    <string name="ds_accept">OK</string>
+    <string name="ds_change_pet">Switch pet. Selected: %1$s</string>
+    <string name="ds_pets_title">Your pets</string>
+    <string name="ds_add">Add</string>
+    <string name="ds_add_pet">Add pet</string>
+    <string name="ds_selected">Selected</string>
+    <string name="ds_include">Include</string>
+    <string name="ds_open_photo">View photo</string>
+    <string name="ds_pet_photo">Photo of %1$s</string>
+    <string name="ds_pet_without_photo">No photo</string>
+    <string name="ds_choose_date">Choose a date</string>
+    <string name="ds_choose_option">Choose an option</string>
+    <string name="ds_approximate_date">Approximate date</string>
+    <string name="ds_weight_unit">kg</string>
+    <string name="ds_weight_chart_description">Weight chart. Last entry: %1$s</string>
+    <string name="ds_notification_app">BestID</string>
+    <string name="ds_notification_now">now</string>
+    <string name="ds_brand_name">BestID</string>
+    <string name="ds_on_state">on</string>
+    <string name="ds_off_state">off</string>
+    <string name="ds_expanded_state">expanded</string>
+    <string name="ds_collapsed_state">collapsed</string>
+    <string name="ds_choose_time">Choose a time</string>
+    <string name="ds_decimal_separator">.</string>
+</resources>

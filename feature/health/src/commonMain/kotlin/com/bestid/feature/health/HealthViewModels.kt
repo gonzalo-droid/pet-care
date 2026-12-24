@@ -5,28 +5,33 @@ import androidx.lifecycle.viewModelScope
 import com.bestid.core.domain.port.AppClock
 import com.bestid.core.domain.port.NotificationPermission
 import com.bestid.core.domain.reminder.ObserveNotificationPermission
-import com.bestid.core.domain.usecase.MarkCareDone
 import com.bestid.core.domain.reminder.ShouldAskNotificationPermission
+import com.bestid.core.domain.schedule.Treatment
 import com.bestid.core.domain.usecase.CareDraft
 import com.bestid.core.domain.usecase.DeleteCareTask
 import com.bestid.core.domain.usecase.DeleteWeight
+import com.bestid.core.domain.usecase.MarkCareDone
 import com.bestid.core.domain.usecase.ObserveCareTask
 import com.bestid.core.domain.usecase.ObserveCareTasks
+import com.bestid.core.domain.usecase.ObserveHealthEvents
 import com.bestid.core.domain.usecase.ObserveSelectedPet
+import com.bestid.core.domain.usecase.ObserveTreatments
 import com.bestid.core.domain.usecase.ObserveWeights
 import com.bestid.core.domain.usecase.SaveCareResult
 import com.bestid.core.domain.usecase.SaveCareTask
 import com.bestid.core.domain.usecase.SaveWeight
 import com.bestid.core.domain.usecase.SaveWeightResult
-import com.bestid.core.domain.usecase.SetCareReminder
 import com.bestid.core.domain.validation.CareError
 import com.bestid.core.domain.validation.HealthValidation
 import com.bestid.core.domain.validation.WeightError
 import com.bestid.core.model.CareKind
 import com.bestid.core.model.CareTask
+import com.bestid.core.model.HealthEvent
 import com.bestid.core.model.IntervalUnit
 import com.bestid.core.model.Pet
 import com.bestid.core.model.WeightEntry
+import com.bestid.core.ui.Retry
+import com.bestid.core.ui.attempt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,11 +41,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import com.bestid.core.ui.Retry
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.bestid.core.ui.attempt
 import kotlinx.datetime.LocalDate
 
 data class HealthState(
@@ -48,31 +52,31 @@ data class HealthState(
     /** No se pudieron leer los datos: se muestra el error con "Reintentar". */
     val failed: Boolean = false,
     val pet: Pet? = null,
+    val treatments: List<Treatment> = emptyList(),
     val cares: List<CareTask> = emptyList(),
     val weights: List<WeightEntry> = emptyList(),
+    /** Del más reciente al más antiguo. */
+    val events: List<HealthEvent> = emptyList(),
     val today: LocalDate? = null,
     val permission: NotificationPermission? = null,
-    /** Se borró un peso: la pantalla ofrece "Deshacer". */
-    val deletedWeightId: String? = null,
 )
 
-/** Salud (S1): cuidados con su aviso y peso con gráfico de la mascota seleccionada. */
+/** Salud (S1): medicinas, cuidados y el registro de la mascota seleccionada. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HealthViewModel(
     observeSelectedPet: ObserveSelectedPet,
+    observeTreatments: ObserveTreatments,
     observeCares: ObserveCareTasks,
     observeWeights: ObserveWeights,
-    private val setCareReminder: SetCareReminder,
+    observeEvents: ObserveHealthEvents,
     private val markCareDone: MarkCareDone,
-    private val deleteWeight: DeleteWeight,
     private val observePermission: ObserveNotificationPermission,
     private val clock: AppClock,
 ) : ViewModel() {
     private val permission = MutableStateFlow<NotificationPermission?>(null)
-    private val deletedWeight = MutableStateFlow<String?>(null)
     private val _actionFailed = MutableStateFlow(false)
 
-    /** Falló cambiar un aviso o eliminar un peso: se muestra un aviso y el dato queda como estaba. */
+    /** Falló marcar un cuidado: se muestra un aviso y el dato queda como estaba. */
     val actionFailed: StateFlow<Boolean> = _actionFailed.asStateFlow()
 
     private val _doneCare = MutableStateFlow<CareTask?>(null)
@@ -83,18 +87,20 @@ class HealthViewModel(
     private val retryHealthState = Retry()
 
     val state: StateFlow<HealthState> = retryHealthState.wrap(HealthState(loading = false, failed = true)) {
-        combine(
-            observeSelectedPet().flatMapLatest { pet ->
-                if (pet == null) {
-                    flowOf(Triple<Pet?, List<CareTask>, List<WeightEntry>>(null, emptyList(), emptyList()))
-                } else {
-                    combine(observeCares(pet.id), observeWeights(pet.id)) { cares, weights -> Triple(pet, cares, weights) }
+        observeSelectedPet().flatMapLatest { pet ->
+            if (pet == null) {
+                flowOf(HealthState(loading = false))
+            } else {
+                combine(
+                    observeTreatments(pet.id),
+                    observeCares(pet.id),
+                    observeWeights(pet.id),
+                    observeEvents(pet.id),
+                    permission,
+                ) { treatments, cares, weights, events, perm ->
+                    HealthState(false, false, pet, treatments, cares, weights, events, clock.today(), perm)
                 }
-            },
-            permission,
-            deletedWeight,
-        ) { (pet, cares, weights), perm, deleted ->
-            HealthState(loading = false, pet = pet, cares = cares, weights = weights, today = clock.today(), permission = perm, deletedWeightId = deleted)
+            }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HealthState())
 
@@ -103,12 +109,6 @@ class HealthViewModel(
     /** Se vuelve a leer al volver a la pantalla (por si se cambió en los ajustes del sistema). */
     fun refreshPermission() {
         viewModelScope.launch { permission.value = observePermission() }
-    }
-
-    fun setReminder(careId: String, enabled: Boolean) {
-        viewModelScope.launch {
-            _actionFailed.value = attempt { setCareReminder(careId, enabled) }.isFailure
-        }
     }
 
     fun markDone(careId: String) {
@@ -125,20 +125,49 @@ class HealthViewModel(
     fun doneShown() {
         _doneCare.value = null
     }
+}
 
-    fun deleteWeight(id: String) {
+data class WeightsState(
+    val loading: Boolean = true,
+    val failed: Boolean = false,
+    val pet: Pet? = null,
+    val weights: List<WeightEntry> = emptyList(),
+)
+
+/** Historial de peso de la mascota seleccionada. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class WeightsViewModel(
+    observeSelectedPet: ObserveSelectedPet,
+    observeWeights: ObserveWeights,
+    private val deleteWeight: DeleteWeight,
+) : ViewModel() {
+    private val retry = Retry()
+    val state: StateFlow<WeightsState> = retry.wrap(WeightsState(loading = false, failed = true)) {
+        observeSelectedPet().flatMapLatest { pet ->
+            if (pet == null) flowOf(WeightsState(loading = false)) else observeWeights(pet.id).map { WeightsState(false, false, pet, it) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeightsState())
+
+    private val _deleteFailed = MutableStateFlow(false)
+    val deleteFailed: StateFlow<Boolean> = _deleteFailed.asStateFlow()
+
+    private val _deletedId = MutableStateFlow<String?>(null)
+
+    /** Se borró un peso: la pantalla ofrece "Deshacer". */
+    val deletedId: StateFlow<String?> = _deletedId.asStateFlow()
+
+    fun retry() = retry.retry()
+
+    fun delete(id: String) {
         viewModelScope.launch {
-            attempt { deleteWeight.invoke(id) }
-                .onSuccess {
-                    _actionFailed.value = false
-                    deletedWeight.value = id
-                }
-                .onFailure { _actionFailed.value = true }
+            val result = attempt { deleteWeight(id) }
+            _deleteFailed.value = result.isFailure
+            if (result.isSuccess) _deletedId.value = id
         }
     }
 
     fun undoShown() {
-        deletedWeight.value = null
+        _deletedId.value = null
     }
 }
 
