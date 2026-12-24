@@ -1,5 +1,7 @@
 package com.bestid.core.platform.notification
 
+import com.bestid.core.platform.resources.reminder_channel_medication_description
+import com.bestid.core.platform.resources.reminder_channel_medication_name
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -64,6 +66,7 @@ class AndroidNotificationScheduler(private val context: Context) : NotificationS
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             val at = reminder.fireAt.toEpochMilliseconds()
+            // shortcut: desde Android 12 un aviso puede llegar hasta 1 h tarde (D28); si una dosis no puede esperar, pedir el permiso de alarmas exactas.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
             } else {
@@ -90,11 +93,16 @@ class AndroidNotificationScheduler(private val context: Context) : NotificationS
         // PUSH-03: un canal por tipo, para que se puedan apagar por separado en los ajustes del sistema.
         private const val CHANNEL_VACCINES = "bestid_vaccines"
         private const val CHANNEL_CARE = "bestid_care"
+        private const val CHANNEL_MEDICATION = "bestid_medication"
         /** Canal único de 0.5.0: se borra al crear los nuevos. */
         private const val LEGACY_CHANNEL = "bestid_reminders"
 
-        /** Canal según [ReminderTaps.EXTRA_REF_TYPE]: vacunas, o cuidados para todo lo demás. */
-        fun channelFor(refType: String?) = if (refType == ReminderRefType.VACCINE.name) CHANNEL_VACCINES else CHANNEL_CARE
+        /** Canal según [ReminderTaps.EXTRA_REF_TYPE]: vacunas, medicinas, o cuidados para todo lo demás. */
+        fun channelFor(refType: String?) = when (refType) {
+            ReminderRefType.VACCINE.name -> CHANNEL_VACCINES
+            ReminderRefType.MEDICATION.name -> CHANNEL_MEDICATION
+            else -> CHANNEL_CARE
+        }
 
         /** El URI hace única cada alarma (las extras no cuentan para distinguir PendingIntents). */
         fun alarmIntent(context: Context, id: String) =
@@ -102,13 +110,15 @@ class AndroidNotificationScheduler(private val context: Context) : NotificationS
 
         suspend fun ensureChannels(context: Context) {
             val manager = context.getSystemService(NotificationManager::class.java)
-            if (manager.getNotificationChannel(CHANNEL_VACCINES) != null && manager.getNotificationChannel(CHANNEL_CARE) != null) return
+            if (listOf(CHANNEL_VACCINES, CHANNEL_CARE, CHANNEL_MEDICATION).all { manager.getNotificationChannel(it) != null }) return
             manager.createNotificationChannels(
                 listOf(
                     NotificationChannel(CHANNEL_VACCINES, getString(Res.string.reminder_channel_vaccines_name), NotificationManager.IMPORTANCE_DEFAULT)
                         .apply { description = getString(Res.string.reminder_channel_vaccines_description) },
                     NotificationChannel(CHANNEL_CARE, getString(Res.string.reminder_channel_care_name), NotificationManager.IMPORTANCE_DEFAULT)
                         .apply { description = getString(Res.string.reminder_channel_care_description) },
+                    NotificationChannel(CHANNEL_MEDICATION, getString(Res.string.reminder_channel_medication_name), NotificationManager.IMPORTANCE_HIGH)
+                        .apply { description = getString(Res.string.reminder_channel_medication_description) },
                 ),
             )
             manager.deleteNotificationChannel(LEGACY_CHANNEL)

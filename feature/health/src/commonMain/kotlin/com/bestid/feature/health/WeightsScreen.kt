@@ -1,49 +1,106 @@
 package com.bestid.feature.health
 
-import com.bestid.feature.health.resources.health_weight_delete_row
-import com.bestid.core.designsystem.component.IconAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bestid.core.designsystem.component.ConfirmSheet
 import com.bestid.core.designsystem.component.EmptyState
+import com.bestid.core.designsystem.component.FlowScaffold
+import com.bestid.core.designsystem.component.IconAction
 import com.bestid.core.designsystem.component.InfoCard
+import com.bestid.core.designsystem.component.LoadingState
+import com.bestid.core.designsystem.component.LocalUndoController
 import com.bestid.core.designsystem.component.PlainCard
+import com.bestid.core.designsystem.component.PrimaryButton
 import com.bestid.core.designsystem.component.WeightChart
 import com.bestid.core.designsystem.component.WeightPoint
+import com.bestid.core.designsystem.component.palette
 import com.bestid.core.designsystem.icon.BestIdIcons
 import com.bestid.core.designsystem.theme.BestIdTheme
+import com.bestid.core.domain.usecase.RestoreWeight
 import com.bestid.core.model.WeightEntry
+import com.bestid.core.ui.DeleteFailedCard
+import com.bestid.core.ui.LoadFailedState
+import com.bestid.core.ui.avatar
 import com.bestid.core.ui.formatDayMonth
 import com.bestid.core.ui.formatKgNumber
 import com.bestid.core.ui.formatLong
 import com.bestid.core.ui.formatWeight
+import com.bestid.core.ui.resources.Res as UiRes
+import com.bestid.core.ui.resources.action_undo
 import com.bestid.feature.health.resources.Res
+import com.bestid.feature.health.resources.health_add_weight
+import com.bestid.feature.health.resources.health_back
 import com.bestid.feature.health.resources.health_delete
 import com.bestid.feature.health.resources.health_last_weight
+import com.bestid.feature.health.resources.health_tab_weight
 import com.bestid.feature.health.resources.health_weight_chart
 import com.bestid.feature.health.resources.health_weight_delete_body
+import com.bestid.feature.health.resources.health_weight_delete_row
 import com.bestid.feature.health.resources.health_weight_delete_title
+import com.bestid.feature.health.resources.health_weight_deleted
 import com.bestid.feature.health.resources.health_weight_down
 import com.bestid.feature.health.resources.health_weight_empty_body
 import com.bestid.feature.health.resources.health_weight_empty_title
 import com.bestid.feature.health.resources.health_weight_same
 import com.bestid.feature.health.resources.health_weight_up
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
 
-// Sección de peso de Salud, separada de HealthScreen.kt para que no pase de ~300 líneas (COD-05).
+/** Historial de peso: el último, el gráfico y todos los registros. */
+@Composable
+fun WeightsScreen(onClose: () -> Unit, onAddWeight: () -> Unit, viewModel: WeightsViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val deleteFailed by viewModel.deleteFailed.collectAsStateWithLifecycle()
+    val deletedId by viewModel.deletedId.collectAsStateWithLifecycle()
+    val undo = LocalUndoController.current
+    val restoreWeight = koinInject<RestoreWeight>()
+    val deletedMessage = stringResource(Res.string.health_weight_deleted)
+    val undoLabel = stringResource(UiRes.string.action_undo)
+    LaunchedEffect(deletedId) {
+        deletedId?.let { id ->
+            undo.show(deletedMessage, undoLabel) { restoreWeight(id) }
+            viewModel.undoShown()
+        }
+    }
+    val pet = state.pet
+    FlowScaffold(
+        title = stringResource(Res.string.health_tab_weight),
+        onClose = onClose,
+        closeIcon = BestIdIcons.ArrowBack,
+        closeDescription = stringResource(Res.string.health_back),
+        palette = pet?.species?.avatar()?.palette(),
+        snackbarHostState = undo.hostState,
+        bottomAction = if (pet == null) null else {
+            { PrimaryButton(stringResource(Res.string.health_add_weight), onClick = onAddWeight, icon = BestIdIcons.Add) }
+        },
+    ) {
+        if (deleteFailed) DeleteFailedCard()
+        when {
+            state.failed -> LoadFailedState(onRetry = viewModel::retry)
+            state.loading -> LoadingState()
+            pet == null -> NoPetCard()
+            else -> WeightSection(pet.name, state.weights, onDelete = viewModel::delete)
+        }
+    }
+}
 
 @Composable
-internal fun WeightSection(petName: String, weights: List<WeightEntry>, onDelete: (String) -> Unit) {
+private fun WeightSection(petName: String, weights: List<WeightEntry>, onDelete: (String) -> Unit) {
     if (weights.isEmpty()) {
         EmptyState(
             illustration = BestIdIcons.Health,

@@ -169,7 +169,8 @@ fun PhotoViewer(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(BestIdTheme.colors.ink),
+            // Siempre oscuro: la foto es lo que se mira.
+            .background(BestIdTheme.colors.run { if (isDark) bg else ink }),
     ) {
         AsyncImage(
             model = image,

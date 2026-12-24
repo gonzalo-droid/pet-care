@@ -2,6 +2,10 @@ package com.bestid.core.domain.port
 
 import com.bestid.core.model.CareTask
 import com.bestid.core.model.Pet
+import com.bestid.core.model.PetDocument
+import com.bestid.core.model.Medication
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.DoseLog
 import com.bestid.core.model.ScheduledNotification
 import com.bestid.core.model.VaccineRecord
 import com.bestid.core.model.VaccineType
@@ -72,6 +76,36 @@ interface WeightRepository {
     fun observeForPet(petId: String): Flow<List<WeightEntry>>
     suspend fun get(id: String): WeightEntry?
     suspend fun upsert(entry: WeightEntry)
+}
+
+interface MedicationRepository {
+    fun observeForPet(petId: String): Flow<List<Medication>>
+    /** Todas las medicinas activas (para el motor de avisos). */
+    fun observeAll(): Flow<List<Medication>>
+    fun observe(id: String): Flow<Medication?>
+    suspend fun get(id: String): Medication?
+    suspend fun upsert(medication: Medication)
+    /** Todas las dosis dadas, sin las que se deshicieron. */
+    fun observeDoses(): Flow<List<DoseLog>>
+    suspend fun upsertDose(dose: DoseLog)
+}
+
+interface HealthEventRepository {
+    /** De lo más reciente a lo más antiguo. */
+    fun observeForPet(petId: String): Flow<List<HealthEvent>>
+    suspend fun get(id: String): HealthEvent?
+    /** Todos, también los borrados (sus fotos se conservan para poder restaurarlos). */
+    suspend fun getAllIncludingDeleted(): List<HealthEvent>
+    suspend fun upsert(event: HealthEvent)
+}
+
+interface PetDocumentRepository {
+    /** Primero los que vencen antes; los que no vencen, al final. */
+    fun observeForPet(petId: String): Flow<List<PetDocument>>
+    suspend fun get(id: String): PetDocument?
+    /** Todos, también los borrados (sus fotos se conservan para poder restaurarlos). */
+    suspend fun getAllIncludingDeleted(): List<PetDocument>
+    suspend fun upsert(document: PetDocument)
 }
 
 /** Lo que está programado en el sistema operativo, para sincronizar solo la diferencia. */

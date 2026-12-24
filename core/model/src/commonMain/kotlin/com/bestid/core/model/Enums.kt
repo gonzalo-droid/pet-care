@@ -1,6 +1,7 @@
 package com.bestid.core.model
 
-enum class Species { DOG, CAT, REPTILE, BIRD, SMALL_MAMMAL, OTHER }
+/** SMALL_MAMMAL se muestra como "Roedor"; el nombre no cambia porque ya está guardado en los teléfonos. */
+enum class Species { DOG, CAT, REPTILE, BIRD, SMALL_MAMMAL, OTHER, RABBIT, FISH, TURTLE }
 
 enum class Sex { FEMALE, MALE }
 
@@ -10,6 +11,11 @@ enum class DatePrecision { EXACT, MONTH, YEAR }
 enum class RecordSource { SCAN, MANUAL }
 
 enum class CareKind { DEWORM_INTERNAL, DEWORM_EXTERNAL, OTHER }
+
+/** Lo que se anota en Salud con fecha: historial médico, síntomas, celo y gestación. */
+enum class HealthEventKind { VISIT, DIAGNOSIS, SURGERY, STERILIZATION, NOTE, SYMPTOM, HEAT, PREGNANCY }
+
+enum class DocumentKind { TRAVEL, INSURANCE, MICROCHIP, PEDIGREE, OTHER }
 
 /** Unidad del intervalo de un cuidado. Los meses son de calendario, no 30 días. */
 enum class IntervalUnit { DAY, MONTH }

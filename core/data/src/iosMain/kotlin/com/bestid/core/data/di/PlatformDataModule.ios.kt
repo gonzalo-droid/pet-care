@@ -1,5 +1,8 @@
 package com.bestid.core.data.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.darwin.Darwin
+import io.ktor.client.plugins.HttpTimeout
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.bestid.core.data.db.BestIdDatabase
@@ -51,5 +54,6 @@ internal actual fun platformDataModule() = module {
     single { createPreferences(appSupportDirectory() + "/" + PREFERENCES_FILE) }
     single<PhotoFileStore> { OkioPhotoFileStore(appSupportDirectory(), FileSystem.SYSTEM) }
     single<TempFileStore> { OkioTempFileStore(cachesDirectory(), FileSystem.SYSTEM) }
+    single { HttpClient(Darwin) { install(HttpTimeout) { requestTimeoutMillis = REQUEST_TIMEOUT_MS } } }
     single<BackupArchive> { OkioBackupArchive(FileSystem.SYSTEM, get()) }
 }

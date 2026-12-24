@@ -7,7 +7,9 @@ import com.bestid.core.domain.backup.ExportBackup
 import com.bestid.core.domain.backup.ImportBackup
 import com.bestid.core.domain.backup.ImportResult
 import com.bestid.core.domain.catalog.VaccineCatalog
+import com.bestid.core.domain.port.Account
 import com.bestid.core.domain.port.AppInfo
+import com.bestid.core.domain.port.SignInProvider
 import com.bestid.core.domain.reminder.SyncReminders
 import com.bestid.core.domain.usecase.DeleteVaccineRecord
 import com.bestid.core.domain.usecase.ImportPhotos
@@ -53,8 +55,8 @@ class BackupTest {
         val settings = FakeBackupSettings()
         val archive = FakeBackupArchive(files).also { it.zips.putAll(shared) }
         val store = FakeBackupStore(pets, vets, types, records, cares, weights, photos)
-        val sync = SyncReminders(pets, records, cares, types, FakeSettingsStore(), scheduled, scheduler, clock) { TimeZone.of("America/Lima") }
-        val savePet = SavePet(pets, selected, clock, ids)
+        val sync = SyncReminders(pets, records, cares, FakeMedicationRepository(), types, FakeSettingsStore(), scheduled, scheduler, clock) { TimeZone.of("America/Lima") }
+        val savePet = SavePet(pets, selected, FakeVetRepository(), clock, ids)
         val saveVaccine = SaveVaccineRecord(records, types, vets, clock, ids)
         val importPhotos = ImportPhotos(FakeImageProcessor(), files, photos, clock, ids)
         val export = ExportBackup(store, archive, FakeTempFiles(), settings, clock, object : AppInfo { override val versionName = "0.4.0" })
@@ -178,7 +180,9 @@ class BackupTest {
         phone.sync()
         assertTrue(phone.scheduler.scheduled.isNotEmpty())
 
-        DeleteAllData(phone.store, phone.files, phone.selected, phone.sync)()
+        val accounts = FakeAccounts(Account("uid-1", SignInProvider.GOOGLE, "Carla", "carla@ejemplo.com"))
+        DeleteAllData(phone.store, phone.files, phone.selected, phone.sync, accounts)()
+        assertNull(accounts.account.value, "El nombre y el correo también se van del teléfono")
         assertTrue(phone.store.snapshot().isEmpty)
         assertTrue(phone.files.files.isEmpty())
         assertNull(phone.selected.value.value)

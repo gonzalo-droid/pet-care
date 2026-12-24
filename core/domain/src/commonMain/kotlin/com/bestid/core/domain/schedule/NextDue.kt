@@ -13,16 +13,24 @@ data class NextDue(
 )
 
 /**
- * Elige la próxima dosis entre los registros: la fecha futura (o de hoy) más cercana; si no hay,
- * la atrasada más reciente. Solo considera registros con próxima fecha. El motor de avisos (M2)
- * reutiliza esta regla.
+ * Elige las próximas dosis entre los registros con próxima fecha. El motor de avisos (M2) reutiliza
+ * esta regla.
  */
 object NextDueCalculator {
-    fun nextDue(records: List<VaccineRecord>, today: LocalDate): NextDue? {
-        val dated = records.mapNotNull { r -> r.nextDate?.let { r to it } }
-        val upcoming = dated.filter { (_, date) -> date >= today }.minByOrNull { (_, date) -> date }
-        val chosen = upcoming ?: dated.maxByOrNull { (_, date) -> date } ?: return null
-        val (record, date) = chosen
-        return NextDue(record, date, today.daysUntil(date), record.nextDateConfirmed)
+    /**
+     * Las fechas de hoy en adelante, de la más cercana a la más lejana; si no hay ninguna, solo la
+     * atrasada más reciente (las anteriores ya se repusieron), salvo que la misma vacuna se haya puesto después.
+     */
+    fun agenda(records: List<VaccineRecord>, today: LocalDate): List<NextDue> {
+        val dated = records.mapNotNull { r -> r.nextDate?.let { NextDue(r, it, today.daysUntil(it), r.nextDateConfirmed) } }
+        return dated.filter { it.daysLeft >= 0 }.sortedBy { it.date }.ifEmpty {
+            listOfNotNull(dated.maxByOrNull { it.date }?.takeUnless { it.record.wasRepeatedIn(records) })
+        }
     }
+
+    /** Con un nombre propio para la próxima dosis no se sabe qué vacuna es: se sigue mostrando atrasada. */
+    private fun VaccineRecord.wasRepeatedIn(records: List<VaccineRecord>): Boolean =
+        nextDateLabel == null && records.any { it.applicationDate > applicationDate && it.typeIds.any(typeIds::contains) }
+
+    fun nextDue(records: List<VaccineRecord>, today: LocalDate): NextDue? = agenda(records, today).firstOrNull()
 }

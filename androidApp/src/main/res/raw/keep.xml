@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cuenta (D66): se leen por nombre, porque sin google-services.json no existen. Sin esto, el build de
+     release los quita y el botón de Google no aparece. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/google_api_key,@string/default_web_client_id" />

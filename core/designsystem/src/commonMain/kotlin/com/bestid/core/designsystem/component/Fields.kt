@@ -1,5 +1,6 @@
 package com.bestid.core.designsystem.component
 
+import com.bestid.core.designsystem.resources.ds_choose_time
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.BorderStroke
@@ -152,6 +153,25 @@ fun DateField(
             )
         }
         FieldSupport(helper = helper, error = error)
+    }
+}
+
+/** Hora con el reloj de [TimeDialog]. El valor llega ya formateado ("8:00 a. m."). */
+@Composable
+fun TimeField(label: String, value: String?, onClick: () -> Unit, modifier: Modifier = Modifier, error: String? = null) {
+    val chooseTime = stringResource(Res.string.ds_choose_time)
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
+        FieldLabel(label = label, optional = false, readByField = true)
+        ReadOnlyBox(
+            text = value ?: chooseTime,
+            isPlaceholder = value == null,
+            trailingIcon = BestIdIcons.Clock,
+            onClick = onClick,
+            enabled = true,
+            error = error,
+            accessibilityLabel = "$label: ${value ?: chooseTime}",
+        )
+        FieldSupport(helper = null, error = error)
     }
 }
 

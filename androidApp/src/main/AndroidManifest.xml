@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Entrar con una cuenta (D66) y los informes de Crashlytics (D48). La app funciona sin internet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".BestIdApplication"
         android:allowBackup="true"

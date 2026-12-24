@@ -39,7 +39,7 @@ fun LicensesScreen(onClose: () -> Unit) {
     ) {
         Text(stringResource(Res.string.licenses_intro), style = BestIdTheme.typography.body)
         LicenseCard(Res.string.licenses_apache_title, Res.string.licenses_apache_body, "files/licenses/Apache-2.0.txt")
-        LicenseCard(Res.string.licenses_ofl_title, Res.string.licenses_ofl_body, "files/licenses/Nunito-OFL.txt")
+        LicenseCard(Res.string.licenses_ofl_title, Res.string.licenses_ofl_body, "files/licenses/OFL-1.1.txt")
         Text(stringResource(Res.string.licenses_sqlite), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
     }
 }

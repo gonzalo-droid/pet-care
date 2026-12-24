@@ -75,7 +75,7 @@ class VaccineFormViewModelTest {
         importPhotos = ImportPhotos(FakeImageProcessor(), FakePhotoFileStore(), photos, clock, ids),
     )
 
-    private suspend fun addCat() = SavePet(pets, store, clock, ids)(PetDraft(name = "Lilith", species = Species.CAT))
+    private suspend fun addCat() = SavePet(pets, store, FakeVetRepository(), clock, ids)(PetDraft(name = "Lilith", species = Species.CAT))
 
     @Test
     fun savingWithoutTypeAndDateShowsBothErrorsAndKeepsTheForm() = runTest {

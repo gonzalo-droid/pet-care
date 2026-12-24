@@ -8,4 +8,17 @@
     <string name="catalog_title">Componentes</string>
     <string name="back">Volver</string>
     <string name="photo_viewer_description">Foto ampliada. Pellizca para acercar.</string>
+    <!-- Botón + de la barra -->
+    <string name="add">Agregar</string>
+    <string name="add_title">¿Qué anotamos de %1$s?</string>
+    <string name="add_card_photo">Foto de la cartilla</string>
+    <string name="add_by_hand">O a mano</string>
+    <string name="add_vaccine">Vacuna</string>
+    <string name="add_medication">Medicina</string>
+    <string name="add_care">Cuidado</string>
+    <string name="add_weight">Peso</string>
+    <string name="add_visit">Visita</string>
+    <string name="add_symptom">Síntoma</string>
+    <string name="add_heat">Celo</string>
+    <string name="add_document">Papeles</string>
 </resources>

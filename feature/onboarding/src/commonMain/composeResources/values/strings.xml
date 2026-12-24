@@ -14,20 +14,47 @@
     <string name="permission_footnote">Si ahora no, puedes activarlos después desde Ajustes de BestID.</string>
     <string name="permission_pet_fallback">tu mascota</string>
 
-    <!-- Bienvenida (O1): tres páginas, la última con las acciones (D46) -->
+    <!-- Bienvenida (O1): tres páginas y "Empieza con tu mascota" -->
     <string name="welcome_title">La cartilla de tu mascota, siempre a la mano</string>
-    <string name="welcome_body">Guarda las fotos de su cartilla y anota sus vacunas en un solo lugar.</string>
+    <string name="welcome_body">Guarda las fotos de su cartilla y sus vacunas en un solo lugar.</string>
+    <string name="welcome_album">Su cartilla</string>
+    <string name="welcome_slot_day">21</string>
+    <string name="welcome_slot_month">dic</string>
     <string name="welcome_history_title">Todo su historial en tu teléfono</string>
-    <string name="welcome_history_body">Vacunas, desparasitaciones y peso de cada mascota. Funciona sin internet y puedes enviar su ficha en PDF a tu veterinaria.</string>
+    <string name="welcome_history_body">Vacunas, desparasitaciones y peso, sin internet. Y su ficha en PDF para la veterinaria.</string>
+    <string name="welcome_medal_vaccines">Vacunas</string>
+    <string name="welcome_medal_care">Cuidados</string>
+    <string name="welcome_medal_weight">Peso</string>
+    <string name="welcome_medal_sheet">Ficha</string>
     <string name="welcome_reminders_title">Te avisamos cuándo le toca</string>
-    <string name="welcome_reminders_body">Anota la próxima dosis y te avisamos una semana antes, un día antes y el mismo día.</string>
-    <string name="welcome_example_title">Vacuna de Lilith</string>
-    <string name="welcome_example_body">A Lilith le toca su próxima vacuna en 7 días</string>
+    <string name="welcome_reminders_body">Una semana antes, un día antes y el mismo día. Tú anotas la próxima fecha.</string>
+    <string name="welcome_tag_value">7</string>
+    <string name="welcome_tag_unit">días</string>
+    <string name="welcome_example_title">Vacuna de Nube</string>
+    <string name="welcome_example_body">Le toca su próxima vacuna en 7 días</string>
     <string name="welcome_next">Siguiente</string>
     <string name="welcome_skip">Saltar</string>
+    <string name="welcome_begin">Empezar</string>
     <string name="welcome_page">Página %1$d de %2$d</string>
-    <string name="welcome_scan">Empezar con las fotos de su cartilla</string>
-    <string name="welcome_without_card">Empezar sin fotos</string>
-    <string name="welcome_restore">Tengo un respaldo</string>
-    <string name="welcome_privacy">Tus datos se guardan en tu teléfono.</string>
+    <!-- Entrar (O1, D66), entre las páginas y "Empieza con tu mascota" -->
+    <string name="enter_title">Entra a BestID</string>
+    <string name="enter_body">Es opcional: también puedes usarla como invitado.</string>
+    <string name="enter_guest">Entrar como invitado</string>
+    <string name="enter_local">Con o sin cuenta, los datos se guardan solo en este teléfono. Puedes entrar después desde Ajustes.</string>
+    <string name="enter_legal">Al continuar aceptas los términos y la política de privacidad.</string>
+    <string name="enter_terms">Términos</string>
+    <string name="enter_privacy">Privacidad</string>
+    <string name="start_title">Empieza con tu mascota</string>
+    <string name="start_body">Agrégala y te mostraremos aquí cuándo le toca lo próximo.</string>
+    <string name="start_tag">Su nombre</string>
+    <string name="start_add_pet">Agregar mascota</string>
+    <string name="start_with_card">Empezar con las fotos de su cartilla</string>
+    <string name="start_restore">Tengo un respaldo</string>
+    <string name="start_privacy">Tus datos se guardan en tu teléfono.</string>
+    <!-- Después de guardar una medicina -->
+    <string name="permission_celebration_medication">Listo, guardamos la medicina de %1$s</string>
+    <string name="permission_title_medication">¿Te avisamos a la hora de cada dosis?</string>
+    <string name="permission_body_medication">También te recordamos sus vacunas y cuidados. Funciona sin internet.</string>
+    <string name="permission_example_title_medication">Medicina de %1$s</string>
+    <string name="permission_example_body_medication">A %1$s le toca su dosis de las 8:00</string>
 </resources>

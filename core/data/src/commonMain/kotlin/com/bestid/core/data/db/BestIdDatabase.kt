@@ -23,8 +23,12 @@ import kotlinx.coroutines.IO
         WeightEntryEntity::class,
         ScheduledNotificationEntity::class,
         PhotoEntity::class,
+        MedicationEntity::class,
+        DoseLogEntity::class,
+        HealthEventEntity::class,
+        PetDocumentEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // v2 (M2): cuidados, pesos y avisos programados. Solo agrega tablas.
@@ -33,6 +37,8 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 2, to = 3),
         // v4: microchip de la mascota. Solo agrega una columna que puede quedar vacía.
         AutoMigration(from = 3, to = 4),
+        // v5: medicación, historial, documentos, comida y alergias. Agrega tablas y columnas que pueden quedar vacías.
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @ConstructedBy(BestIdDatabaseConstructor::class)
@@ -45,6 +51,9 @@ abstract class BestIdDatabase : RoomDatabase() {
     abstract fun weightEntryDao(): WeightEntryDao
     abstract fun scheduledNotificationDao(): ScheduledNotificationDao
     abstract fun photoDao(): PhotoDao
+    abstract fun medicationDao(): MedicationDao
+    abstract fun healthEventDao(): HealthEventDao
+    abstract fun petDocumentDao(): PetDocumentDao
     abstract fun backupDao(): BackupDao
 
     companion object {

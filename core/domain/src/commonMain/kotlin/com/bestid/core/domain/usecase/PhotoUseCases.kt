@@ -3,6 +3,8 @@ package com.bestid.core.domain.usecase
 import com.bestid.core.domain.port.AppClock
 import com.bestid.core.domain.port.IdGenerator
 import com.bestid.core.domain.port.ImageProcessor
+import com.bestid.core.domain.port.HealthEventRepository
+import com.bestid.core.domain.port.PetDocumentRepository
 import com.bestid.core.domain.port.PetRepository
 import com.bestid.core.domain.port.PhotoFileStore
 import com.bestid.core.domain.port.PhotoRepository
@@ -61,7 +63,7 @@ class GetPhotos(private val photos: PhotoRepository) {
 }
 
 /**
- * Borra las fotos que nadie usa: ni una vacuna (páginas o sticker) ni una mascota, aunque estén
+ * Borra las fotos que nadie usa: ni una vacuna (páginas o sticker), ni Salud, ni un documento, ni una mascota, aunque estén
  * borradas (se conservan para poder restaurarlas y para el respaldo). Deja un margen de [grace]
  * para las fotos recién tomadas de un formulario que todavía no se guardó.
  * También borra archivos sueltos sin fila (por ejemplo, si la app se cerró a mitad de un borrado).
@@ -71,6 +73,8 @@ class CleanUpPhotos(
     private val files: PhotoFileStore,
     private val pets: PetRepository,
     private val records: VaccineRecordRepository,
+    private val events: HealthEventRepository,
+    private val documents: PetDocumentRepository,
     private val clock: AppClock,
     private val grace: Duration = 24.hours,
 ) {
@@ -79,7 +83,11 @@ class CleanUpPhotos(
         // Primero los archivos y después las filas: un archivo nuevo siempre tiene su fila antes.
         val onDisk = files.list()
         val all = photos.getAll()
-        val usedIds = records.getAllIncludingDeleted().flatMap { it.sourcePhotoIds + listOfNotNull(it.stickerPhotoId) }.toSet()
+        val usedIds = buildSet {
+            records.getAllIncludingDeleted().forEach { addAll(it.sourcePhotoIds + listOfNotNull(it.stickerPhotoId)) }
+            events.getAllIncludingDeleted().forEach { addAll(it.photoIds) }
+            documents.getAllIncludingDeleted().forEach { addAll(it.photoIds) }
+        }
         val usedPaths = pets.getAllIncludingDeleted().mapNotNull { it.photoPath }.toSet()
         val limit = clock.now() - grace
         val unused = all.filter { it.id !in usedIds && it.path !in usedPaths && it.createdAt < limit }

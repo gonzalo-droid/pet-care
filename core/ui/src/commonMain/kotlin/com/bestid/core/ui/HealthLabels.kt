@@ -1,5 +1,6 @@
 package com.bestid.core.ui
 
+import com.bestid.core.ui.resources.decimal_separator
 import androidx.compose.runtime.Composable
 import com.bestid.core.model.CareKind
 import com.bestid.core.model.CareTask
@@ -22,13 +23,13 @@ fun CareKind.label(): StringResource = when (this) {
 fun CareTask.displayName(): String = title?.takeIf { kind == CareKind.OTHER } ?: stringResource(kind.label())
 
 /** Número con coma decimal y hasta 2 decimales: 3800 g → "3,8"; 4250 → "4,25"; 50 → "0,05". */
-fun formatKgNumber(grams: Int): String {
+fun formatKgNumber(grams: Int, separator: String = ","): String {
     val hundredths = (grams + 5) / 10
     val whole = hundredths / 100
     val decimals = (hundredths % 100).toString().padStart(2, '0').trimEnd('0')
-    return if (decimals.isEmpty()) "$whole" else "$whole,$decimals"
+    return if (decimals.isEmpty()) "$whole" else "$whole$separator$decimals"
 }
 
 /** "3,8 kg" */
 @Composable
-fun formatWeight(grams: Int): String = stringResource(Res.string.weight_kg, formatKgNumber(grams))
+fun formatWeight(grams: Int): String = stringResource(Res.string.weight_kg, formatKgNumber(grams, stringResource(Res.string.decimal_separator)))

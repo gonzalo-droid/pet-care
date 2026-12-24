@@ -9,6 +9,10 @@ de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
 
 ## Alta (antes de publicar 0.6.0)
 
+- [ ] **Cuenta (D66):** activar Authentication en Firebase con Google y Apple, y probar en teléfonos reales. Mientras
+  tanto los botones no aparecen. Pasos en [CUENTA.md](CUENTA.md).
+- [ ] **Cuenta (D66), antes de publicarla:** subir la política de privacidad nueva, crear la página web para eliminar la
+  cuenta que pide Google Play y actualizar los datos declarados en las dos tiendas.
 - [ ] **Crashlytics:** el crash de prueba salió de Android e iOS el 2026-12-07 (respuesta 200 del servidor). Falta
   ver en la consola de Firebase que el panel se activó con los dos informes.
 - [ ] **Asesoría legal (sección 14):** la política y los términos ya están publicados en
@@ -63,10 +67,9 @@ de las tiendas esperan además lo de **Antes del lanzamiento público** (D60).
 
 ## Decisiones abiertas (análisis del 2026-12-14)
 
-- [ ] Historial médico (cirugías, esterilización, visitas, alergias, condiciones): ¿MVP o después de la beta?
-  Recomendado: después.
+- [x] Historial médico (cirugías, esterilización, visitas, alergias, condiciones): entra en esta versión (D67).
 - [ ] Color por mascota: recomendado después de la beta.
-- [ ] Confirmar que no hay login hasta que haya nube (D61).
+- [x] Login: entra en esta versión, opcional y solo local (D66).
 - [ ] Precio de prueba de BestID Plus: S/ 39.90 al año o S/ 6.90 al mes.
 
 ## Baja

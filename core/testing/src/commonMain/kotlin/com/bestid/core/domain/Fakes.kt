@@ -1,13 +1,27 @@
 package com.bestid.core.domain
 
+import com.bestid.core.domain.port.Account
+import com.bestid.core.domain.port.Accounts
 import com.bestid.core.domain.port.AppClock
+import com.bestid.core.domain.port.Appearance
+import com.bestid.core.domain.port.AppearanceStore
+import com.bestid.core.domain.port.IdentitySource
+import com.bestid.core.domain.port.IdentityToken
+import com.bestid.core.domain.port.SignInProvider
 import com.bestid.core.domain.port.IdGenerator
+import com.bestid.core.domain.port.HealthEventRepository
+import com.bestid.core.domain.port.MedicationRepository
+import com.bestid.core.domain.port.PetDocumentRepository
 import com.bestid.core.domain.port.PetRepository
 import com.bestid.core.domain.port.SelectedPetStore
 import com.bestid.core.domain.port.VaccineRecordRepository
 import com.bestid.core.domain.port.VaccineTypeRepository
 import com.bestid.core.domain.port.VetRepository
+import com.bestid.core.model.DoseLog
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.Medication
 import com.bestid.core.model.Pet
+import com.bestid.core.model.PetDocument
 import com.bestid.core.model.VaccineRecord
 import com.bestid.core.model.VaccineType
 import com.bestid.core.model.Vet
@@ -15,13 +29,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Instant
 
-class FakeClock(var today: LocalDate = LocalDate(2026, 11, 13)) : AppClock {
-    override fun now(): Instant = today.atStartOfDayIn(TimeZone.UTC)
+class FakeClock(var today: LocalDate = LocalDate(2026, 11, 13), var time: LocalTime = LocalTime(0, 0)) : AppClock {
+    override fun now(): Instant = nowLocal().toInstant(TimeZone.UTC)
     override fun today(): LocalDate = today
+    override fun nowLocal() = LocalDateTime(today, time)
 }
 
 class SequentialIds : IdGenerator {
@@ -90,6 +107,42 @@ class FakeCareRepository : com.bestid.core.domain.port.CareTaskRepository {
     }
 }
 
+class FakeMedicationRepository : MedicationRepository {
+    val all = MutableStateFlow<List<Medication>>(emptyList())
+    val doses = MutableStateFlow<List<DoseLog>>(emptyList())
+    override fun observeForPet(petId: String) = all.map { l -> l.filter { it.petId == petId && it.deletedAt == null } }
+    override fun observeAll() = all.map { l -> l.filter { it.deletedAt == null } }
+    override fun observe(id: String) = all.map { l -> l.firstOrNull { it.id == id && it.deletedAt == null } }
+    override suspend fun get(id: String) = all.value.firstOrNull { it.id == id }
+    override suspend fun upsert(medication: Medication) {
+        all.value = all.value.filterNot { it.id == medication.id } + medication
+    }
+    override fun observeDoses() = doses.map { l -> l.filter { it.deletedAt == null } }
+    override suspend fun upsertDose(dose: DoseLog) {
+        doses.value = doses.value.filterNot { it.id == dose.id } + dose
+    }
+}
+
+class FakeHealthEventRepository : HealthEventRepository {
+    val all = MutableStateFlow<List<HealthEvent>>(emptyList())
+    override fun observeForPet(petId: String) = all.map { l -> l.filter { it.petId == petId && it.deletedAt == null }.sortedByDescending { it.date } }
+    override suspend fun get(id: String) = all.value.firstOrNull { it.id == id }
+    override suspend fun getAllIncludingDeleted() = all.value
+    override suspend fun upsert(event: HealthEvent) {
+        all.value = all.value.filterNot { it.id == event.id } + event
+    }
+}
+
+class FakePetDocumentRepository : PetDocumentRepository {
+    val all = MutableStateFlow<List<PetDocument>>(emptyList())
+    override fun observeForPet(petId: String) = all.map { l -> l.filter { it.petId == petId && it.deletedAt == null } }
+    override suspend fun get(id: String) = all.value.firstOrNull { it.id == id }
+    override suspend fun getAllIncludingDeleted() = all.value
+    override suspend fun upsert(document: PetDocument) {
+        all.value = all.value.filterNot { it.id == document.id } + document
+    }
+}
+
 class FakeWeightRepository : com.bestid.core.domain.port.WeightRepository {
     val all = MutableStateFlow<List<com.bestid.core.model.WeightEntry>>(emptyList())
     override fun observeForPet(petId: String) = all.map { l -> l.filter { it.petId == petId && it.deletedAt == null }.sortedBy { it.date } }
@@ -109,6 +162,11 @@ class FakeSettingsStore : com.bestid.core.domain.port.ReminderSettingsStore {
     val test = MutableStateFlow<kotlin.time.Instant?>(null)
     override val testReminderAt: Flow<kotlin.time.Instant?> = test
     override suspend fun setTestReminderAt(at: kotlin.time.Instant?) { test.value = at }
+}
+
+class FakeAppearanceStore(initial: Appearance = Appearance()) : AppearanceStore {
+    override val appearance = MutableStateFlow(initial)
+    override suspend fun set(appearance: Appearance) { this.appearance.value = appearance }
 }
 
 class FakeScheduledRepository : com.bestid.core.domain.port.ScheduledNotificationRepository {
@@ -218,4 +276,25 @@ class FakeBackupSettings : com.bestid.core.domain.port.BackupSettingsStore {
     val last = MutableStateFlow<kotlin.time.Instant?>(null)
     override val lastExportAt: Flow<kotlin.time.Instant?> = last
     override suspend fun setLastExportAt(at: kotlin.time.Instant) { last.value = at }
+}
+
+/** Cuenta en memoria. Con [failure], entrar y eliminar fallan con ese error. */
+class FakeAccounts(initial: Account? = null) : Accounts {
+    var failure: Exception? = null
+    override val account = MutableStateFlow(initial)
+    override suspend fun signIn(identity: IdentityToken) {
+        failure?.let { throw it }
+        account.value = Account("uid-1", identity.provider, "Carla Mendoza", "carla@ejemplo.com")
+    }
+    override suspend fun signOut() { account.value = null }
+    override suspend fun delete(identity: IdentityToken) {
+        failure?.let { throw it }
+        account.value = null
+    }
+}
+
+/** Hojas de Apple y Google. [accepts] = false es cerrar la hoja sin entrar. */
+class FakeIdentitySource(override val providers: List<SignInProvider> = SignInProvider.entries) : IdentitySource {
+    var accepts = true
+    override suspend fun ask(provider: SignInProvider) = if (accepts) IdentityToken(provider, "token") else null
 }

@@ -18,8 +18,8 @@ import com.bestid.core.designsystem.component.ConfirmSheet
 import com.bestid.core.designsystem.component.DateField
 import com.bestid.core.designsystem.component.ExpandableSection
 import com.bestid.core.designsystem.component.FieldError
-import com.bestid.core.designsystem.component.FieldLabelText
 import com.bestid.core.designsystem.component.FieldKind
+import com.bestid.core.designsystem.component.FieldLabelText
 import com.bestid.core.designsystem.component.FlowScaffold
 import com.bestid.core.designsystem.component.FormField
 import com.bestid.core.designsystem.component.LoadingState
@@ -27,13 +27,13 @@ import com.bestid.core.designsystem.component.LocalUndoController
 import com.bestid.core.designsystem.component.OptionsSheet
 import com.bestid.core.designsystem.component.PetPhotoPicker
 import com.bestid.core.designsystem.component.PrimaryButton
+import com.bestid.core.designsystem.component.SectionTitle
 import com.bestid.core.designsystem.component.SheetOption
+import com.bestid.core.designsystem.component.SpeciesOption
+import com.bestid.core.designsystem.component.SpeciesPicker
 import com.bestid.core.designsystem.component.TextAction
 import com.bestid.core.designsystem.icon.BestIdIcons
 import com.bestid.core.designsystem.theme.BestIdTheme
-import com.bestid.core.ui.DeleteFailedCard
-import com.bestid.core.ui.LoadFailedState
-import com.bestid.core.ui.SaveFailedCard
 import com.bestid.core.domain.usecase.RestorePet
 import com.bestid.core.domain.validation.PetError
 import com.bestid.core.model.Sex
@@ -42,14 +42,17 @@ import com.bestid.core.platform.date.rememberDatePickerLauncher
 import com.bestid.core.platform.image.rememberImagePickerLauncher
 import com.bestid.core.platform.image.rememberOpenAppSettings
 import com.bestid.core.ui.CameraDeniedCard
+import com.bestid.core.ui.DeleteFailedCard
+import com.bestid.core.ui.LoadFailedState
 import com.bestid.core.ui.PhotoFailedCard
+import com.bestid.core.ui.SaveFailedCard
 import com.bestid.core.ui.avatar
+import com.bestid.core.ui.formatLong
+import com.bestid.core.ui.label
 import com.bestid.core.ui.resources.Res as UiRes
 import com.bestid.core.ui.resources.photo_gallery
 import com.bestid.core.ui.resources.photo_remove
 import com.bestid.core.ui.resources.photo_take
-import com.bestid.core.ui.formatLong
-import com.bestid.core.ui.label
 import com.bestid.feature.pet.resources.Res
 import com.bestid.feature.pet.resources.pet_close
 import com.bestid.feature.pet.resources.pet_delete_body
@@ -61,15 +64,23 @@ import com.bestid.feature.pet.resources.pet_error_name_long
 import com.bestid.feature.pet.resources.pet_error_species
 import com.bestid.feature.pet.resources.pet_form_address
 import com.bestid.feature.pet.resources.pet_form_address_helper
+import com.bestid.feature.pet.resources.pet_form_allergies
+import com.bestid.feature.pet.resources.pet_form_allergies_helper
+import com.bestid.feature.pet.resources.pet_form_allergies_placeholder
+import com.bestid.feature.pet.resources.pet_form_animal
+import com.bestid.feature.pet.resources.pet_form_animal_helper
+import com.bestid.feature.pet.resources.pet_form_animal_placeholder
 import com.bestid.feature.pet.resources.pet_form_birth
 import com.bestid.feature.pet.resources.pet_form_breed
 import com.bestid.feature.pet.resources.pet_form_breed_placeholder
+import com.bestid.feature.pet.resources.pet_form_conditions
+import com.bestid.feature.pet.resources.pet_form_conditions_placeholder
 import com.bestid.feature.pet.resources.pet_form_delete
 import com.bestid.feature.pet.resources.pet_form_edit_title
 import com.bestid.feature.pet.resources.pet_form_marks
+import com.bestid.feature.pet.resources.pet_form_marks_placeholder
 import com.bestid.feature.pet.resources.pet_form_microchip
 import com.bestid.feature.pet.resources.pet_form_microchip_placeholder
-import com.bestid.feature.pet.resources.pet_form_marks_placeholder
 import com.bestid.feature.pet.resources.pet_form_more
 import com.bestid.feature.pet.resources.pet_form_name
 import com.bestid.feature.pet.resources.pet_form_name_placeholder
@@ -78,17 +89,33 @@ import com.bestid.feature.pet.resources.pet_form_owner
 import com.bestid.feature.pet.resources.pet_form_save
 import com.bestid.feature.pet.resources.pet_form_sex
 import com.bestid.feature.pet.resources.pet_form_species
+import com.bestid.feature.pet.resources.pet_form_vet_contact
+import com.bestid.feature.pet.resources.pet_form_vet_contact_placeholder
+import com.bestid.feature.pet.resources.pet_form_vet_placeholder
 import com.bestid.feature.pet.resources.pet_photo_add
 import com.bestid.feature.pet.resources.pet_photo_change
 import com.bestid.feature.pet.resources.pet_photo_sheet
 import com.bestid.feature.pet.resources.pet_undo
+import com.bestid.feature.pet.resources.pet_vet
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.parameter.parametersOf
 
-/** Orden de las especies en el formulario: primero las del catálogo de vacunas. */
-private val speciesOptions = listOf(Species.CAT, Species.DOG, Species.BIRD, Species.SMALL_MAMMAL, Species.REPTILE, Species.OTHER)
+/** Orden de las especies en "¿Quién es?". */
+private val speciesOptions = listOf(
+    Species.DOG,
+    Species.CAT,
+    Species.RABBIT,
+    Species.SMALL_MAMMAL,
+    Species.BIRD,
+    Species.FISH,
+    Species.TURTLE,
+    Species.REPTILE,
+    Species.OTHER,
+)
 
 /** Agregar o editar mascota (M2). Obligatorios: nombre y especie; el resto en "Más detalles". */
 @OptIn(ExperimentalLayoutApi::class)
@@ -145,16 +172,25 @@ fun PetFormScreen(
             LoadingState()
             return@FlowScaffold
         }
-        PetPhotoPicker(
-            photo = state.photoPath,
-            species = (state.species ?: Species.OTHER).avatar(),
-            name = state.name,
-            actionLabel = stringResource(if (state.photoPath == null) Res.string.pet_photo_add else Res.string.pet_photo_change),
-            onClick = { choosePhoto = true },
-            loading = state.importingPhoto,
-        )
-        if (state.cameraDenied) CameraDeniedCard(onOpenSettings = openSettings)
-        if (state.photoFailed > 0) PhotoFailedCard(state.photoFailed)
+        Column(verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm)) {
+            SectionTitle(stringResource(Res.string.pet_form_species))
+            SpeciesPicker(
+                options = speciesOptions.map { SpeciesOption(it.avatar(), stringResource(it.label())) },
+                selectedIndex = speciesOptions.indexOf(state.species),
+                onSelect = { viewModel.onSpecies(speciesOptions[it]) },
+            )
+            if (state.speciesMissing) FieldError(stringResource(Res.string.pet_error_species))
+        }
+        if (state.species == Species.OTHER) {
+            FormField(
+                label = stringResource(Res.string.pet_form_animal),
+                value = state.breed,
+                onValueChange = viewModel::onBreed,
+                placeholder = stringResource(Res.string.pet_form_animal_placeholder),
+                helper = stringResource(Res.string.pet_form_animal_helper),
+                optional = true,
+            )
+        }
         FormField(
             label = stringResource(Res.string.pet_form_name),
             value = state.name,
@@ -166,33 +202,26 @@ fun PetFormScreen(
                 null -> null
             },
         )
-        Column(verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
-            FieldLabelText(stringResource(Res.string.pet_form_species))
-            FlowRow(
-                modifier = Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs),
-                verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs),
-            ) {
-                speciesOptions.forEach { species ->
-                    ChipChoice(
-                        label = stringResource(species.label()),
-                        selected = state.species == species,
-                        onSelect = { viewModel.onSpecies(species) },
-                    )
-                }
-            }
-            if (state.speciesMissing) {
-                FieldError(stringResource(Res.string.pet_error_species))
-            }
-        }
+        PetPhotoPicker(
+            photo = state.photoPath,
+            species = (state.species ?: Species.OTHER).avatar(),
+            name = state.name,
+            actionLabel = stringResource(if (state.photoPath == null) Res.string.pet_photo_add else Res.string.pet_photo_change),
+            onClick = { choosePhoto = true },
+            loading = state.importingPhoto,
+        )
+        if (state.cameraDenied) CameraDeniedCard(onOpenSettings = openSettings)
+        if (state.photoFailed > 0) PhotoFailedCard(state.photoFailed)
         ExpandableSection(title = stringResource(Res.string.pet_form_more), initiallyExpanded = state.isEdit) {
-            FormField(
-                label = stringResource(Res.string.pet_form_breed),
-                value = state.breed,
-                onValueChange = viewModel::onBreed,
-                placeholder = stringResource(Res.string.pet_form_breed_placeholder),
-                optional = true,
-            )
+            if (state.species != Species.OTHER) {
+                FormField(
+                    label = stringResource(Res.string.pet_form_breed),
+                    value = state.breed,
+                    onValueChange = viewModel::onBreed,
+                    placeholder = stringResource(Res.string.pet_form_breed_placeholder),
+                    optional = true,
+                )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
                 FieldLabelText(stringResource(Res.string.pet_form_sex), optional = true)
                 FlowRow(
@@ -222,12 +251,42 @@ fun PetFormScreen(
                 kind = FieldKind.MULTILINE,
             )
             FormField(
+                label = stringResource(Res.string.pet_form_allergies),
+                value = state.allergies,
+                onValueChange = viewModel::onAllergies,
+                placeholder = stringResource(Res.string.pet_form_allergies_placeholder),
+                helper = stringResource(Res.string.pet_form_allergies_helper),
+                optional = true,
+            )
+            FormField(
+                label = stringResource(Res.string.pet_form_conditions),
+                value = state.conditions,
+                onValueChange = viewModel::onConditions,
+                placeholder = stringResource(Res.string.pet_form_conditions_placeholder),
+                optional = true,
+            )
+            FormField(
                 label = stringResource(Res.string.pet_form_microchip),
                 value = state.microchip,
                 onValueChange = viewModel::onMicrochip,
                 placeholder = stringResource(Res.string.pet_form_microchip_placeholder),
                 optional = true,
                 kind = FieldKind.NUMBER,
+            )
+            FormField(
+                label = stringResource(Res.string.pet_vet),
+                value = state.vetName,
+                onValueChange = viewModel::onVetName,
+                placeholder = stringResource(Res.string.pet_form_vet_placeholder),
+                optional = true,
+            )
+            FormField(
+                label = stringResource(Res.string.pet_form_vet_contact),
+                value = state.vetContact,
+                onValueChange = viewModel::onVetContact,
+                placeholder = stringResource(Res.string.pet_form_vet_contact_placeholder),
+                optional = true,
+                kind = FieldKind.PHONE,
             )
             FormField(stringResource(Res.string.pet_form_owner), state.owner, viewModel::onOwner, optional = true)
             FormField(

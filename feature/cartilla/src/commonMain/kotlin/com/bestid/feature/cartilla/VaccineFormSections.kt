@@ -1,5 +1,6 @@
 package com.bestid.feature.cartilla
 
+import com.bestid.core.ui.displayName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,7 +59,7 @@ internal fun VaccineTypesSection(state: VaccineFormState, speciesName: String, v
             style = BestIdTheme.typography.body,
             color = BestIdTheme.colors.muted,
         )
-        val cells = state.visibleTypes.map { TypeCell.Catalog(it.id, it.label) } +
+        val cells = state.visibleTypes.map { TypeCell.Catalog(it.id, it.displayName()) } +
             state.customLabels.map { TypeCell.Custom(it) } + TypeCell.Other
         cells.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {

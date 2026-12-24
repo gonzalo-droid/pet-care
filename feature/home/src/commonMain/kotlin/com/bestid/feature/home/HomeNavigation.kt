@@ -15,6 +15,7 @@ fun NavGraphBuilder.homeGraph(
     onAddRecord: () -> Unit,
     onAddPet: () -> Unit,
     onOpenCare: (String) -> Unit,
+    onOpenMedication: (String) -> Unit,
     onAddWeight: () -> Unit,
 ) {
     navigation<HomeGraph>(startDestination = HomeRoute) {
@@ -25,6 +26,7 @@ fun NavGraphBuilder.homeGraph(
                 onAddRecord = onAddRecord,
                 onAddPet = onAddPet,
                 onOpenCare = onOpenCare,
+                onOpenMedication = onOpenMedication,
                 onAddWeight = onAddWeight,
             )
         }

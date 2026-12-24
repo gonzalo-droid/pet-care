@@ -1,16 +1,16 @@
 package com.bestid.feature.pet
 
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bestid.core.domain.port.AppClock
-import com.bestid.core.domain.schedule.NextDue
-import com.bestid.core.domain.schedule.NextDueCalculator
 import com.bestid.core.domain.usecase.DeletePet
 import com.bestid.core.domain.usecase.ImportPhotos
-import com.bestid.core.platform.image.ImagePickerResult
+import com.bestid.core.domain.usecase.ImportedPhotos
+import com.bestid.core.domain.usecase.ObserveDocuments
 import com.bestid.core.domain.usecase.ObservePet
+import com.bestid.core.domain.usecase.ObservePetVet
 import com.bestid.core.domain.usecase.ObserveSelectedPet
-import com.bestid.core.domain.usecase.ObserveVaccineRecords
 import com.bestid.core.domain.usecase.PetDraft
 import com.bestid.core.domain.usecase.SavePet
 import com.bestid.core.domain.usecase.SavePetResult
@@ -18,23 +18,25 @@ import com.bestid.core.domain.validation.PetError
 import com.bestid.core.domain.validation.PetValidation
 import com.bestid.core.model.DatePrecision
 import com.bestid.core.model.Pet
+import com.bestid.core.model.PetDocument
 import com.bestid.core.model.Sex
 import com.bestid.core.model.Species
+import com.bestid.core.model.Vet
+import com.bestid.core.platform.image.ImagePickerResult
+import com.bestid.core.ui.Retry
+import com.bestid.core.ui.attempt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import com.bestid.core.ui.Retry
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.bestid.core.domain.usecase.ImportedPhotos
-import com.bestid.core.ui.attempt
 import kotlinx.datetime.LocalDate
 
 data class PetTabState(
@@ -42,15 +44,17 @@ data class PetTabState(
     /** No se pudieron leer los datos: se muestra el error con "Reintentar". */
     val failed: Boolean = false,
     val pet: Pet? = null,
-    val vaccineCount: Int = 0,
-    val nextDue: NextDue? = null,
+    val vet: Vet? = null,
+    val documents: List<PetDocument> = emptyList(),
+    val today: LocalDate? = null,
 )
 
-/** Pestaña Mascota (M1): carnet de la mascota seleccionada. */
+/** Pestaña Mascota (M1): carnet, comida, documentos y veterinaria de la mascota seleccionada. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PetTabViewModel(
     observeSelectedPet: ObserveSelectedPet,
-    observeRecords: ObserveVaccineRecords,
+    observePetVet: ObservePetVet,
+    observeDocuments: ObserveDocuments,
     clock: AppClock,
 ) : ViewModel() {
     private val retryPetTabState = Retry()
@@ -61,9 +65,7 @@ class PetTabViewModel(
                 if (pet == null) {
                     flowOf(PetTabState(loading = false))
                 } else {
-                    observeRecords(pet.id).map { records ->
-                        PetTabState(loading = false, pet = pet, vaccineCount = records.size, nextDue = NextDueCalculator.nextDue(records, clock.today()))
-                    }
+                    combine(observePetVet(pet), observeDocuments(pet.id)) { vet, documents -> PetTabState(false, false, pet, vet, documents, clock.today()) }
                 }
             }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PetTabState())
@@ -86,6 +88,10 @@ data class PetFormState(
     val microchip: String = "",
     val owner: String = "",
     val address: String = "",
+    val allergies: String = "",
+    val conditions: String = "",
+    val vetName: String = "",
+    val vetContact: String = "",
     /** Ruta relativa de la foto ("photos/…"), ya importada. */
     val photoPath: String? = null,
     val importingPhoto: Boolean = false,
@@ -109,6 +115,7 @@ data class PetFormState(
 class PetFormViewModel(
     private val petId: String?,
     private val observePet: ObservePet,
+    private val observePetVet: ObservePetVet,
     private val savePet: SavePet,
     private val deletePet: DeletePet,
     private val importPhotos: ImportPhotos,
@@ -128,7 +135,7 @@ class PetFormViewModel(
     private fun load() {
         if (petId != null) {
             viewModelScope.launch {
-                val pet = attempt { observePet(petId).first() }.getOrElse {
+                val (pet, vet) = attempt { observePet(petId).first().let { it to it?.let { pet -> observePetVet(pet).first() } } }.getOrElse {
                     _state.update { it.copy(loadFailed = true) }
                     return@launch
                 }
@@ -148,6 +155,10 @@ class PetFormViewModel(
                         microchip = pet.microchip.orEmpty(),
                         owner = pet.ownerName.orEmpty(),
                         address = pet.ownerAddress.orEmpty(),
+                        allergies = pet.allergies.orEmpty(),
+                        conditions = pet.conditions.orEmpty(),
+                        vetName = vet?.name.orEmpty(),
+                        vetContact = vet?.contact.orEmpty(),
                         photoPath = pet.photoPath,
                     )
                 }
@@ -165,6 +176,10 @@ class PetFormViewModel(
     fun onMicrochip(value: String) = _state.update { it.copy(microchip = value, dirty = true) }
     fun onOwner(value: String) = _state.update { it.copy(owner = value, dirty = true) }
     fun onAddress(value: String) = _state.update { it.copy(address = value, dirty = true) }
+    fun onAllergies(value: String) = _state.update { it.copy(allergies = value, dirty = true) }
+    fun onConditions(value: String) = _state.update { it.copy(conditions = value, dirty = true) }
+    fun onVetName(value: String) = _state.update { it.copy(vetName = value, dirty = true) }
+    fun onVetContact(value: String) = _state.update { it.copy(vetContact = value, dirty = true) }
 
     /** Foto elegida en la cámara o la galería: se procesa y se guarda ya; se asocia al guardar. */
     fun onPhotoPicked(result: ImagePickerResult) {
@@ -216,6 +231,10 @@ class PetFormViewModel(
                     ownerName = s.owner,
                     ownerAddress = s.address,
                     photoPath = s.photoPath,
+                    allergies = s.allergies,
+                    conditions = s.conditions,
+                    vetName = s.vetName,
+                    vetContact = s.vetContact,
                 ),
             ) }.getOrElse {
                 _state.update { it.copy(saving = false, saveFailed = true) }

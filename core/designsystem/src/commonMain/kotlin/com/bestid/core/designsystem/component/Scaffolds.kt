@@ -1,5 +1,11 @@
 package com.bestid.core.designsystem.component
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +30,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -40,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +62,8 @@ import com.bestid.core.designsystem.resources.ds_discard_keep
 import com.bestid.core.designsystem.resources.ds_discard_title
 import com.bestid.core.designsystem.theme.AppTheme
 import com.bestid.core.designsystem.theme.BestIdTheme
+import com.bestid.core.designsystem.theme.PetPalette
+import com.bestid.core.designsystem.theme.PetTint
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -71,76 +79,90 @@ data class BottomBarItem(
 )
 
 /**
- * Barra inferior de 4 pestañas (Inicio, Cartilla, Salud, Mascota). La pestaña activa lleva
- * fondo detrás del ícono y texto en negrita: nunca solo color. Con texto grande la barra crece.
+ * Barra inferior: una correa oscura con las 4 pestañas y, al centro, el disco "+" con su ojal, que abre
+ * "Agregar". La pestaña activa lleva fondo detrás del ícono y texto en negrita: nunca solo color.
+ * [tint] es el color de la mascota. La letra crece hasta 1,3: más grande, las etiquetas se parten.
  */
 @Composable
 fun BottomBar(
     items: List<BottomBarItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
+    addLabel: String,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    tint: Color = BestIdTheme.colors.primarySoft,
 ) {
     val colors = BestIdTheme.colors
-    Column(modifier = modifier.fillMaxWidth().background(colors.surface)) {
-        HorizontalDivider(color = colors.line, thickness = BestIdTheme.sizes.border)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
+    val sizes = BestIdTheme.sizes
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        Box(
+            modifier
                 .navigationBarsPadding()
                 .centeredMaxWidth()
-                .padding(horizontal = BestIdTheme.spacing.xs, vertical = BestIdTheme.spacing.xxs)
-                .selectableGroup(),
+                .padding(start = BestIdTheme.spacing.sm, end = BestIdTheme.spacing.sm, bottom = BestIdTheme.spacing.xs),
         ) {
-            items.forEachIndexed { index, item ->
-                val selected = index == selectedIndex
-                // Sin el efecto de pulsación rectangular (en iOS se ve como un recuadro gris): la
-                // respuesta es el fondo de la pestaña, que aparece con un fundido corto.
-                val pill by animateColorAsState(if (selected) colors.primarySoft else colors.surface)
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = BestIdTheme.sizes.minTouch)
-                        .selectable(
-                            selected = selected,
-                            interactionSource = null,
-                            indication = null,
-                            role = Role.Tab,
-                            onClick = { onSelect(index) },
-                        )
-                        .padding(vertical = BestIdTheme.spacing.xxs),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .background(pill, BestIdTheme.shapes.pill)
-                            .padding(horizontal = BestIdTheme.spacing.lg, vertical = BestIdTheme.spacing.xxs),
-                    ) {
-                        Icon(
-                            painterResource(item.icon),
-                            contentDescription = null,
-                            tint = if (selected) colors.primaryInk else colors.muted,
-                        )
-                    }
-                    Text(
-                        item.label,
-                        style = if (selected) {
-                            BestIdTheme.typography.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                        } else {
-                            BestIdTheme.typography.label
-                        },
-                        color = if (selected) colors.primaryInk else colors.muted,
-                        textAlign = TextAlign.Center,
-                    )
+            Box(Modifier.matchParentSize().padding(top = sizes.barLift).background(colors.bar, BestIdTheme.shapes.cardLarge))
+            Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = BestIdTheme.spacing.xxs)) {
+                items.forEachIndexed { index, item ->
+                    if (index == items.size / 2) AddDisc(addLabel, tint, onAdd)
+                    BarTab(item, index == selectedIndex, tint, onClick = { onSelect(index) }, Modifier.weight(1f).padding(top = sizes.barLift))
                 }
             }
         }
     }
 }
 
+@Composable
+private fun BarTab(item: BottomBarItem, selected: Boolean, tint: Color, onClick: () -> Unit, modifier: Modifier) {
+    val colors = BestIdTheme.colors
+    // Sin el efecto de pulsación rectangular (en iOS se ve como un recuadro gris): la
+    // respuesta es el fondo de la pestaña, que aparece con un fundido corto.
+    val pill by animateColorAsState(if (selected) tint else colors.bar)
+    Column(
+        modifier = modifier
+            .heightIn(min = BestIdTheme.sizes.field)
+            .selectable(selected = selected, interactionSource = null, indication = null, role = Role.Tab, onClick = onClick)
+            .padding(vertical = BestIdTheme.spacing.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.background(pill, BestIdTheme.shapes.pill).padding(horizontal = BestIdTheme.spacing.sm, vertical = BestIdTheme.spacing.xxs)) {
+            Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) colors.ink else colors.onTag)
+        }
+        Text(
+            item.label,
+            style = if (selected) BestIdTheme.typography.label.copy(fontWeight = FontWeight.ExtraBold) else BestIdTheme.typography.label,
+            color = colors.onTag,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** El disco "+": una placa del color de la mascota que sobresale de la barra. */
+@Composable
+private fun AddDisc(label: String, tint: Color, onClick: () -> Unit) {
+    val colors = BestIdTheme.colors
+    val sizes = BestIdTheme.sizes
+    Box(
+        Modifier
+            .size(sizes.barDisc)
+            .background(colors.bg, BestIdTheme.shapes.pill)
+            .padding(sizes.eyeletRing)
+            .clip(BestIdTheme.shapes.pill)
+            .background(tint)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.align(Alignment.TopCenter).padding(top = sizes.eyeletRing).size(sizes.eyelet).background(colors.bg, BestIdTheme.shapes.pill))
+        Icon(painterResource(BestIdIcons.Add), contentDescription = label, tint = colors.ink)
+    }
+}
+
 /**
  * Estructura de las 4 pestañas: barra superior con el selector de mascota (y acciones a la derecha),
- * contenido y barra inferior.
+ * contenido y barra inferior. [containerColor] y [topBarColor] la tiñen con los colores de la mascota.
+ * El contenido llega de borde a borde: cada pantalla centra lo suyo con [centeredMaxWidth].
  */
 @Composable
 fun MainScaffold(
@@ -148,21 +170,28 @@ fun MainScaffold(
     selectedTab: Int,
     onSelectTab: (Int) -> Unit,
     petSelector: @Composable () -> Unit,
+    addLabel: String,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Color de la mascota en la barra de abajo. */
+    tint: Color = BestIdTheme.colors.primarySoft,
+    containerColor: Color = BestIdTheme.colors.bg,
+    topBarColor: Color = containerColor,
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val colors = BestIdTheme.colors
+    val container by animateColorAsState(containerColor)
+    val topBar by animateColorAsState(topBarColor)
     Scaffold(
         modifier = modifier,
-        containerColor = colors.bg,
-        contentColor = colors.ink,
+        containerColor = container,
+        contentColor = BestIdTheme.colors.ink,
         topBar = {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.bg)
+                    .background(topBar)
                     .statusBarsPadding()
                     .centeredMaxWidth()
                     .padding(horizontal = BestIdTheme.spacing.screen, vertical = BestIdTheme.spacing.xs),
@@ -172,10 +201,22 @@ fun MainScaffold(
                 actions()
             }
         },
-        bottomBar = { BottomBar(items = tabs, selectedIndex = selectedTab, onSelect = onSelectTab) },
+        bottomBar = { BottomBar(tabs, selectedTab, onSelectTab, addLabel, onAdd, tint = tint) },
         snackbarHost = { SnackbarHost(snackbarHostState) { UndoSnackbar(it) } },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().centeredMaxWidth()) { content(padding) }
+        content(padding)
+    }
+}
+
+/** Encabezado de una pestaña: el título (y [detail]) sobre el color de la mascota, cerrado por su correa. */
+@Composable
+fun TabHeader(title: String, palette: PetPalette, detail: String? = null) {
+    Column(Modifier.fillMaxWidth().background(palette.ground)) {
+        Column(Modifier.centeredMaxWidth().padding(start = BestIdTheme.spacing.screen, end = BestIdTheme.spacing.screen, bottom = BestIdTheme.spacing.sm)) {
+            Text(title, style = BestIdTheme.typography.title, modifier = Modifier.semantics { heading() })
+            if (detail != null) Text(detail, style = BestIdTheme.typography.body, color = BestIdTheme.colors.ink)
+        }
+        Strap(palette.strap)
     }
 }
 
@@ -186,7 +227,7 @@ fun MainScaffold(
  */
 @Composable
 fun Modifier.centeredMaxWidth(): Modifier =
-    wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = BestIdTheme.sizes.contentMaxWidth).fillMaxWidth()
+    fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = BestIdTheme.sizes.contentMaxWidth).fillMaxWidth()
 
 /**
  * Pantalla con scroll que ocupa al menos todo el alto: [content] arriba y [bottom] (los botones) al
@@ -245,7 +286,8 @@ fun IconAction(icon: DrawableResource, contentDescription: String, onClick: () -
 /**
  * Estructura de flujos modales y formularios: título, botón para cerrar, contenido desplazable
  * y acción principal fija al pie (sube con el teclado). Con [confirmDiscard] (hay cambios sin
- * guardar), la X y el gesto atrás preguntan antes de descartar.
+ * guardar), la X y el gesto atrás preguntan antes de descartar. Con [palette], el encabezado lleva el
+ * color y la correa de la mascota, y todo lo de adentro se tiñe con él.
  */
 @Composable
 fun FlowScaffold(
@@ -258,8 +300,15 @@ fun FlowScaffold(
     bottomAction: (@Composable () -> Unit)? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     confirmDiscard: Boolean = false,
+    palette: PetPalette? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (palette != null && BestIdTheme.colors.bg != palette.soft) {
+        PetTint(palette) {
+            FlowScaffold(title, onClose, modifier, closeIcon, closeDescription, actions, bottomAction, snackbarHostState, confirmDiscard, palette, content)
+        }
+        return
+    }
     val colors = BestIdTheme.colors
     var askDiscard by remember { mutableStateOf(false) }
     val close = { if (confirmDiscard) askDiscard = true else onClose() }
@@ -287,31 +336,35 @@ fun FlowScaffold(
         containerColor = colors.bg,
         contentColor = colors.ink,
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .centeredMaxWidth()
-                    .padding(horizontal = BestIdTheme.spacing.xs, vertical = BestIdTheme.spacing.xxs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconAction(closeIcon, closeDescription ?: stringResource(Res.string.ds_close), close)
-                Box(modifier = Modifier.weight(1f).padding(horizontal = BestIdTheme.spacing.sm)) {
-                    if (title != null) {
-                        Text(
-                            title,
-                            style = BestIdTheme.typography.subtitle,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().semantics { heading() },
-                        )
-                    }
-                }
+            Column {
                 Row(
-                    modifier = Modifier.widthIn(min = BestIdTheme.sizes.minTouch),
-                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(palette?.ground ?: colors.bg)
+                        .statusBarsPadding()
+                        .centeredMaxWidth()
+                        .padding(horizontal = BestIdTheme.spacing.xs, vertical = if (palette == null) BestIdTheme.spacing.xxs else BestIdTheme.spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
-                    content = actions,
-                )
+                ) {
+                    IconAction(closeIcon, closeDescription ?: stringResource(Res.string.ds_close), close)
+                    Box(modifier = Modifier.weight(1f).padding(horizontal = BestIdTheme.spacing.sm)) {
+                        if (title != null) {
+                            Text(
+                                title,
+                                style = BestIdTheme.typography.subtitle,
+                                textAlign = if (palette == null) TextAlign.Center else TextAlign.Start,
+                                modifier = Modifier.fillMaxWidth().semantics { heading() },
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.widthIn(min = BestIdTheme.sizes.minTouch),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = actions,
+                    )
+                }
+                if (palette != null) Strap(palette.strap)
             }
         },
         bottomBar = {
@@ -343,7 +396,7 @@ fun FlowScaffold(
 }
 
 private val previewTabs = PreviewData.TABS.zip(
-    listOf(BestIdIcons.Home, BestIdIcons.Vaccines, BestIdIcons.Health, BestIdIcons.PetsFilled),
+    listOf(BestIdIcons.Home, BestIdIcons.Album, BestIdIcons.Health, BestIdIcons.Tag),
 ) { label, icon -> BottomBarItem(label, icon) }
 
 @Preview
@@ -356,6 +409,8 @@ private fun MainScaffoldPreview() = AppTheme {
         petSelector = {
             PetSelector(listOf(PetSelectorItem("1", PreviewData.PET_NAME, null, AvatarSpecies.CAT)), "1", {}, {})
         },
+        addLabel = PreviewData.BUTTON,
+        onAdd = {},
         actions = { IconAction(BestIdIcons.Settings, PreviewData.FLOW_TITLE, onClick = {}) },
     ) { padding ->
         EmptyState(
@@ -370,7 +425,7 @@ private fun MainScaffoldPreview() = AppTheme {
 @Preview(fontScale = 2f)
 @Composable
 private fun BottomBarLongTextPreview() = AppTheme {
-    BottomBar(items = previewTabs, selectedIndex = 0, onSelect = {})
+    BottomBar(previewTabs, selectedIndex = 0, onSelect = {}, addLabel = PreviewData.BUTTON, onAdd = {})
 }
 
 @Preview

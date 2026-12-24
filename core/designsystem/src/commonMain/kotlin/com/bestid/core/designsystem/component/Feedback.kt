@@ -1,5 +1,6 @@
 package com.bestid.core.designsystem.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,10 +11,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
@@ -22,9 +30,15 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +56,8 @@ import com.bestid.core.designsystem.resources.ds_open_settings
 import com.bestid.core.designsystem.resources.ds_retry
 import com.bestid.core.designsystem.theme.BestIdTheme
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.withTimeout
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -82,9 +98,18 @@ fun EmptyState(
     }
 }
 
+private const val LOADING_DELAY_MS = 300L
+
 /** Estado de carga con texto (nunca solo un indicador). */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier, text: String? = null) {
+    // Leer del teléfono toma un instante: el indicador solo sale si demora, para que no parpadee al entrar.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(LOADING_DELAY_MS)
+        slow = true
+    }
+    if (!slow) return Box(modifier)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -251,6 +276,56 @@ fun OptionsSheet(title: String, options: List<SheetOption>, onDismiss: () -> Uni
     }
 }
 
+/** Hoja inferior para elegir una de [options] (nombre y una línea de apoyo). [note] va al pie. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChoiceSheet(
+    title: String,
+    options: List<Pair<String, String?>>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    note: String? = null,
+) {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val hideThen = rememberHideThen(state)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = state,
+        containerColor = BestIdTheme.colors.bg,
+        shape = BestIdTheme.shapes.sheet,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = BestIdTheme.spacing.screen, vertical = BestIdTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.sm),
+        ) {
+            Text(title, style = BestIdTheme.typography.subtitle, modifier = Modifier.semantics { heading() })
+            PlainCard(Modifier.selectableGroup()) {
+                options.forEachIndexed { index, (name, detail) ->
+                    if (index > 0) HorizontalDivider(color = BestIdTheme.colors.line)
+                    NavRow(
+                        name,
+                        subtitle = detail,
+                        modifier = Modifier.selectable(index == selectedIndex, role = Role.RadioButton) { hideThen { onSelect(index) } },
+                        trailing = {
+                            RadioButton(
+                                selected = index == selectedIndex,
+                                onClick = null,
+                                colors = RadioButtonDefaults.colors(BestIdTheme.colors.primary, BestIdTheme.colors.outlineStrong),
+                            )
+                        },
+                    )
+                }
+            }
+            if (note != null) Text(note, style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
+        }
+    }
+}
+
 /**
  * Duración del snackbar "Deshacer". La sección 4 pedía 5 s; se sube a 10 s para que alcance con
  * lector de pantalla (WCAG 2.2.1). Ver D41.
@@ -294,12 +369,7 @@ fun NotificationPreview(title: String, body: String, modifier: Modifier = Modifi
     val colors = BestIdTheme.colors
     PlainCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
-            Box(
-                Modifier.size(BestIdTheme.sizes.icon).background(colors.primary, BestIdTheme.shapes.pill),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(BestIdIcons.PetsFilled), null, tint = colors.onPrimary, modifier = Modifier.size(BestIdTheme.sizes.iconSmall))
-            }
+            Image(painterResource(BestIdIcons.BrandLogo), null, Modifier.size(BestIdTheme.sizes.icon))
             Text(stringResource(Res.string.ds_notification_app), style = BestIdTheme.typography.label, color = colors.muted, modifier = Modifier.weight(1f))
             Text(stringResource(Res.string.ds_notification_now), style = BestIdTheme.typography.label, color = colors.muted)
         }

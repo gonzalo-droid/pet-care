@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema oscuro: mismos valores que los tokens bg y primary de noche. -->
+    <color name="bestid_bg">#0E1A17</color>
+    <color name="bestid_primary">#9FE6CB</color>
+</resources>

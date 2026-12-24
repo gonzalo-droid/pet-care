@@ -1,5 +1,10 @@
 package com.bestid.app
 
+import org.koin.mp.KoinPlatform
+import kotlinx.coroutines.runBlocking
+import com.bestid.core.domain.port.LanguageChoice
+import com.bestid.core.domain.port.AppearanceStore
+import com.bestid.core.domain.port.Appearance
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.test.ComposeUiTest
@@ -12,9 +17,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -24,10 +30,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.bestid.app.di.appModules
 import com.bestid.core.data.db.BestIdDatabase
+import com.bestid.core.domain.FakeAccounts
+import com.bestid.core.domain.FakeIdentitySource
+import com.bestid.core.domain.port.Accounts
 import com.bestid.core.domain.port.NotificationPermission
 import com.bestid.core.domain.port.NotificationScheduler
 import com.bestid.core.domain.reminder.PlannedReminder
 import com.bestid.core.domain.reminder.ReminderSubject
+import com.bestid.core.platform.account.LocalIdentitySourceOverride
 import com.bestid.core.platform.date.DatePickerOverride
 import com.bestid.core.platform.date.LocalDatePickerOverride
 import com.bestid.core.platform.image.ImagePickerOverride
@@ -74,7 +84,10 @@ import kotlin.test.Test
  * M3: primer uso desde la Bienvenida con foto de Lilith y 2 páginas de la cartilla, que quedan en el
  * detalle de la vacuna y se abren en el visor.
  * M4: compartir la ficha en PDF, exportar el respaldo, borrar todo e importarlo desde la Bienvenida.
- * El selector de fecha nativo y la galería se reemplazan (no se pueden tocar desde Compose); las fotos
+ * Cuenta (D66): entrar es opcional; desde Ajustes se entra, se cierra sesión y se elimina la cuenta, y
+ * las mascotas no se tocan.
+ * Medicina, dosis dada, síntoma, comida y documento (D67), y el cambio de idioma (D68).
+ * El selector de fecha nativo, las hojas de Apple y Google y la galería se reemplazan (no se pueden tocar desde Compose); las fotos
  * falsas pasan por el ImageProcessor real de iOS.
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalForeignApi::class)
@@ -92,6 +105,8 @@ class AppFlowUiTest {
 
     /** Galería falsa: devuelve fotos JPEG generadas, tantas como permita el selector (máximo 2). */
     private val gallery = ImagePickerOverride { _, max -> ImagePickerResult.Picked(List(minOf(max, 2)) { samplePhoto(it) }) }
+
+    private val accounts = FakeAccounts()
 
     /** UNUserNotificationCenter no funciona fuera de una app instalada: se usa un programador falso. */
     private val scheduler = object : NotificationScheduler {
@@ -111,11 +126,16 @@ class AppFlowUiTest {
                     single<RoomDatabase.Builder<BestIdDatabase>> { Room.inMemoryDatabaseBuilder<BestIdDatabase>() }
                     single { PreferenceDataStoreFactory.createWithPath { "$dir/prefs.preferences_pb".toPath() } }
                     single<NotificationScheduler> { scheduler }
+                    single<Accounts> { accounts }
                     single<PhotoFileStore> { OkioPhotoFileStore(dir, FileSystem.SYSTEM) }
                 },
             )
         }
+        useSpanish()
     }
+
+    /** Los textos que buscan las pruebas están en español, sea cual sea el idioma del simulador. */
+    private fun useSpanish() = runBlocking { KoinPlatform.getKoin().get<AppearanceStore>().set(Appearance(language = LanguageChoice.SPANISH)) }
 
     @AfterTest
     fun stop() = stopKoin()
@@ -127,19 +147,30 @@ class AppFlowUiTest {
                 LocalDatePickerOverride provides DatePickerOverride { dates.removeFirstOrNull() },
                 LocalImagePickerOverride provides gallery,
                 LocalShareSheetOverride provides shareSheet,
+                LocalIdentitySourceOverride provides FakeIdentitySource(),
                 LocalFilePickerOverride provides FilePickerOverride { shared.lastOrNull { it.endsWith(".zip") } },
             ) {
                 App()
             }
         }
 
-        // Sin mascotas: Bienvenida (O1) en tres páginas; "Siguiente" avanza y "Saltar" va a la última
+        // Sin mascotas: Bienvenida (O1): "Siguiente" avanza y "Saltar" va a "Entra a BestID"
         waitForText("La cartilla de tu mascota")
         screenshot("01-bienvenida")
         onNodeWithText("Siguiente").performClick()
         waitForText("Todo su historial en tu teléfono")
         onNodeWithText("Saltar").performClick()
-        waitForText("Te avisamos cuándo le toca")
+        waitForText("Entra a BestID")
+        screenshot("01a-entrar")
+        // Si no se puede entrar, se dice y se sigue como invitado
+        accounts.failure = IllegalStateException("sin internet")
+        onNodeWithText("Continuar con Apple").performClick()
+        waitForText("No pudimos entrar")
+        screenshot("01a-entrar-error")
+        accounts.failure = null
+        onNodeWithText("Entrar como invitado").performScrollTo().performClick()
+        waitForText("Empieza con tu mascota")
+        screenshot("01b-empieza")
         onNodeWithText("Empezar con las fotos de su cartilla").performClick()
 
         // Lilith, con foto
@@ -167,14 +198,15 @@ class AppFlowUiTest {
         waitForText("Agregar vacuna")
         // Vacuna 2: 21/12/2025, triple felina + rabia, con su frasco
         addVaccine(LocalDate(2025, 12, 21), listOf("Calicivirus", "Rinotraqueítis", "Panleucopenia", "Rabia"))
-        waitForText("2 vacunas registradas")
+        waitForText("21 dic 2025")
         screenshot("02-inicio-lilith")
 
         // Cartilla
         onNodeWithText("Cartilla").performClick()
-        // La cartilla muestra la fecha en un mosaico (DateTile) que se lee como la fecha larga
-        waitForDescription("21 dic 2025")
-        onNode(hasContentDescription("29 jun 2024")).assertExistsSafely()
+        waitForText("2 vacunas registradas")
+        // Un sticker por vacuna: la triple y la rabia del mismo día van por separado
+        check(onAllNodes(hasClickLabel("Ver vacuna del 21 dic 2025")).fetchSemanticsNodes().size == 2)
+        onNode(hasClickLabel("Ver vacuna del 29 jun 2024")).assertExistsSafely()
         screenshot("03-cartilla-lilith")
 
         // Las páginas quedan en el detalle de la vacuna y se abren en el visor
@@ -188,7 +220,7 @@ class AppFlowUiTest {
         screenshot("03c-visor")
         onAllNodes(hasContentDescription("Cerrar"))[0].performClick()
         onNode(hasContentDescription("Volver", substring = true)).performClick()
-        waitForDescription("21 dic 2025")
+        waitForText("2 vacunas registradas")
         // 1 foto de la mascota + 2 páginas, procesadas y guardadas en el directorio de la app
         check(NSFileManager.defaultManager.contentsOfDirectoryAtPath("$dir/photos", null).orEmpty().size == 3)
 
@@ -204,7 +236,7 @@ class AppFlowUiTest {
         onNode(hasContentDescription("Cambiar de mascota. Seleccionada: Toby")).performClick()
         waitForText("Tus mascotas")
         onAllNodesWithText("Lilith")[0].performClick()
-        waitForDescription("21 dic 2025")
+        waitForText("2 vacunas registradas")
         screenshot("05-cartilla-lilith-de-nuevo")
 
         // Carnet: sin raza, nacimiento, señas ni tutor, muestra el avance con "Completar"
@@ -230,16 +262,20 @@ class AppFlowUiTest {
         waitUntil(timeoutMillis = 10_000) { scheduler.scheduled.values.any { it.subject is ReminderSubject.Care } }
         screenshot("09-salud-cuidados")
 
-        onNodeWithText("Peso").performClick()
-        onNodeWithText("Agregar peso").performScrollTo().performClick()
+        onNodeWithText("Peso").performScrollTo().performClick()
+        waitForText("Agregar peso")
+        onNodeWithText("Agregar peso").performClick()
         waitForText("Guardar peso")
         onNode(hasSetTextAction() and hasContentDescription("Peso en kg")).performTextInput("3,8")
         onNodeWithText("Guardar peso").performClick()
         waitForText("3,8 kg")
         screenshot("10-salud-peso")
+        onNode(hasContentDescription("Volver")).performClick()
+        recordHealth()
 
         // M4: ficha en PDF desde el carnet
         onNodeWithText("Mascota").performClick()
+        recordFoodAndDocument()
         onNodeWithText("Compartir ficha").performScrollTo().performClick()
         waitForText("Compartir PDF")
         screenshot("11-compartir-ficha")
@@ -253,7 +289,9 @@ class AppFlowUiTest {
         onNode(hasContentDescription("Ajustes")).performClick()
         waitForText("Hora de los avisos")
         screenshot("12-ajustes")
-        onNodeWithText("Aún no exportaste un respaldo").performClick()
+        useEnglish()
+        useAccount()
+        onNodeWithText("Aún no exportaste un respaldo").performScrollTo().performClick()
         onNodeWithText("Exportar respaldo").performClick()
         waitUntil(timeoutMillis = 20_000) { shared.any { it.endsWith(".zip") } }
         check(readStart(shared.last { it.endsWith(".zip") }, 2) == "PK") { "No es un zip" }
@@ -266,7 +304,7 @@ class AppFlowUiTest {
         onNodeWithText("Borrar todos los datos").performScrollTo().performClick()
         onNodeWithText("Borrar todo").performClick()
         // La Bienvenida vuelve en la página donde se dejó (la última, con las acciones)
-        waitForText("Te avisamos cuándo le toca")
+        waitForText("Empieza con tu mascota")
         check(NSFileManager.defaultManager.contentsOfDirectoryAtPath("$dir/photos", null).orEmpty().isEmpty())
 
         // Teléfono "nuevo": importar el respaldo desde la Bienvenida
@@ -274,10 +312,115 @@ class AppFlowUiTest {
         onNodeWithText("Importar respaldo").performClick()
         waitForText("Respaldo importado")
         waitForText("2 mascotas")
+        waitForText("1 medicina")
+        waitForText("1 documento")
         screenshot("14-respaldo-importado")
         onNode(hasContentDescription("Volver")).performClick()
         waitForText("Lilith")
         check(NSFileManager.defaultManager.contentsOfDirectoryAtPath("$dir/photos", null).orEmpty().size == 3)
+    }
+
+    /** El formulario ya se cerró: lo escrito también está en su campo, así que verlo no alcanza. */
+    private fun ComposeUiTest.waitForGone(text: String) {
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** Desde Salud: una medicina, que se marca como dada en Inicio, y un síntoma. Termina en Salud. */
+    private fun ComposeUiTest.recordHealth() {
+        waitForText("Agregar medicina")
+        onNodeWithText("Agregar medicina").performScrollTo().performClick()
+        waitForText("Nueva medicina")
+        onNode(hasSetTextAction() and hasContentDescription("Medicina")).performTextInput("Gotas para el oído")
+        onNode(hasSetTextAction() and hasContentDescription("Dosis", substring = true)).performTextInput("3 gotas")
+        onNode(hasSetTextAction() and hasContentDescription("Cada cuántas horas")).performScrollTo().performTextInput("24")
+        onNode(hasContentDescription("Hora de la primera dosis", substring = true)).performScrollTo().performClick()
+        waitForText("Aceptar")
+        onNodeWithText("Aceptar").performClick()
+        screenshot("10b-nueva-medicina")
+        onNodeWithText("Guardar medicina").performClick()
+        waitForText("En tratamiento")
+        waitForText("Gotas para el oído")
+        waitUntil(timeoutMillis = 10_000) { scheduler.scheduled.values.any { it.subject is ReminderSubject.Medication } }
+        screenshot("10c-salud-en-tratamiento")
+
+        onNodeWithText("Inicio").performClick()
+        waitForText("Ya se la di")
+        screenshot("10d-inicio-dosis")
+        onNodeWithText("Ya se la di").performScrollTo().performClick()
+        waitForText("Dosis marcada")
+
+        onNodeWithText("Salud").performClick()
+        onNodeWithText("Síntomas").performScrollTo().performClick()
+        onNodeWithText("Agregar síntoma").performClick()
+        onNode(hasSetTextAction() and hasContentDescription("¿Qué notaste?")).performTextInput("Se rasca la oreja")
+        onNodeWithText("Guardar").performClick()
+        waitForGone("Guardar")
+        waitForText("Se rasca la oreja")
+        screenshot("10e-sintomas")
+        onNode(hasContentDescription("Volver")).performClick()
+    }
+
+    /** Desde Mascota: su comida y un documento. Termina en Mascota. */
+    private fun ComposeUiTest.recordFoodAndDocument() {
+        onNodeWithText("Comida").performScrollTo().performClick()
+        // Sin comida anotada, la fila abre directo el formulario.
+        waitForText("Guardar comida")
+        onNode(hasSetTextAction() and hasContentDescription("Marca o nombre")).performTextInput("Croquetas para adulto")
+        onNodeWithText("Guardar comida").performClick()
+        waitForGone("Guardar comida")
+        onNodeWithText("Croquetas para adulto").performScrollTo().performClick()
+        waitForText("Editar comida")
+        onNode(hasContentDescription("Volver")).performClick()
+
+        waitForText("Documentos")
+        onNodeWithText("Documentos").performScrollTo().performClick()
+        onNodeWithText("Agregar documento").performClick()
+        waitForText("Nuevo documento")
+        onNodeWithText("Seguro").performScrollTo().performClick()
+        dates.addLast(LocalDate(2030, 5, 20))
+        onNode(hasContentDescription("Vence", substring = true)).performScrollTo().performClick()
+        screenshot("10f-nuevo-documento")
+        onNodeWithText("Guardar documento").performClick()
+        waitForGone("Guardar documento")
+        waitForText("Vence el 20 may 2030")
+        screenshot("10g-documentos")
+        onNode(hasContentDescription("Volver")).performClick()
+    }
+
+    /** Desde Ajustes: toda la app pasa a inglés y vuelve a español. */
+    private fun ComposeUiTest.useEnglish() {
+        onNodeWithText("Idioma").performScrollTo().performClick()
+        onNodeWithText("English").performClick()
+        waitForText("Reminder time")
+        screenshot("12a-ajustes-en-ingles")
+        onNodeWithText("Language").performScrollTo().performClick()
+        onAllNodesWithText("Español").onLast().performClick()
+        waitForText("Hora de los avisos")
+    }
+
+    /** Desde Ajustes: entra, cierra sesión, vuelve a entrar y elimina la cuenta. Termina en Ajustes, como invitado. */
+    private fun ComposeUiTest.useAccount() {
+        waitForText("Estás como invitado")
+        onNodeWithText("Continuar con Google").performScrollTo().performClick()
+        waitForText("Carla Mendoza")
+        screenshot("12b-ajustes-con-cuenta")
+        onNodeWithText("Carla Mendoza").performClick()
+        waitForText("Entraste con Google")
+        waitForText("Toby")
+        screenshot("12c-tu-cuenta")
+        onNodeWithText("Cerrar sesión").performScrollTo().performClick()
+
+        waitForText("Estás como invitado")
+        onNodeWithText("Continuar con Apple").performScrollTo().performClick()
+        waitForText("Carla Mendoza")
+        onNodeWithText("Carla Mendoza").performClick()
+        waitForText("Entraste con Apple")
+        onNodeWithText("Eliminar cuenta").performScrollTo().performClick()
+        waitForText("Lilith, Toby y sus avisos se quedan en este teléfono")
+        screenshot("12d-eliminar-cuenta")
+        onAllNodesWithText("Eliminar cuenta")[1].performClick()
+        waitForText("Estás como invitado")
+        check(accounts.account.value == null)
     }
 
     private fun ComposeUiTest.fillPetForm(name: String, species: String) {
@@ -331,10 +474,6 @@ class AppFlowUiTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun ComposeUiTest.waitForDescription(text: String) {
-        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }
-    }
-
     /** Tarjeta que se abre con la etiqueta de toque [label] (la que anuncia el lector de pantalla). */
     private fun hasClickLabel(label: String) =
         SemanticsMatcher("onClickLabel = $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
@@ -348,7 +487,8 @@ class AppFlowUiTest {
         val dir = NSProcessInfo.processInfo.environment["BESTID_SCREENSHOTS"] as? String ?: return
         NSFileManager.defaultManager.createDirectoryAtPath(dir, true, null, null)
         waitForIdle()
-        val bitmap = onRoot().captureToImage().asSkiaBitmap()
+        // La última: con una hoja abierta hay dos ventanas.
+        val bitmap = onAllNodes(isRoot()).onLast().captureToImage().asSkiaBitmap()
         val png = Image.makeFromBitmap(bitmap).encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
         val file = fopen("$dir/$name.png", "wb") ?: return
         png.usePinned { fwrite(it.addressOf(0), 1u, png.size.toULong(), file) }

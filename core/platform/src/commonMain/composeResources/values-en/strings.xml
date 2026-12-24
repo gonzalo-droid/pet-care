@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title_vaccine">%1$s's vaccine</string>
+    <string name="reminder_title_care">%1$s's care</string>
+    <string name="reminder_week_before">%1$s's %2$s is due in %3$s days</string>
+    <string name="reminder_day_before">%1$s's %2$s is due tomorrow</string>
+    <string name="reminder_same_day">%1$s's %2$s is due today</string>
+    <string name="reminder_follow_up">Has %1$s had their %2$s yet?</string>
+    <string name="reminder_subject_vaccine">vaccine</string>
+    <string name="reminder_subject_vaccine_of">%1$s vaccine</string>
+    <string name="reminder_subject_deworm_internal">internal deworming</string>
+    <string name="reminder_subject_deworm_external">external deworming</string>
+    <string name="reminder_subject_care">care</string>
+    <string name="reminder_channel_vaccines_name">Vaccines</string>
+    <string name="reminder_channel_vaccines_description">Reminds you before each upcoming vaccine.</string>
+    <string name="reminder_channel_care_name">Deworming and care</string>
+    <string name="reminder_channel_care_description">Reminds you before each deworming or care task.</string>
+    <string name="reminder_title_medication">%1$s's medicine</string>
+    <string name="reminder_medication">%1$s is due</string>
+    <string name="reminder_medication_dose">%1$s is due: %2$s</string>
+    <string name="reminder_channel_medication_name">Medicines</string>
+    <string name="reminder_channel_medication_description">Reminds you at the time of each dose.</string>
+    <string name="language_code">en</string>
+</resources>

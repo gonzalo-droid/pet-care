@@ -1,5 +1,10 @@
 package com.bestid.core.platform.notification
 
+import com.bestid.core.platform.resources.language_code
+import com.bestid.core.domain.catalog.VaccineCatalog
+import com.bestid.core.platform.resources.reminder_title_medication
+import com.bestid.core.platform.resources.reminder_medication_dose
+import com.bestid.core.platform.resources.reminder_medication
 import com.bestid.core.domain.reminder.PlannedReminder
 import com.bestid.core.domain.reminder.ReminderKind
 import com.bestid.core.domain.reminder.ReminderSubject
@@ -18,13 +23,18 @@ import com.bestid.core.platform.resources.reminder_title_vaccine
 import com.bestid.core.platform.resources.reminder_week_before
 import org.jetbrains.compose.resources.getString
 
-/** Título y texto de un aviso, en es-PE, desde Compose Resources (regla 3). */
+/** Título y texto de un aviso, en el idioma de la app, desde Compose Resources (regla 3). */
 data class ReminderText(val title: String, val body: String)
 
 suspend fun PlannedReminder.text(): ReminderText {
     val what = when (val s = subject) {
+        // La medicina se avisa a la hora de la dosis, con lo que anotó la persona.
+        is ReminderSubject.Medication -> return ReminderText(
+            getString(Res.string.reminder_title_medication, petName),
+            s.dose?.let { getString(Res.string.reminder_medication_dose, s.name, it) } ?: getString(Res.string.reminder_medication, s.name),
+        )
         is ReminderSubject.Vaccine ->
-            s.typeLabel?.let { getString(Res.string.reminder_subject_vaccine_of, it.lowercase()) }
+            s.typeLabel?.let { getString(Res.string.reminder_subject_vaccine_of, VaccineCatalog.nameIn(getString(Res.string.language_code), it).lowercase()) }
                 ?: getString(Res.string.reminder_subject_vaccine)
         is ReminderSubject.Care -> when (s.kind) {
             CareKind.DEWORM_INTERNAL -> getString(Res.string.reminder_subject_deworm_internal)

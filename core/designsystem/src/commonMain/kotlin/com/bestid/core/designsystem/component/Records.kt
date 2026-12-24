@@ -1,11 +1,20 @@
 package com.bestid.core.designsystem.component
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
+import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,48 +39,51 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Registro de vacuna en la Cartilla: fecha, productos, chips de tipos y veterinaria.
- * [review] muestra un badge "Revisa" cuando falta confirmar algún dato.
+ * Una vacuna en el álbum: su sticker, algo inclinado ([tilt], en grados), con el nombre y el detalle.
+ * [review] muestra un badge cuando falta confirmar la vacuna.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun VaccineRecordCard(
-    date: String?,
-    types: List<String>,
+fun AlbumSticker(
+    art: DrawableResource,
+    name: String,
+    detail: String,
     onClick: () -> Unit,
+    /** Qué abre al tocar ("Ver vacuna del 21 dic 2025"): le da el año al lector de pantalla. */
+    onClickLabel: String,
     modifier: Modifier = Modifier,
-    products: String? = null,
-    vet: String? = null,
+    tilt: Float = 0f,
     review: String? = null,
-    /** "2 fotos de la cartilla", con el ícono de imagen. */
-    photos: String? = null,
-    /** Qué abre al tocar ("Ver vacuna del 21 dic 2025"): necesario si no se muestra [date]. */
-    onClickLabel: String? = null,
 ) {
     val colors = BestIdTheme.colors
-    // Sin fecha propia (dentro de un timeline) el chevron va centrado a la derecha de toda la tarjeta.
-    PlainCard(modifier = modifier, onClick = onClick, onClickLabel = onClickLabel, showChevron = date == null) {
-        if (date != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(date, style = BestIdTheme.typography.subtitle, color = colors.ink, modifier = Modifier.weight(1f))
-                Icon(painterResource(BestIdIcons.ChevronRight), contentDescription = null, tint = colors.muted)
-            }
-        }
-        if (types.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xxs),
-                verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xxs),
-            ) { types.forEach { Badge(it, BadgeTone.OK) } }
-        }
-        if (products != null) Text(products, style = BestIdTheme.typography.support, color = colors.muted)
-        if (photos != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xxs)) {
-                Icon(painterResource(BestIdIcons.Image), contentDescription = null, tint = colors.muted, modifier = Modifier.size(BestIdTheme.sizes.iconSmall))
-                Text(photos, style = BestIdTheme.typography.support, color = colors.muted)
-            }
-        }
-        if (vet != null) Text(vet, style = BestIdTheme.typography.support, color = colors.muted)
+    Column(
+        modifier = modifier
+            .clip(BestIdTheme.shapes.field)
+            .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
+            .padding(vertical = BestIdTheme.spacing.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xxs),
+    ) {
+        Image(painterResource(art), contentDescription = null, modifier = Modifier.size(BestIdTheme.sizes.albumSticker).rotate(tilt))
+        Text(name, style = BestIdTheme.typography.bodyStrong, color = colors.ink, textAlign = TextAlign.Center)
+        Text(detail, style = BestIdTheme.typography.support, color = colors.muted, textAlign = TextAlign.Center)
         if (review != null) Badge(review, BadgeTone.ALERT)
+    }
+}
+
+/** El hueco punteado del próximo sticker, con la fecha en que toca. Crece con la letra. */
+@Composable
+fun StickerSlot(day: String, month: String, contentDescription: String, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .sizeIn(minWidth = BestIdTheme.sizes.albumSticker, minHeight = BestIdTheme.sizes.albumSticker)
+            .dashedCircle(color)
+            .padding(BestIdTheme.spacing.md)
+            .clearAndSetSemantics { this.contentDescription = contentDescription },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(day, style = BestIdTheme.typography.display, color = BestIdTheme.colors.ink)
+        Text(month, style = BestIdTheme.typography.bodyStrong, color = BestIdTheme.colors.ink)
     }
 }
 
@@ -136,20 +148,11 @@ fun ReviewRecordBlock(
 @Preview
 @Composable
 private fun RecordsPreview() = PreviewSurface {
-    VaccineRecordCard(
-        date = PreviewData.RECORD_DATE,
-        types = PreviewData.VACCINE_TYPES.take(3),
-        onClick = {},
-        products = PreviewData.RECORD_PRODUCTS,
-        vet = PreviewData.RECORD_VET,
-    )
-    VaccineRecordCard(
-        date = null,
-        types = PreviewData.VACCINE_TYPES.take(2),
-        onClick = {},
-        products = PreviewData.RECORD_PRODUCTS,
-        photos = PreviewData.RECORD_PHOTOS,
-    )
+    Row {
+        AlbumSticker(BestIdIcons.VaccineTriple, PreviewData.VACCINE_TYPES[0], PreviewData.RECORD_PRODUCTS, {}, PreviewData.RECORD_DATE, Modifier.weight(1f), tilt = -5f)
+        AlbumSticker(BestIdIcons.VaccineRabies, PreviewData.VACCINE_TYPES[1], PreviewData.RECORD_DATE, {}, PreviewData.RECORD_DATE, Modifier.weight(1f), review = PreviewData.BADGE_ALERT)
+    }
+    StickerSlot("21", "dic", PreviewData.RECORD_DATE, BestIdTheme.colors.cat.strap)
     ReviewRecordBlock(PreviewData.REVIEW_TITLE, included = true, onToggleIncluded = {}) {
         DateField(PreviewData.DATE_LABEL, PreviewData.DATE_VALUE, onClick = {})
         ReviewField(PreviewData.REVIEW_REASON) {
@@ -164,26 +167,14 @@ private fun RecordsPreview() = PreviewSurface {
 @Preview
 @Composable
 private fun RecordsErrorPreview() = PreviewSurface {
-    VaccineRecordCard(
-        date = PreviewData.RECORD_DATE,
-        types = PreviewData.VACCINE_TYPES.take(1),
-        onClick = {},
-        review = PreviewData.BADGE_ALERT,
-    )
     ReviewRecordBlock(PreviewData.REVIEW_TITLE, included = false, onToggleIncluded = {}) {}
 }
 
 @Preview(fontScale = 2f)
 @Composable
 private fun RecordsLongTextPreview() = PreviewSurface {
-    VaccineRecordCard(
-        date = PreviewData.LONG_TEXT,
-        types = PreviewData.VACCINE_TYPES,
-        onClick = {},
-        products = PreviewData.LONG_TEXT,
-        vet = PreviewData.LONG_TEXT,
-        photos = PreviewData.LONG_TEXT,
-    )
+    AlbumSticker(BestIdIcons.VaccineOther, PreviewData.LONG_TEXT, PreviewData.LONG_TEXT, {}, PreviewData.LONG_TEXT, review = PreviewData.BADGE_ALERT)
+    StickerSlot("21", "dic", PreviewData.RECORD_DATE, BestIdTheme.colors.dog.strap)
     ReviewField(PreviewData.LONG_TEXT) {
         FormField(PreviewData.DATE_LABEL, "", {}, placeholder = PreviewData.DATE_VALUE)
     }
