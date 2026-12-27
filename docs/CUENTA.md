@@ -3,8 +3,14 @@
 Entrar es opcional y no sincroniza nada: las mascotas quedan en el teléfono. Mientras falten los pasos de abajo, los
 botones no aparecen y la app funciona como invitado.
 
-Estado al 2026-12-23: el proyecto `bestid-c931a` responde `CONFIGURATION_NOT_FOUND`, o sea que Authentication
-todavía no está activado. Los archivos de Firebase de este equipo tampoco traen el ID de cliente de Google.
+Estado al 2026-12-27:
+
+- **Hecho:** Authentication con Google y Apple (paso 1), huellas de la llave de debug (paso 2), "Sign in with Apple" en
+  el identificador (paso 3), archivos de configuración en este equipo (paso 5) y pantalla de consentimiento en
+  producción con el nombre BestID (paso 6).
+- **Falta:** la llave `.p8` de Apple (pasos 3 y 4); las huellas de la llave de subida y la de Google Play, que todavía no
+  existen (paso 2); y el logo, las URL legales y un correo de soporte que no sea personal en la pantalla de
+  consentimiento (paso 6).
 
 ## Puesta en marcha (una vez)
 
