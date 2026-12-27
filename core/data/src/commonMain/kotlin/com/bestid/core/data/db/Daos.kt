@@ -137,6 +137,60 @@ interface PhotoDao {
     suspend fun delete(ids: List<String>)
 }
 
+@Dao
+interface MedicationDao {
+    @Query("SELECT * FROM medications WHERE petId = :petId AND deletedAt IS NULL ORDER BY start")
+    fun observeForPet(petId: String): Flow<List<MedicationEntity>>
+
+    @Query("SELECT * FROM medications WHERE deletedAt IS NULL")
+    fun observeAll(): Flow<List<MedicationEntity>>
+
+    @Query("SELECT * FROM medications WHERE id = :id AND deletedAt IS NULL")
+    fun observe(id: String): Flow<MedicationEntity?>
+
+    @Query("SELECT * FROM medications WHERE id = :id")
+    suspend fun get(id: String): MedicationEntity?
+
+    @Upsert
+    suspend fun upsert(medication: MedicationEntity)
+
+    @Query("SELECT * FROM dose_logs WHERE deletedAt IS NULL")
+    fun observeDoses(): Flow<List<DoseLogEntity>>
+
+    @Upsert
+    suspend fun upsertDose(dose: DoseLogEntity)
+}
+
+@Dao
+interface HealthEventDao {
+    @Query("SELECT * FROM health_events WHERE petId = :petId AND deletedAt IS NULL ORDER BY date DESC, createdAt DESC")
+    fun observeForPet(petId: String): Flow<List<HealthEventEntity>>
+
+    @Query("SELECT * FROM health_events WHERE id = :id")
+    suspend fun get(id: String): HealthEventEntity?
+
+    @Query("SELECT * FROM health_events")
+    suspend fun getAll(): List<HealthEventEntity>
+
+    @Upsert
+    suspend fun upsert(event: HealthEventEntity)
+}
+
+@Dao
+interface PetDocumentDao {
+    @Query("SELECT * FROM pet_documents WHERE petId = :petId AND deletedAt IS NULL ORDER BY expiresOn IS NULL, expiresOn, createdAt")
+    fun observeForPet(petId: String): Flow<List<PetDocumentEntity>>
+
+    @Query("SELECT * FROM pet_documents WHERE id = :id")
+    suspend fun get(id: String): PetDocumentEntity?
+
+    @Query("SELECT * FROM pet_documents")
+    suspend fun getAll(): List<PetDocumentEntity>
+
+    @Upsert
+    suspend fun upsert(document: PetDocumentEntity)
+}
+
 /** Respaldo (sección 13): leer todo, aplicar lo importado y borrar todo, cada uno en una transacción. */
 @Dao
 interface BackupDao {
@@ -147,6 +201,10 @@ interface BackupDao {
     @Query("SELECT * FROM care_tasks") suspend fun cares(): List<CareTaskEntity>
     @Query("SELECT * FROM weight_entries") suspend fun weights(): List<WeightEntryEntity>
     @Query("SELECT * FROM photos") suspend fun photos(): List<PhotoEntity>
+    @Query("SELECT * FROM medications") suspend fun medications(): List<MedicationEntity>
+    @Query("SELECT * FROM dose_logs") suspend fun doses(): List<DoseLogEntity>
+    @Query("SELECT * FROM health_events") suspend fun events(): List<HealthEventEntity>
+    @Query("SELECT * FROM pet_documents") suspend fun documents(): List<PetDocumentEntity>
 
     @Upsert suspend fun upsertPets(items: List<PetEntity>)
     @Upsert suspend fun upsertVets(items: List<VetEntity>)
@@ -155,6 +213,10 @@ interface BackupDao {
     @Upsert suspend fun upsertCares(items: List<CareTaskEntity>)
     @Upsert suspend fun upsertWeights(items: List<WeightEntryEntity>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertPhotos(items: List<PhotoEntity>)
+    @Upsert suspend fun upsertMedications(items: List<MedicationEntity>)
+    @Upsert suspend fun upsertDoses(items: List<DoseLogEntity>)
+    @Upsert suspend fun upsertEvents(items: List<HealthEventEntity>)
+    @Upsert suspend fun upsertDocuments(items: List<PetDocumentEntity>)
 
     @Query("DELETE FROM pets") suspend fun deletePets()
     @Query("DELETE FROM vets") suspend fun deleteVets()
@@ -163,11 +225,16 @@ interface BackupDao {
     @Query("DELETE FROM care_tasks") suspend fun deleteCares()
     @Query("DELETE FROM weight_entries") suspend fun deleteWeights()
     @Query("DELETE FROM photos") suspend fun deletePhotos()
+    @Query("DELETE FROM medications") suspend fun deleteMedications()
+    @Query("DELETE FROM dose_logs") suspend fun deleteDoses()
+    @Query("DELETE FROM health_events") suspend fun deleteEvents()
+    @Query("DELETE FROM pet_documents") suspend fun deleteDocuments()
 
     @Transaction
     suspend fun apply(
         pets: List<PetEntity>, vets: List<VetEntity>, types: List<VaccineTypeEntity>, records: List<VaccineRecordEntity>,
         cares: List<CareTaskEntity>, weights: List<WeightEntryEntity>, photos: List<PhotoEntity>,
+        medications: List<MedicationEntity>, doses: List<DoseLogEntity>, events: List<HealthEventEntity>, documents: List<PetDocumentEntity>,
     ) {
         insertTypes(types)
         upsertVets(vets)
@@ -176,6 +243,10 @@ interface BackupDao {
         upsertCares(cares)
         upsertWeights(weights)
         insertPhotos(photos)
+        upsertMedications(medications)
+        upsertDoses(doses)
+        upsertEvents(events)
+        upsertDocuments(documents)
     }
 
     /** Los avisos programados no se borran aquí: la sincronización los cancela al no haber datos. */
@@ -184,6 +255,10 @@ interface BackupDao {
         deleteRecords()
         deleteCares()
         deleteWeights()
+        deleteMedications()
+        deleteDoses()
+        deleteEvents()
+        deleteDocuments()
         deletePets()
         deleteVets()
         deleteCustomTypes()

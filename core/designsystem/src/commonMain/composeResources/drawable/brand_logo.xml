@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placa de BestID: mitad gata, mitad perro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:fillColor="#0F4A3C" android:pathData="M22 58 21 24C21 15 29 12 36 17L66 34z"/>
+    <path android:fillColor="#0F4A3C" android:pathData="M17,66a41,41 0 1,0 82,0a41,41 0 1,0 -82,0z"/>
+    <path android:fillColor="#E23D78" android:pathData="M72 27C92 14 114 32 114 62 114 82 103 92 95 82 88 72 92 52 74 41 68 37 66 31 72 27z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M49.5,40a6.5,6.5 0 1,0 13,0a6.5,6.5 0 1,0 -13,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M35,65a6,6 0 1,0 12,0a6,6 0 1,0 -12,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M67,65a6,6 0 1,0 12,0a6,6 0 1,0 -12,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M50.5,76a6.5,4.5 0 1,0 13,0a6.5,4.5 0 1,0 -13,0z"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M57 79v5M57 84q-6 8-13 3M57 84q6 8 13 3"/>
+</vector>

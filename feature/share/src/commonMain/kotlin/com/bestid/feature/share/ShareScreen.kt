@@ -1,10 +1,9 @@
 package com.bestid.feature.share
 
-import com.bestid.core.ui.LoadFailedState
-import com.bestid.core.ui.attempt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,12 +40,15 @@ import com.bestid.core.platform.pdf.PdfColors
 import com.bestid.core.platform.pdf.PdfRenderer
 import com.bestid.core.platform.share.MimeTypes
 import com.bestid.core.platform.share.rememberShareSheet
+import com.bestid.core.ui.LoadFailedState
+import com.bestid.core.ui.attempt
 import com.bestid.core.ui.avatar
 import com.bestid.core.ui.formatLong
-import com.bestid.core.ui.label
+import com.bestid.core.ui.speciesAndSex
 import com.bestid.feature.share.resources.Res
 import com.bestid.feature.share.resources.pdf_file_fallback
 import com.bestid.feature.share.resources.pdf_file_name
+import com.bestid.feature.share.resources.share_alerts
 import com.bestid.feature.share.resources.share_button
 import com.bestid.feature.share.resources.share_card_photos
 import com.bestid.feature.share.resources.share_care
@@ -73,6 +75,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -108,7 +111,7 @@ class ShareViewModel(
         viewModelScope.launch {
             attempt {
                 val pet = observeSelectedPet().first()
-                pet?.let { buildSheet(it.id, _state.value.options) }
+                pet?.let { buildSheet(it.id, _state.value.options) }?.inAppLanguage()
             }.onSuccess { sheet -> _state.update { it.copy(loaded = true, sheet = sheet) } }
                 .onFailure { _state.update { it.copy(loadFailed = true) } }
         }
@@ -178,6 +181,8 @@ fun ShareScreen(onClose: () -> Unit, viewModel: ShareViewModel = koinViewModel()
                 SectionTitle(stringResource(Res.string.share_include))
                 PlainCard {
                     val o = state.options
+                    CheckRow(stringResource(Res.string.share_alerts), o.includeAlerts, { viewModel.setOptions(o.copy(includeAlerts = it)) })
+                    HorizontalDivider(color = BestIdTheme.colors.line)
                     CheckRow(stringResource(Res.string.share_vaccines), o.includeVaccines, { viewModel.setOptions(o.copy(includeVaccines = it)) })
                     HorizontalDivider(color = BestIdTheme.colors.line)
                     CheckRow(stringResource(Res.string.share_care), o.includeCare, { viewModel.setOptions(o.copy(includeCare = it)) })
@@ -206,8 +211,7 @@ private fun Preview(sheet: PetSheet) {
             Column {
                 Text(pet.name, style = BestIdTheme.typography.title)
                 val parts = listOfNotNull(
-                    stringResource(pet.species.label(pet.sex)),
-                    pet.sex?.let { stringResource(it.label()) },
+                    pet.speciesAndSex(),
                     pluralStringResource(Res.plurals.share_vaccine_count, sheet.vaccines.size, sheet.vaccines.size),
                 )
                 Text(parts.joinToString(" · "), style = BestIdTheme.typography.body, color = BestIdTheme.colors.muted)

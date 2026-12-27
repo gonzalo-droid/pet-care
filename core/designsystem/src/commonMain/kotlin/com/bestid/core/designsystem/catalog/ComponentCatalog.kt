@@ -16,21 +16,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Modifier
 import com.bestid.core.designsystem.component.AlertCard
-import com.bestid.core.designsystem.component.CountdownRing
 import com.bestid.core.designsystem.component.DateTile
 import com.bestid.core.designsystem.component.ProgressRow
 import com.bestid.core.designsystem.component.ReviewStrip
-import com.bestid.core.designsystem.component.TimelineItem
 import com.bestid.core.designsystem.component.AvatarSize
 import com.bestid.core.designsystem.component.AvatarSpecies
+import com.bestid.core.designsystem.component.AlbumSticker
 import com.bestid.core.designsystem.component.Badge
 import com.bestid.core.designsystem.component.BadgeTone
 import com.bestid.core.designsystem.component.CelebrationBadge
 import com.bestid.core.designsystem.component.ChipChoice
 import com.bestid.core.designsystem.component.ChipToggle
+import com.bestid.core.designsystem.component.CollarTag
 import com.bestid.core.designsystem.component.ConfirmSheet
 import com.bestid.core.designsystem.component.DashedButton
 import com.bestid.core.designsystem.component.DateField
+import com.bestid.core.designsystem.component.EmptyCollarTag
 import com.bestid.core.designsystem.component.EmptyState
 import com.bestid.core.designsystem.component.ErrorState
 import com.bestid.core.designsystem.component.ExpandableSection
@@ -43,7 +44,19 @@ import com.bestid.core.designsystem.component.NotificationPreview
 import com.bestid.core.designsystem.component.PageIndicator
 import com.bestid.core.designsystem.component.PermissionCard
 import com.bestid.core.designsystem.component.PetAvatar
+import com.bestid.core.designsystem.component.PetHero
 import com.bestid.core.designsystem.component.PetIdCard
+import com.bestid.core.designsystem.component.DocumentCard
+import com.bestid.core.designsystem.component.PortionTile
+import com.bestid.core.designsystem.component.AdaptivePair
+import com.bestid.core.designsystem.component.TimelineItem
+import com.bestid.core.designsystem.component.Sparkline
+import com.bestid.core.designsystem.component.DayProgress
+import com.bestid.core.designsystem.component.DoseDay
+import com.bestid.core.designsystem.component.DoseMark
+import com.bestid.core.designsystem.component.DoseGrid
+import com.bestid.core.designsystem.component.SpeciesOption
+import com.bestid.core.designsystem.component.SpeciesPicker
 import com.bestid.core.designsystem.component.PetSelector
 import com.bestid.core.designsystem.component.PetSelectorItem
 import com.bestid.core.designsystem.component.PhotoThumb
@@ -55,11 +68,12 @@ import com.bestid.core.designsystem.component.SecondaryButton
 import com.bestid.core.designsystem.component.SectionTitle
 import com.bestid.core.designsystem.component.SegmentedControl
 import com.bestid.core.designsystem.component.SelectField
+import com.bestid.core.designsystem.component.StickerSlot
+import com.bestid.core.designsystem.component.Strap
 import com.bestid.core.designsystem.component.SelectOption
 import com.bestid.core.designsystem.component.StatCard
 import com.bestid.core.designsystem.component.SwitchRow
 import com.bestid.core.designsystem.component.TextAction
-import com.bestid.core.designsystem.component.VaccineRecordCard
 import com.bestid.core.designsystem.component.WeightChart
 import com.bestid.core.designsystem.component.WeightPoint
 import com.bestid.core.designsystem.component.formatKg
@@ -108,6 +122,19 @@ fun ComponentCatalog(title: String, onClose: () -> Unit) {
             PetAvatar(null, AvatarSpecies.CAT, PreviewData.PET_NAME, size = AvatarSize.SMALL)
             PetAvatar(null, AvatarSpecies.DOG, PreviewData.PET_NAME_2)
             PetAvatar(null, AvatarSpecies.OTHER, PreviewData.PET_NAME, size = AvatarSize.LARGE)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.xs)) {
+            listOf(AvatarSpecies.REPTILE, AvatarSpecies.BIRD, AvatarSpecies.SMALL_MAMMAL).forEach { PetAvatar(null, it, PreviewData.PET_NAME) }
+        }
+        var picked by remember { mutableIntStateOf(0) }
+        SpeciesPicker(AvatarSpecies.entries.map { SpeciesOption(it, PreviewData.PET_NAME) }, picked, onSelect = { picked = it })
+
+        SectionTitle("PetHero · Strap · CollarTag")
+        PetHero(AvatarSpecies.DOG, photo = null) { CollarTag("4", PreviewData.PET_NAME_2, overdue = true) }
+        Strap(BestIdTheme.colors.brand.strap)
+        Row(horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.md)) {
+            CollarTag("7", PreviewData.PET_NAME)
+            EmptyCollarTag(PreviewData.PET_NAME)
         }
 
         SectionTitle("Botones")
@@ -174,31 +201,52 @@ fun ComponentCatalog(title: String, onClose: () -> Unit) {
             species = AvatarSpecies.CAT,
             subtitle = PreviewData.ID_SUBTITLE,
             details = listOf(PreviewData.ID_OWNER to PreviewData.ID_OWNER_NAME),
-            vaccineCount = PreviewData.ID_VACCINES,
-            nextDate = PreviewData.ID_NEXT,
+            alerts = listOf(PreviewData.ALERT),
             completion = { ProgressRow(PreviewData.ID_MISSING, 0.25f, PreviewData.ID_COMPLETE, onClick = {}) },
         )
 
-        SectionTitle("Registros y lectura")
-        VaccineRecordCard(
-            PreviewData.RECORD_DATE,
-            PreviewData.VACCINE_TYPES.take(3),
-            onClick = {
-                scope.launch { snackbar.showUndo(PreviewData.UNDO_MESSAGE, undoLabel) }
-            },
-            products = PreviewData.RECORD_PRODUCTS,
-            vet = PreviewData.RECORD_VET,
-            review = PreviewData.BADGE_ALERT,
-        )
-        TimelineItem(date = { DateTile("21", "DIC", "21 de diciembre") }) {
-            VaccineRecordCard(null, PreviewData.VACCINE_TYPES.take(2), onClick = {}, products = PreviewData.RECORD_PRODUCTS, photos = PreviewData.RECORD_PHOTOS)
+        SectionTitle("Medicinas, historial y documentos")
+        PlainCard {
+            DoseGrid(
+                listOf(DoseMark.GIVEN, DoseMark.UNMARKED, DoseMark.NEXT, DoseMark.FUTURE).mapIndexed { i, mark -> DoseDay("${i + 3}", listOf(DoseMark.GIVEN, mark), i == 2) },
+            )
+            DayProgress(3, 10)
+            Sparkline(PreviewData.WEIGHT_POINTS.map { (_, kg) -> (kg * 1000).toInt() })
         }
-        TimelineItem(date = { DateTile("?", "—", "Fecha sin leer", review = true) }) {
-            VaccineRecordCard(null, PreviewData.VACCINE_TYPES.take(1), onClick = {}, review = "! Revisa")
+        TimelineItem("21", "dic", PreviewData.RECORD_DATE, BestIdTheme.colors.cat.strap, BestIdTheme.colors.cat.ground, last = false) {
+            PlainCard { Text(PreviewData.INFO, style = BestIdTheme.typography.body) }
+        }
+        AdaptivePair(
+            first = { PortionTile(PreviewData.STAT_VALUE, PreviewData.PET_NAME, it) },
+            second = { DocumentCard(PreviewData.STAT_LABEL, PreviewData.RECORD_DATE, BestIdIcons.Travel, BestIdTheme.colors.bird.ground, onClick = {}, modifier = it) },
+        )
+
+        SectionTitle("Registros y lectura")
+        Row {
+            AlbumSticker(
+                BestIdIcons.VaccineTriple,
+                PreviewData.VACCINE_TYPES[0],
+                PreviewData.RECORD_PRODUCTS,
+                onClick = { scope.launch { snackbar.showUndo(PreviewData.UNDO_MESSAGE, undoLabel) } },
+                onClickLabel = PreviewData.RECORD_DATE,
+                modifier = Modifier.weight(1f),
+                tilt = -5f,
+            )
+            AlbumSticker(
+                BestIdIcons.VaccineLeukemia,
+                PreviewData.VACCINE_TYPES[1],
+                PreviewData.RECORD_DATE,
+                onClick = {},
+                onClickLabel = PreviewData.RECORD_DATE,
+                modifier = Modifier.weight(1f),
+                tilt = 4f,
+                review = PreviewData.BADGE_ALERT,
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(BestIdTheme.spacing.md)) {
-            CountdownRing("12", "días", 0.6f)
-            CountdownRing("?", "días", null)
+            StickerSlot("21", "dic", "21 de diciembre", BestIdTheme.colors.cat.strap)
+            DateTile("21", "DIC", "21 de diciembre")
+            DateTile("?", "—", "Fecha sin leer", review = true)
         }
         ReviewStrip("2 datos por revisar", "Revisar", onAction = {})
         ProgressRow("3 de 5 datos completos", 0.6f, "Completar", onClick = {})

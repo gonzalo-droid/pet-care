@@ -23,12 +23,9 @@ object CareSchedule {
         }
     }
 
-    /** El cuidado con aviso activo más próximo; si no hay futuros, el atrasado más reciente. */
-    fun nextDue(tasks: List<CareTask>, today: LocalDate): CareDue? {
-        val dated = tasks.filter { it.reminderEnabled }.mapNotNull { t -> t.nextDate?.let { t to it } }
-        val chosen = dated.filter { (_, d) -> d >= today }.minByOrNull { (_, d) -> d }
-            ?: dated.maxByOrNull { (_, d) -> d }
-            ?: return null
-        return CareDue(chosen.first, chosen.second, today.daysUntil(chosen.second))
-    }
+    /** Los cuidados con aviso activo, por fecha: primero los atrasados. */
+    fun agenda(tasks: List<CareTask>, today: LocalDate): List<CareDue> =
+        tasks.filter { it.reminderEnabled }
+            .mapNotNull { t -> t.nextDate?.let { CareDue(t, it, today.daysUntil(it)) } }
+            .sortedBy { it.date }
 }

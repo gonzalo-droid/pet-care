@@ -14,8 +14,11 @@
     <string name="species_cat_female">Gata</string>
     <string name="species_reptile">Reptil</string>
     <string name="species_bird">Ave</string>
-    <string name="species_small_mammal">Pequeño mamífero</string>
-    <string name="species_other">Otra especie</string>
+    <string name="species_small_mammal">Roedor</string>
+    <string name="species_rabbit">Conejo</string>
+    <string name="species_fish">Pez</string>
+    <string name="species_turtle">Tortuga</string>
+    <string name="species_other">Otro</string>
     <string name="sex_female">Hembra</string>
     <string name="sex_male">Macho</string>
     <string name="list_and">%1$s y %2$s</string>
@@ -23,6 +26,11 @@
     <string name="care_deworm_internal">Desparasitación interna</string>
     <string name="care_deworm_external">Desparasitación externa</string>
     <string name="care_other">Otro cuidado</string>
+    <string name="vaccine_cat_triple">Triple felina</string>
+    <string name="vaccine_and_more">%1$s y %2$d más</string>
+    <string name="care_done_today">Hecho hoy</string>
+    <string name="care_done_message">Marcado como hecho hoy</string>
+    <string name="action_undo">Deshacer</string>
     <string name="weight_kg">%1$s kg</string>
 
     <!-- Fotos (M3): compartidos por la captura, la vacuna y la mascota -->
@@ -40,4 +48,61 @@
     <string name="state_load_error">No pudimos cargar los datos. Inténtalo de nuevo.</string>
     <string name="state_save_error">No pudimos guardar los cambios. Inténtalo de nuevo.</string>
     <string name="state_delete_error">No pudimos eliminarlo. Inténtalo de nuevo.</string>
+
+    <!-- Cuenta (D66): compartidos por la Bienvenida y Ajustes -->
+    <string name="sign_in_apple">Continuar con Apple</string>
+    <string name="sign_in_google">Continuar con Google</string>
+    <string name="sign_in_connecting">Conectando…</string>
+    <string name="sign_in_failed_title">No pudimos entrar</string>
+    <string name="sign_in_failed_body">Revisa tu internet y tu cuenta, e inténtalo de nuevo.</string>
+    <string name="sign_in_other_body">Ese correo ya tiene cuenta en BestID. Entra con el botón que usaste la primera vez.</string>
+    <!-- Horas, para los avisos y las medicinas -->
+    <string name="time_am">a.\u00a0m.</string>
+    <string name="time_pm">p.\u00a0m.</string>
+    <string name="time_value">%1$d:%2$s %3$s</string>
+    <string name="time_hour">%1$d %2$s</string>
+    <string name="day_today">Hoy</string>
+    <string name="day_tomorrow">Mañana</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+
+    <!-- Medicinas: compartidos por Inicio y Salud -->
+    <string name="dose_give">Ya se la di</string>
+    <string name="dose_given_message">Dosis marcada</string>
+    <string name="dose_last">La última se la diste: %1$s</string>
+    <string name="dose_next">Próxima dosis: %1$s</string>
+
+    <!-- Salud y documentos -->
+    <string name="event_visit">Visita</string>
+    <string name="event_diagnosis">Diagnóstico</string>
+    <string name="event_surgery">Cirugía</string>
+    <string name="event_sterilization">Esterilización</string>
+    <string name="event_note">Nota</string>
+    <string name="event_symptom">Síntoma</string>
+    <string name="event_heat">Celo</string>
+    <string name="event_pregnancy">Gestación</string>
+    <string name="document_travel">Certificado de viaje</string>
+    <string name="document_insurance">Seguro</string>
+    <string name="document_microchip">Registro de microchip</string>
+    <string name="document_pedigree">Pedigrí</string>
+    <string name="document_other">Otro documento</string>
+
+    <!-- Fotos de un registro -->
+    <string name="photos_label">Fotos</string>
+    <string name="photos_add">Agregar foto</string>
+    <string name="photos_description">Foto %1$d</string>
+    <string name="photos_view">Ver foto</string>
+    <string name="vet_call">Llamar</string>
+    <plurals name="age_years">
+        <item quantity="one">%1$d año</item>
+        <item quantity="other">%1$d años</item>
+    </plurals>
+    <plurals name="age_months">
+        <item quantity="one">%1$d mes</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
+    <string name="day_today_inline">hoy</string>
+    <string name="day_tomorrow_inline">mañana</string>
+    <!-- El idioma de estos textos, para los nombres del catálogo de vacunas. -->
+    <string name="language_code">es</string>
+    <string name="decimal_separator">,</string>
 </resources>

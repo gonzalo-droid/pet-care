@@ -87,8 +87,6 @@ object PreviewData {
     const val ID_OWNER = "Tutor"
     const val ID_OWNER_NAME = "Tutor de Prueba"
     const val ID_SUBTITLE = "Gata · Hembra"
-    const val ID_VACCINES = "2 vacunas"
-    const val ID_NEXT = "31 dic"
     const val ID_MISSING = "Faltan raza, nacimiento y señas"
     const val ID_COMPLETE = "Completar"
     val WEIGHT_POINTS = listOf("jul" to 3.6, "ago" to 3.9, "set" to 4.0, "oct" to 4.1, "nov" to 4.2)

@@ -19,10 +19,21 @@ fun NavGraphBuilder.cartillaGraph(
     onAddRecord: () -> Unit,
     onAddPet: () -> Unit,
     onShare: () -> Unit,
+    onAddCare: () -> Unit,
+    onOpenCare: (String) -> Unit,
+    onOpenEvent: (String) -> Unit,
 ) {
     navigation<CartillaGraph>(startDestination = CartillaRoute) {
         composable<CartillaRoute> {
-            CartillaScreen(onOpenRecord = onOpenRecord, onAddRecord = onAddRecord, onAddPet = onAddPet, onShare = onShare)
+            CartillaScreen(
+                onOpenRecord = onOpenRecord,
+                onAddRecord = onAddRecord,
+                onAddPet = onAddPet,
+                onShare = onShare,
+                onAddCare = onAddCare,
+                onOpenCare = onOpenCare,
+                onOpenEvent = onOpenEvent,
+            )
         }
     }
 }

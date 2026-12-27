@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sticker de vacuna del álbum: una forma y un color por vacuna. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+    <group android:translateX="6" android:translateY="6">
+        <group android:translateX="0" android:translateY="2.5">
+            <path android:fillColor="#2910312A" android:strokeColor="#2910312A" android:strokeWidth="12" android:strokeLineJoin="round" android:pathData="M50 6a44 44 0 1 0 .01 0z"/>
+        </group>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="12" android:strokeLineJoin="round" android:pathData="M50 6a44 44 0 1 0 .01 0z"/>
+        <path android:fillColor="#1D8A5B" android:pathData="M50 6a44 44 0 1 0 .01 0z"/>
+        <group android:translateX="27" android:translateY="27" android:scaleX="1.92" android:scaleY="1.92">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M14 4l6 6M17 7l3.500-3.500M15.500 5.500L6 15v3h3l9.500-9.500M6 18l-3 3M10.500 10.500l2 2"/>
+        </group>
+    </group>
+</vector>

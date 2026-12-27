@@ -35,7 +35,25 @@ import com.bestid.core.domain.usecase.RestoreWeight
 import com.bestid.core.domain.usecase.SaveCareTask
 import com.bestid.core.domain.usecase.SaveWeight
 import com.bestid.core.domain.usecase.MarkCareDone
-import com.bestid.core.domain.usecase.SetCareReminder
+import com.bestid.core.domain.usecase.ObserveTreatments
+import com.bestid.core.domain.usecase.ObserveTreatment
+import com.bestid.core.domain.usecase.SaveMedication
+import com.bestid.core.domain.usecase.GiveDose
+import com.bestid.core.domain.usecase.UndoDose
+import com.bestid.core.domain.usecase.DeleteMedication
+import com.bestid.core.domain.usecase.RestoreMedication
+import com.bestid.core.domain.usecase.ObserveHealthEvents
+import com.bestid.core.domain.usecase.GetHealthEvent
+import com.bestid.core.domain.usecase.SaveHealthEvent
+import com.bestid.core.domain.usecase.DeleteHealthEvent
+import com.bestid.core.domain.usecase.RestoreHealthEvent
+import com.bestid.core.domain.usecase.ObserveDocuments
+import com.bestid.core.domain.usecase.GetDocument
+import com.bestid.core.domain.usecase.SaveDocument
+import com.bestid.core.domain.usecase.DeleteDocument
+import com.bestid.core.domain.usecase.RestoreDocument
+import com.bestid.core.domain.usecase.SaveFood
+import com.bestid.core.domain.usecase.ObservePetVet
 import com.bestid.core.domain.usecase.UndoCareDone
 import com.bestid.core.domain.usecase.CleanUpPhotos
 import com.bestid.core.domain.usecase.GetPhotos
@@ -82,7 +100,6 @@ val domainModule = module {
     factoryOf(::ObserveCareTasks)
     factoryOf(::ObserveCareTask)
     factoryOf(::SaveCareTask)
-    factoryOf(::SetCareReminder)
     factoryOf(::MarkCareDone)
     factoryOf(::UndoCareDone)
     factoryOf(::DeleteCareTask)
@@ -92,9 +109,29 @@ val domainModule = module {
     factoryOf(::DeleteWeight)
     factoryOf(::RestoreWeight)
 
+    factoryOf(::ObserveTreatments)
+    factoryOf(::ObserveTreatment)
+    factoryOf(::SaveMedication)
+    factoryOf(::GiveDose)
+    factoryOf(::UndoDose)
+    factoryOf(::DeleteMedication)
+    factoryOf(::RestoreMedication)
+    factoryOf(::ObserveHealthEvents)
+    factoryOf(::GetHealthEvent)
+    factoryOf(::SaveHealthEvent)
+    factoryOf(::DeleteHealthEvent)
+    factoryOf(::RestoreHealthEvent)
+    factoryOf(::ObserveDocuments)
+    factoryOf(::GetDocument)
+    factoryOf(::SaveDocument)
+    factoryOf(::DeleteDocument)
+    factoryOf(::RestoreDocument)
+    factoryOf(::SaveFood)
+    factoryOf(::ObservePetVet)
+
     factoryOf(::ImportPhotos)
     factoryOf(::GetPhotos)
-    factory { CleanUpPhotos(get(), get(), get(), get(), get()) }
+    factory { CleanUpPhotos(get(), get(), get(), get(), get(), get(), get()) }
 
     factoryOf(::ExportBackup)
     factoryOf(::ImportBackup)
@@ -108,7 +145,7 @@ val domainModule = module {
     factoryOf(::ShowDeveloperTools)
 
     // Avisos: una sola instancia para que su Mutex evite sincronizaciones simultáneas.
-    single { SyncReminders(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { SyncReminders(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     singleOf(::ReminderCoordinator)
     factoryOf(::ShouldAskNotificationPermission)
     factoryOf(::MarkNotificationPromptShown)

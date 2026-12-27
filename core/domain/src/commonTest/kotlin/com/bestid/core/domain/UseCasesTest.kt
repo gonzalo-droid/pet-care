@@ -37,7 +37,7 @@ class UseCasesTest {
     private val vets = FakeVetRepository()
     private val store = FakeSelectedPetStore()
 
-    private val savePet = SavePet(pets, store, clock, ids)
+    private val savePet = SavePet(pets, store, FakeVetRepository(), clock, ids)
     private val saveVaccine = SaveVaccineRecord(records, types, vets, clock, ids)
     private val selected = ObserveSelectedPet(pets, store)
 

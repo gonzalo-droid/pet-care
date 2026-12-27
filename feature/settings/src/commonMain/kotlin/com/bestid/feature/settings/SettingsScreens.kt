@@ -1,9 +1,41 @@
 package com.bestid.feature.settings
 
+import com.bestid.core.designsystem.component.LocalUndoController
+import com.bestid.core.ui.formatTime
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import com.bestid.core.designsystem.component.ChoiceSheet
+import com.bestid.core.designsystem.component.NavRow
+import com.bestid.core.designsystem.component.RowsCard
+import com.bestid.core.designsystem.component.SectionTitle
+import com.bestid.core.designsystem.component.ThemePicker
+import com.bestid.core.domain.port.Appearance
+import com.bestid.core.domain.port.AppearanceStore
+import com.bestid.core.domain.port.LanguageChoice
+import com.bestid.core.domain.port.ThemeChoice
+import kotlinx.coroutines.flow.first
+import com.bestid.feature.settings.resources.settings_appearance
+import com.bestid.feature.settings.resources.settings_theme
+import com.bestid.feature.settings.resources.settings_automatic
+import com.bestid.feature.settings.resources.settings_theme_light
+import com.bestid.feature.settings.resources.settings_theme_dark
+import com.bestid.feature.settings.resources.settings_language
+import com.bestid.feature.settings.resources.settings_language_title
+import com.bestid.feature.settings.resources.settings_language_note
+import com.bestid.feature.settings.resources.settings_language_auto_hint
+import com.bestid.feature.settings.resources.settings_language_es
+import com.bestid.feature.settings.resources.settings_language_en
+import com.bestid.feature.settings.resources.settings_data
+import com.bestid.feature.settings.resources.settings_delete_hint
+import com.bestid.feature.settings.resources.settings_share_hint
+import com.bestid.feature.settings.resources.settings_legal
 import com.bestid.core.domain.reminder.ObserveNotificationPermission
 import com.bestid.core.domain.port.NotificationPermission
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.bestid.core.ui.DeleteFailedCard
+import com.bestid.core.ui.SignInViewModel
 import com.bestid.core.ui.attempt
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.compose.material3.Text
@@ -21,11 +53,9 @@ import com.bestid.core.designsystem.component.ConfirmSheet
 import com.bestid.core.designsystem.component.Eyebrow
 import com.bestid.core.designsystem.component.FlowScaffold
 import com.bestid.core.designsystem.component.InfoCard
-import com.bestid.core.designsystem.component.ListRow
 import com.bestid.core.designsystem.component.PermissionCard
 import com.bestid.core.designsystem.component.PlainCard
 import com.bestid.core.designsystem.component.SecondaryButton
-import com.bestid.core.designsystem.component.TextAction
 import com.bestid.core.designsystem.component.TimeDialog
 import com.bestid.core.designsystem.icon.BestIdIcons
 import com.bestid.core.designsystem.theme.BestIdTheme
@@ -36,18 +66,17 @@ import com.bestid.core.domain.usecase.ObserveLastBackup
 import com.bestid.core.domain.usecase.ObserveReminderTime
 import com.bestid.core.domain.usecase.SetReminderTime
 import com.bestid.core.domain.usecase.ShowDeveloperTools
+import com.bestid.core.platform.links.AppLinks
 import com.bestid.core.platform.links.rememberExternalActions
 import com.bestid.core.platform.notification.rememberNotificationPermissionRequester
 import com.bestid.core.ui.formatLong
 import com.bestid.feature.settings.resources.settings_reminders_state
 import com.bestid.feature.settings.resources.settings_reminders_on
 import com.bestid.feature.settings.resources.settings_reminders_off
-import com.bestid.feature.settings.resources.settings_reminders_enable
 import com.bestid.feature.settings.resources.Res
 import com.bestid.feature.settings.resources.settings_about
 import com.bestid.feature.settings.resources.settings_about_us
 import com.bestid.feature.settings.resources.settings_about_body
-import com.bestid.feature.settings.resources.settings_am
 import com.bestid.feature.settings.resources.settings_back
 import com.bestid.feature.settings.resources.settings_contact
 import com.bestid.feature.settings.resources.settings_contact_body
@@ -60,19 +89,17 @@ import com.bestid.feature.settings.resources.settings_terms
 import com.bestid.feature.settings.resources.settings_backup
 import com.bestid.feature.settings.resources.settings_backup_last
 import com.bestid.feature.settings.resources.settings_backup_never
+import com.bestid.feature.settings.resources.settings_delete_account
 import com.bestid.feature.settings.resources.settings_delete_all
 import com.bestid.feature.settings.resources.settings_delete_body
 import com.bestid.feature.settings.resources.settings_delete_confirm
 import com.bestid.feature.settings.resources.settings_delete_title
 import com.bestid.feature.settings.resources.settings_licenses
 import com.bestid.feature.settings.resources.settings_open_catalog
-import com.bestid.feature.settings.resources.settings_pm
-import com.bestid.feature.settings.resources.settings_privacy
 import com.bestid.feature.settings.resources.settings_privacy_body
 import com.bestid.feature.settings.resources.settings_reminder_time
 import com.bestid.feature.settings.resources.settings_reminder_time_dialog
 import com.bestid.feature.settings.resources.settings_reminder_time_hint
-import com.bestid.feature.settings.resources.settings_reminder_time_value
 import com.bestid.feature.settings.resources.settings_reminders
 import com.bestid.feature.settings.resources.settings_test_reminder
 import com.bestid.feature.settings.resources.settings_test_reminder_denied_body
@@ -102,6 +129,7 @@ data class SettingsState(
     val showTools: Boolean = false,
     val deleted: Boolean = false,
     val permission: NotificationPermission? = null,
+    val appearance: Appearance = Appearance(),
 )
 
 /** Ajustes (A1). */
@@ -113,6 +141,7 @@ class SettingsViewModel(
     private val setTime: SetReminderTime,
     private val deleteAll: DeleteAllData,
     private val observePermission: ObserveNotificationPermission,
+    private val appearance: AppearanceStore,
 ) : ViewModel() {
     private val deleted = MutableStateFlow(false)
     private val permission = MutableStateFlow<NotificationPermission?>(null)
@@ -121,8 +150,8 @@ class SettingsViewModel(
     /** "Borrar todos los datos" falló: los datos siguen y se muestra el aviso. */
     val deleteFailed: StateFlow<Boolean> = _deleteFailed.asStateFlow()
 
-    val state: StateFlow<SettingsState> = combine(observeTime(), observeLastBackup(), deleted, permission) { time, last, gone, perm ->
-        SettingsState(time, last?.toLocalDateTime(TimeZone.currentSystemDefault())?.date, getVersion(), showTools(), gone, perm)
+    val state: StateFlow<SettingsState> = combine(observeTime(), observeLastBackup(), deleted, permission, appearance.appearance) { time, last, gone, perm, look ->
+        SettingsState(time, last?.toLocalDateTime(TimeZone.currentSystemDefault())?.date, getVersion(), showTools(), gone, perm, look)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsState(version = getVersion(), showTools = showTools()))
 
     fun refreshPermission() {
@@ -131,6 +160,14 @@ class SettingsViewModel(
 
     fun setReminderTime(hour: Int, minute: Int) {
         viewModelScope.launch { setTime(LocalTime(hour, minute)) }
+    }
+
+    fun setTheme(theme: ThemeChoice) {
+        viewModelScope.launch { appearance.set(appearance.appearance.first().copy(theme = theme)) }
+    }
+
+    fun setLanguage(language: LanguageChoice) {
+        viewModelScope.launch { appearance.set(appearance.appearance.first().copy(language = language)) }
     }
 
     fun deleteEverything() {
@@ -143,8 +180,8 @@ class SettingsViewModel(
 }
 
 /**
- * Ajustes (A1): respaldo, hora de los avisos, privacidad, acerca de, versión y "Borrar todos los
- * datos" (sección 14). Las herramientas de prueba se quitan en M5 (D26).
+ * Ajustes (A1): cuenta, apariencia, avisos, tus datos, BestID y legal. Las herramientas de prueba solo
+ * salen en desarrollo (D26).
  */
 @Composable
 fun SettingsScreen(
@@ -152,12 +189,16 @@ fun SettingsScreen(
     onOpenBackup: () -> Unit,
     onOpenCatalog: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenAccount: () -> Unit,
     onDeletedAll: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
+    signIn: SignInViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val deleteFailed by viewModel.deleteFailed.collectAsStateWithLifecycle()
+    val account by signIn.account.collectAsStateWithLifecycle()
     var editTime by remember { mutableStateOf(false) }
+    var editLanguage by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val external = rememberExternalActions()
     val requester = rememberNotificationPermissionRequester { viewModel.refreshPermission() }
@@ -166,74 +207,111 @@ fun SettingsScreen(
         onPauseOrDispose { }
     }
 
-    LaunchedEffect(state.deleted) { if (state.deleted) onDeletedAll() }
+    val undo = LocalUndoController.current
+    LaunchedEffect(state.deleted) {
+        if (!state.deleted) return@LaunchedEffect
+        // Lo que ofrecía deshacer ya no existe, y taparía los botones de la Bienvenida.
+        undo.hostState.currentSnackbarData?.dismiss()
+        onDeletedAll()
+    }
 
     FlowScaffold(
         title = stringResource(Res.string.settings_title),
         onClose = onClose,
         closeIcon = BestIdIcons.ArrowBack,
         closeDescription = stringResource(Res.string.settings_back),
+        palette = BestIdTheme.colors.brand,
     ) {
-        PlainCard(onClick = onOpenBackup, onClickLabel = stringResource(Res.string.settings_backup), showChevron = true) {
-            Eyebrow(stringResource(Res.string.settings_backup))
-            Text(
-                state.lastBackup?.let { stringResource(Res.string.settings_backup_last, it.formatLong()) }
-                    ?: stringResource(Res.string.settings_backup_never),
-                style = BestIdTheme.typography.body,
+        AccountCard(account, signIn, onOpen = onOpenAccount)
+
+        SectionTitle(stringResource(Res.string.settings_appearance))
+        PlainCard {
+            Text(stringResource(Res.string.settings_theme), style = BestIdTheme.typography.bodyStrong)
+            ThemePicker(
+                labels = listOf(Res.string.settings_automatic, Res.string.settings_theme_light, Res.string.settings_theme_dark).map { stringResource(it) },
+                selectedIndex = state.appearance.theme.ordinal,
+                onSelect = { viewModel.setTheme(ThemeChoice.entries[it]) },
+            )
+            HorizontalDivider(color = BestIdTheme.colors.line)
+            NavRow(
+                stringResource(Res.string.settings_language),
+                subtitle = languageNames()[state.appearance.language.ordinal].first,
+                icon = BestIdIcons.Globe,
+                onClick = { editLanguage = true },
             )
         }
 
-        val time = state.reminderTime
-        PlainCard(onClick = { editTime = true }, onClickLabel = stringResource(Res.string.settings_reminder_time), showChevron = true) {
-            Eyebrow(stringResource(Res.string.settings_reminders))
-            ListRow(stringResource(Res.string.settings_reminder_time), time?.let { formatTime(it) }.orEmpty())
-            Text(stringResource(Res.string.settings_reminder_time_hint), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
-        }
-        // Aparte de la tarjeta de la hora (que se toca entera) para no mezclar dos acciones.
-        state.permission?.let { permission ->
-            PlainCard {
-                val on = permission == NotificationPermission.GRANTED
-                ListRow(
-                    stringResource(Res.string.settings_reminders_state),
-                    stringResource(if (on) Res.string.settings_reminders_on else Res.string.settings_reminders_off),
-                )
-                if (!on) {
-                    TextAction(
-                        stringResource(Res.string.settings_reminders_enable),
-                        onClick = if (permission == NotificationPermission.DENIED) requester::openSettings else requester::request,
+        SectionTitle(stringResource(Res.string.settings_reminders))
+        RowsCard(
+            state.permission?.let { permission ->
+                {
+                    NavRow(
+                        stringResource(Res.string.settings_reminders_state),
+                        subtitle = stringResource(if (permission == NotificationPermission.GRANTED) Res.string.settings_reminders_on else Res.string.settings_reminders_off),
+                        icon = BestIdIcons.Notifications,
+                        onClick = if (permission == NotificationPermission.NOT_DETERMINED) requester::request else requester::openSettings,
                     )
                 }
-            }
-        }
+            },
+            {
+                NavRow(
+                    stringResource(Res.string.settings_reminder_time),
+                    subtitle = state.reminderTime?.let { it.formatTime() }.orEmpty(),
+                    icon = BestIdIcons.Clock,
+                    onClick = { editTime = true },
+                )
+            },
+        )
+        Text(stringResource(Res.string.settings_reminder_time_hint), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
 
-        PlainCard {
-            Eyebrow(stringResource(Res.string.settings_privacy))
-            Text(stringResource(Res.string.settings_privacy_body), style = BestIdTheme.typography.body)
-            // AJU-01: páginas de nekodojo.app (NEK-01). Deben responder antes de cerrar la release (PUB-06).
-            TextAction(stringResource(Res.string.settings_privacy_policy), onClick = { external.openWebPage(AppLinks.PRIVACY) })
-            TextAction(stringResource(Res.string.settings_terms), onClick = { external.openWebPage(AppLinks.TERMS) })
-        }
-
-        PlainCard {
-            Eyebrow(stringResource(Res.string.settings_about))
-            Text(stringResource(Res.string.settings_about_body), style = BestIdTheme.typography.body)
-            Text(stringResource(Res.string.settings_version, state.version), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
-            val subject = stringResource(Res.string.settings_contact_subject)
-            val body = stringResource(Res.string.settings_contact_body, state.version, external.deviceInfo)
-            TextAction(stringResource(Res.string.settings_about_us), onClick = { external.openWebPage(AppLinks.ABOUT_US) })
-            TextAction(stringResource(Res.string.settings_contact), onClick = { external.email(AppLinks.SUPPORT_EMAIL, subject, body) })
-            val shareText = stringResource(Res.string.settings_share_text, AppLinks.DOWNLOAD)
-            TextAction(stringResource(Res.string.settings_share), onClick = { external.shareText(shareText) })
-            TextAction(stringResource(Res.string.settings_rate), onClick = external::openStoreReview)
-            TextAction(stringResource(Res.string.settings_licenses), onClick = onOpenLicenses)
-        }
-
+        SectionTitle(stringResource(Res.string.settings_data))
         if (deleteFailed) DeleteFailedCard()
-        TextAction(
-            text = stringResource(Res.string.settings_delete_all),
-            onClick = { confirmDelete = true },
-            icon = BestIdIcons.Delete,
-            destructive = true,
+        RowsCard(
+            {
+                NavRow(
+                    stringResource(Res.string.settings_backup),
+                    subtitle = state.lastBackup?.let { stringResource(Res.string.settings_backup_last, it.formatLong()) }
+                        ?: stringResource(Res.string.settings_backup_never),
+                    icon = BestIdIcons.Archive,
+                    onClick = onOpenBackup,
+                )
+            },
+            {
+                NavRow(
+                    stringResource(Res.string.settings_delete_all),
+                    subtitle = stringResource(Res.string.settings_delete_hint),
+                    icon = BestIdIcons.Delete,
+                    destructive = true,
+                    onClick = { confirmDelete = true },
+                )
+            },
+        )
+
+        val shareText = stringResource(Res.string.settings_share_text, AppLinks.DOWNLOAD)
+        val subject = stringResource(Res.string.settings_contact_subject)
+        val body = stringResource(Res.string.settings_contact_body, state.version, external.deviceInfo)
+        SectionTitle(stringResource(Res.string.settings_about))
+        RowsCard(
+            { NavRow(stringResource(Res.string.settings_share), subtitle = stringResource(Res.string.settings_share_hint), icon = BestIdIcons.Share, onClick = { external.shareText(shareText) }) },
+            { NavRow(stringResource(Res.string.settings_rate), icon = BestIdIcons.Star, onClick = external::openStoreReview) },
+            { NavRow(stringResource(Res.string.settings_contact), icon = BestIdIcons.Mail, onClick = { external.email(AppLinks.SUPPORT_EMAIL, subject, body) }) },
+            { NavRow(stringResource(Res.string.settings_about_us), icon = BestIdIcons.Info, onClick = { external.openWebPage(AppLinks.ABOUT_US) }) },
+        )
+
+        SectionTitle(stringResource(Res.string.settings_legal))
+        // AJU-01: páginas de nekodojo.app (NEK-01). Deben responder antes de cerrar la release (PUB-06).
+        RowsCard(
+            { NavRow(stringResource(Res.string.settings_privacy_policy), icon = BestIdIcons.Lock, onClick = { external.openWebPage(AppLinks.PRIVACY) }) },
+            { NavRow(stringResource(Res.string.settings_terms), icon = BestIdIcons.Document, onClick = { external.openWebPage(AppLinks.TERMS) }) },
+            { NavRow(stringResource(Res.string.settings_licenses), icon = BestIdIcons.Code, onClick = onOpenLicenses) },
+        )
+        Text(stringResource(Res.string.settings_privacy_body), style = BestIdTheme.typography.support, color = BestIdTheme.colors.muted)
+        Text(
+            stringResource(Res.string.settings_version, state.version) + "\n" + stringResource(Res.string.settings_about_body),
+            style = BestIdTheme.typography.support,
+            color = BestIdTheme.colors.muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
 
         if (state.showTools) {
@@ -241,6 +319,20 @@ fun SettingsScreen(
             SecondaryButton(text = stringResource(Res.string.settings_open_catalog), onClick = onOpenCatalog)
             TestReminderButton()
         }
+    }
+
+    if (editLanguage) {
+        ChoiceSheet(
+            title = stringResource(Res.string.settings_language_title),
+            options = languageNames(),
+            selectedIndex = state.appearance.language.ordinal,
+            onSelect = {
+                editLanguage = false
+                viewModel.setLanguage(LanguageChoice.entries[it])
+            },
+            onDismiss = { editLanguage = false },
+            note = stringResource(Res.string.settings_language_note),
+        )
     }
 
     val time = state.reminderTime
@@ -260,7 +352,8 @@ fun SettingsScreen(
     if (confirmDelete) {
         ConfirmSheet(
             title = stringResource(Res.string.settings_delete_title),
-            body = stringResource(Res.string.settings_delete_body),
+            body = stringResource(Res.string.settings_delete_body) +
+                if (account != null) " " + stringResource(Res.string.settings_delete_account) else "",
             confirmText = stringResource(Res.string.settings_delete_confirm),
             destructive = true,
             onConfirm = {
@@ -272,13 +365,13 @@ fun SettingsScreen(
     }
 }
 
-/** "9:00 a. m." */
+/** En el orden de [LanguageChoice]. Cada idioma con su propio nombre, para encontrarlo desde el otro. */
 @Composable
-private fun formatTime(time: LocalTime): String {
-    val hour12 = (time.hour % 12).let { if (it == 0) 12 else it }
-    val period = stringResource(if (time.hour < 12) Res.string.settings_am else Res.string.settings_pm)
-    return stringResource(Res.string.settings_reminder_time_value, hour12, time.minute.toString().padStart(2, '0'), period)
-}
+private fun languageNames(): List<Pair<String, String?>> = listOf(
+    stringResource(Res.string.settings_automatic) to stringResource(Res.string.settings_language_auto_hint),
+    stringResource(Res.string.settings_language_es) to null,
+    stringResource(Res.string.settings_language_en) to null,
+)
 
 /**
  * Herramienta de desarrollo para la prueba de M2 (D26): programa un aviso en 1 minuto (pide el

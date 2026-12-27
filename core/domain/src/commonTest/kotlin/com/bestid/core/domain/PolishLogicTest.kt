@@ -1,6 +1,5 @@
 package com.bestid.core.domain
 
-import com.bestid.core.domain.schedule.countdownProgress
 import com.bestid.core.domain.usecase.PetField
 import com.bestid.core.domain.usecase.groupedByYear
 import com.bestid.core.domain.usecase.missingFields
@@ -36,12 +35,6 @@ class PolishLogicTest {
         photoPath = null, createdAt = Instant.fromEpochSeconds(0), updatedAt = Instant.fromEpochSeconds(0),
         deletedAt = null,
     )
-
-    @Test fun progressMidway() = assertEquals(0.5f, countdownProgress(d(2026, 1, 1), d(2026, 1, 11), d(2026, 1, 6)))
-    @Test fun progressClampsOverdue() = assertEquals(1f, countdownProgress(d(2026, 1, 1), d(2026, 1, 11), d(2026, 2, 1)))
-    @Test fun progressBeforeStartIsZero() = assertEquals(0f, countdownProgress(d(2026, 1, 1), d(2026, 1, 11), d(2025, 12, 1)))
-    @Test fun progressNullWithoutFrom() = assertNull(countdownProgress(null, d(2026, 1, 11), d(2026, 1, 6)))
-    @Test fun progressNullWhenRangeEmpty() = assertNull(countdownProgress(d(2026, 1, 11), d(2026, 1, 11), d(2026, 1, 6)))
 
     @Test fun groupsByYearDescending() {
         val grouped = listOf(record(d(2022, 3, 1)), record(d(2025, 12, 21)), record(d(2025, 6, 1))).groupedByYear()

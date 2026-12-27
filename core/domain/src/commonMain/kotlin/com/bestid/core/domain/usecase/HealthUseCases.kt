@@ -70,14 +70,6 @@ class SaveCareTask(
     }
 }
 
-/** Activa o desactiva el aviso de un cuidado desde la lista (S1). */
-class SetCareReminder(private val repo: CareTaskRepository, private val clock: AppClock) {
-    suspend operator fun invoke(id: String, enabled: Boolean) {
-        val task = repo.get(id) ?: return
-        repo.upsert(task.copy(reminderEnabled = enabled, updatedAt = clock.now()))
-    }
-}
-
 /**
  * "Hecho hoy" (S1): la última vez pasa a hoy y se recalcula la próxima. Devuelve el cuidado como estaba
  * para poder deshacer con [UndoCareDone].

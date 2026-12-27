@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="permission_celebration_vaccines">
+        <item quantity="one">%1$s and their vaccine are saved</item>
+        <item quantity="other">%1$s and their %2$d vaccines are saved</item>
+    </plurals>
+    <string name="permission_celebration_care">Done, we saved %1$s's care</string>
+    <string name="permission_title">Want a reminder when it's due?</string>
+    <string name="permission_body">We'll let you know a week before, a day before and on the day. It works without internet.</string>
+    <string name="permission_example_title">%1$s's vaccine</string>
+    <string name="permission_example_body">%1$s's next vaccine is due in 7 days</string>
+    <string name="permission_accept">Yes, remind me</string>
+    <string name="permission_later">Not now</string>
+    <string name="permission_footnote">If not now, you can turn them on later in BestID's settings.</string>
+    <string name="permission_pet_fallback">your pet</string>
+    <string name="welcome_title">Your pet's vaccination booklet, always at hand</string>
+    <string name="welcome_body">Keep photos of the booklet and every vaccine in one place.</string>
+    <string name="welcome_album">Booklet</string>
+    <string name="welcome_slot_day">21</string>
+    <string name="welcome_slot_month">Dec</string>
+    <string name="welcome_history_title">Their whole history on your phone</string>
+    <string name="welcome_history_body">Vaccines, deworming and weight, without internet. And a PDF health summary for the vet.</string>
+    <string name="welcome_medal_vaccines">Vaccines</string>
+    <string name="welcome_medal_care">Care</string>
+    <string name="welcome_medal_weight">Weight</string>
+    <string name="welcome_medal_sheet">Summary</string>
+    <string name="welcome_reminders_title">We remind you when it's due</string>
+    <string name="welcome_reminders_body">A week before, a day before and on the day. You write down the next date.</string>
+    <string name="welcome_tag_value">7</string>
+    <string name="welcome_tag_unit">days</string>
+    <string name="welcome_example_title">Nube's vaccine</string>
+    <string name="welcome_example_body">The next vaccine is due in 7 days</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_begin">Get started</string>
+    <string name="welcome_page">Page %1$d of %2$d</string>
+    <string name="enter_title">Sign in to BestID</string>
+    <string name="enter_body">It's optional: you can also use the app as a guest.</string>
+    <string name="enter_guest">Continue as a guest</string>
+    <string name="enter_local">With or without an account, your data is stored only on this phone. You can sign in later in Settings.</string>
+    <string name="enter_legal">By continuing you accept the terms and the privacy policy.</string>
+    <string name="enter_terms">Terms</string>
+    <string name="enter_privacy">Privacy</string>
+    <string name="start_title">Start with your pet</string>
+    <string name="start_body">Add them and we'll show you here what's due next.</string>
+    <string name="start_tag">Name</string>
+    <string name="start_add_pet">Add pet</string>
+    <string name="start_with_card">Start with photos of the booklet</string>
+    <string name="start_restore">I have a backup</string>
+    <string name="start_privacy">Your data is stored on your phone.</string>
+    <string name="permission_celebration_medication">Done, we saved %1$s's medicine</string>
+    <string name="permission_title_medication">Want a reminder for each dose?</string>
+    <string name="permission_body_medication">We'll also remind you about vaccines and care. It works without internet.</string>
+    <string name="permission_example_title_medication">%1$s's medicine</string>
+    <string name="permission_example_body_medication">%1$s's 8:00 dose is due</string>
+</resources>

@@ -1,6 +1,8 @@
 package com.bestid.core.model
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
 
 /**
@@ -26,6 +28,25 @@ data class Pet(
     val deletedAt: Instant?,
     /** Número del microchip, tal como lo anotó la persona. */
     val microchip: String? = null,
+    /** Alergias y condiciones como las escribió la persona: van en el carnet y en la ficha. */
+    val allergies: String? = null,
+    val conditions: String? = null,
+    val food: Food? = null,
+    /** Su veterinaria, para llamarla. */
+    val vetId: String? = null,
+)
+
+/** Ficha de comida: lo que la persona anotó. La app no recomienda dietas ni cantidades. */
+data class Food(
+    val name: String,
+    /** Presentación o marca, por ejemplo "Gato adulto, bolsa de 3 kg". */
+    val detail: String? = null,
+    /** Cantidad en cada comida, por ejemplo "30 g". */
+    val amount: String? = null,
+    val times: List<LocalTime> = emptyList(),
+    /** Lo que le cae mal, separado por comas. */
+    val avoid: String? = null,
+    val notes: String? = null,
 )
 
 /** Veterinaria, se autocompleta en formularios. */
@@ -144,4 +165,64 @@ data class ScheduledNotification(
     val refType: String,
     val refId: String,
     val fireAt: Instant,
+)
+
+/** Medicina que indicó la veterinaria. La app no sugiere dosis: guarda lo que la persona escribe. */
+data class Medication(
+    val id: String,
+    val petId: String,
+    val name: String,
+    /** Como la indicó la veterinaria, por ejemplo "3 gotas, oído derecho". */
+    val dose: String?,
+    val everyHours: Int,
+    /** Primera dosis, en hora local. Las demás salen de aquí y de [everyHours]. */
+    val start: LocalDateTime,
+    /** Último día, incluido. `null` = sin fecha de fin. */
+    val endDate: LocalDate?,
+    val reminderEnabled: Boolean,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+    val deletedAt: Instant?,
+)
+
+/** "Ya se la di": la dosis número [dose] (desde 0) de una medicina. Como mucho una por dosis. */
+data class DoseLog(
+    val medicationId: String,
+    val dose: Int,
+    val givenAt: Instant,
+    val updatedAt: Instant,
+    /** Se deshizo. */
+    val deletedAt: Instant?,
+) {
+    val id: String get() = "$medicationId:$dose"
+}
+
+/** Algo de su salud con fecha: una visita, un síntoma, un celo… */
+data class HealthEvent(
+    val id: String,
+    val petId: String,
+    val kind: HealthEventKind,
+    val date: LocalDate,
+    /** Fin de un celo o una gestación. */
+    val endDate: LocalDate?,
+    val title: String?,
+    val notes: String?,
+    val photoIds: List<String>,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+    val deletedAt: Instant?,
+)
+
+/** Papel de la mascota (seguro, certificado de viaje…), con sus fotos. */
+data class PetDocument(
+    val id: String,
+    val petId: String,
+    val kind: DocumentKind,
+    val title: String?,
+    val expiresOn: LocalDate?,
+    val notes: String?,
+    val photoIds: List<String>,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+    val deletedAt: Instant?,
 )

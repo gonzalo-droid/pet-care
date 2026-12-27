@@ -19,4 +19,12 @@ class VaccineCatalogTest {
         assertEquals(8, VaccineCatalog.suggestedFor(VaccineCatalog.seed, Species.DOG).size)
         assertEquals(0, VaccineCatalog.suggestedFor(VaccineCatalog.seed, Species.BIRD).size)
     }
+
+    @Test
+    fun namesFollowTheAppLanguageAndHandwrittenOnesStay() {
+        assertEquals("Rabies", VaccineCatalog.nameIn("en", "Rabia"))
+        assertEquals("Rabia", VaccineCatalog.nameIn("es", "Rabia"))
+        assertEquals("Distemper", VaccineCatalog.nameIn("en", "Distemper"))
+        assertEquals("Leucemia felina", VaccineCatalog.nameIn("en", "Leucemia felina"))
+    }
 }

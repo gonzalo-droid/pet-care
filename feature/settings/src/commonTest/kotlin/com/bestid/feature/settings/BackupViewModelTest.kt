@@ -5,6 +5,7 @@ import com.bestid.core.domain.FakeBackupArchive
 import com.bestid.core.domain.FakeBackupSettings
 import com.bestid.core.domain.FakeBackupStore
 import com.bestid.core.domain.FakeCareRepository
+import com.bestid.core.domain.FakeMedicationRepository
 import com.bestid.core.domain.FakeClock
 import com.bestid.core.domain.FakePetRepository
 import com.bestid.core.domain.FakePhotoFileStore
@@ -39,6 +40,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
 
 /** TST-05: Respaldo (A2). Un error al exportar se avisa sin dejar archivo; un archivo que no es respaldo no se importa. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -74,7 +76,7 @@ class BackupViewModelTest {
             store,
             photos,
             files,
-            SyncReminders(pets, records, cares, types, FakeSettingsStore(), FakeScheduledRepository(), FakeScheduler(), clock) { TimeZone.UTC },
+            SyncReminders(pets, records, cares, FakeMedicationRepository(), types, FakeSettingsStore(), FakeScheduledRepository(), FakeScheduler(), clock) { TimeZone.UTC },
         ),
         clock = clock,
         shouldAskPermission = ShouldAskNotificationPermission(FakeSettingsStore(), FakeScheduler()),
@@ -85,9 +87,11 @@ class BackupViewModelTest {
     @Test
     fun aFailedExportShowsTheMessageAndNoFile() = runTest {
         val vm = viewModel(exportFrom = brokenStore)
-        vm.state.test {
+        vm.state.test(timeout = 20.seconds) {
             vm.exportBackup()
-            val state = expectMostRecentItem()
+            // El nombre del archivo se lee en otro hilo: hay que esperar el resultado, no el último estado.
+            var state = awaitItem()
+            while (state.message == null) state = awaitItem()
             assertFalse(state.exporting)
             assertNull(state.readyPath)
             assertEquals(BackupMessage.ExportFailed, state.message)

@@ -1,5 +1,6 @@
 package com.bestid.core.platform.date
 
+import platform.Foundation.preferredLanguages
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,7 +53,7 @@ private fun topViewController(): UIViewController? {
     while (true) top = top.presentedViewController ?: return top
 }
 
-/** Hoja con un `UIDatePicker` en calendario, "Cancelar" y "Listo", en español de Perú. */
+/** Hoja con un `UIDatePicker` en calendario, "Cancelar" y "Listo", en el idioma de la app. */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal class DatePickerViewController(
     private val initial: LocalDate?,
@@ -66,7 +67,7 @@ internal class DatePickerViewController(
         view.backgroundColor = UIColor.systemBackgroundColor
         picker.datePickerMode = UIDatePickerMode.UIDatePickerModeDate
         picker.preferredDatePickerStyle = UIDatePickerStyle.UIDatePickerStyleInline
-        picker.locale = NSLocale(localeIdentifier = "es_PE")
+        picker.locale = NSLocale(localeIdentifier = if ((NSLocale.preferredLanguages.firstOrNull() as? String)?.startsWith("en") == true) "en_PE" else "es_PE")
         initial?.let { picker.date = it.toNSDate() }
         max?.let { picker.maximumDate = it.toNSDate() }
         picker.translatesAutoresizingMaskIntoConstraints = false

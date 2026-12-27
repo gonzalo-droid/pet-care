@@ -1,5 +1,6 @@
 package com.bestid.feature.cartilla
 
+import com.bestid.feature.cartilla.resources.detail_type_to_confirm
 import com.bestid.core.ui.DeleteFailedCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +45,6 @@ import com.bestid.feature.cartilla.resources.Res
 import com.bestid.feature.cartilla.resources.cartilla_in_days
 import com.bestid.feature.cartilla.resources.cartilla_next_line
 import com.bestid.feature.cartilla.resources.cartilla_overdue
-import com.bestid.feature.cartilla.resources.cartilla_to_confirm
 import com.bestid.feature.cartilla.resources.cartilla_today
 import com.bestid.feature.cartilla.resources.cartilla_vaccine_fallback
 import com.bestid.feature.cartilla.resources.detail_add
@@ -135,7 +135,7 @@ fun VaccineDetailScreen(
                 ) {
                     record.typeIds.labels(state.types).forEach { Badge(it, BadgeTone.OK) }
                     record.typeIdsToConfirm.labels(state.types).forEach {
-                        Badge(stringResource(Res.string.cartilla_to_confirm, it), BadgeTone.ALERT)
+                        Badge(stringResource(Res.string.detail_type_to_confirm, it), BadgeTone.ALERT)
                     }
                 }
 

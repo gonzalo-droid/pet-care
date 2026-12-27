@@ -17,6 +17,10 @@ class RoomBackupStore(db: BestIdDatabase) : BackupStore {
         cares = dao.cares().map { it.toModel() },
         weights = dao.weights().map { it.toModel() },
         photos = dao.photos().map { it.toModel() },
+        medications = dao.medications().map { it.toModel() },
+        doses = dao.doses().map { it.toModel() },
+        events = dao.events().map { it.toModel() },
+        documents = dao.documents().map { it.toModel() },
     )
 
     override suspend fun apply(changes: BackupData) = dao.apply(
@@ -27,6 +31,10 @@ class RoomBackupStore(db: BestIdDatabase) : BackupStore {
         cares = changes.cares.map { it.toEntity() },
         weights = changes.weights.map { it.toEntity() },
         photos = changes.photos.map { it.toEntity() },
+        medications = changes.medications.map { it.toEntity() },
+        doses = changes.doses.map { it.toEntity() },
+        events = changes.events.map { it.toEntity() },
+        documents = changes.documents.map { it.toEntity() },
     )
 
     override suspend fun clearAll() = dao.clearAll()

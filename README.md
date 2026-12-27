@@ -1,6 +1,6 @@
 # BestID: cartilla digital de tu mascota
 
-App móvil para Android e iOS que digitaliza la cartilla de vacunación de perros y gatos, guarda su historial y avisa cuándo toca la próxima vacuna o desparasitación. Mercado inicial: Perú (UI en español es-PE). Todos los datos se guardan en el teléfono: no hay cuenta ni servidor.
+App móvil para Android e iOS que digitaliza la cartilla de vacunación de perros y gatos, guarda su historial y avisa cuándo toca la próxima vacuna o desparasitación. También lleva sus medicinas, historial médico, comida y documentos. Mercado inicial: Perú (UI en español es-PE, y en inglés). Todos los datos se guardan en el teléfono: entrar con Google o Apple es opcional y no guarda una copia en internet.
 
 La especificación completa está en [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md) y las decisiones tomadas durante el desarrollo, en [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -51,15 +51,15 @@ core/
   model/             Entidades y enums (Kotlin puro)
   domain/            Casos de uso, validaciones, próxima dosis, motor de avisos, puertos
   data/              Room, DataStore, repositorios, fotos y respaldo en zip; esquemas en core/data/schemas/
-  designsystem/      Tokens, AppTheme, componentes con previews, íconos, fuente Nunito, catálogo
+  designsystem/      Tokens, AppTheme, componentes con previews, íconos, mascotas, fuentes, catálogo
   ui/                Presentación compartida entre features: especie, sexo, fechas es-PE, plurales
   navigation/        Rutas tipadas; los features navegan solo a través de ellas
   platform/          Adaptadores Android e iOS: fecha, avisos, cámara, galería, fotos, PDF, compartir y elegir archivo
 feature/
   home/              Inicio
   cartilla/          Cartilla, fotos de la cartilla, detalle y formulario de vacuna
-  health/            Salud (cuidados y peso)
-  pet/               Carnet y formulario de mascota
+  health/            Salud: medicinas, cuidados, peso, historial médico, síntomas y celo
+  pet/               Carnet, formulario de mascota, comida y documentos
   onboarding/        Primer uso: bienvenida y permiso de avisos
   share/             Compartir la ficha en PDF
   settings/          Ajustes y respaldo
@@ -94,4 +94,4 @@ Requisitos: JDK 21, Android Studio (aporta el Android SDK, que Gradle necesita i
 
 ## Licencias de terceros
 
-Fuente Nunito (SIL OFL) e íconos Material Symbols (Apache 2.0): ver [`feature/settings/src/commonMain/composeResources/files/licenses/`](feature/settings/src/commonMain/composeResources/files/licenses/), y en Ajustes → Licencias.
+Fuentes Nunito y Paytone One (SIL OFL) e íconos Material Symbols (Apache 2.0): ver [`feature/settings/src/commonMain/composeResources/files/licenses/`](feature/settings/src/commonMain/composeResources/files/licenses/), y en Ajustes → Licencias.

@@ -4,23 +4,20 @@
     <string name="health_tab_care">Cuidados</string>
     <string name="health_tab_weight">Peso</string>
     <string name="health_no_pet_title">Primero agrega a tu mascota</string>
-    <string name="health_no_pet_body">Aquí registrarás sus desparasitaciones, otros cuidados y su peso.</string>
+    <string name="health_no_pet_body">Aquí registrarás sus medicinas, cuidados, visitas y peso.</string>
     <string name="health_add_pet">Agregar mascota</string>
 
     <string name="health_care_empty_title">Aún no hay cuidados</string>
     <string name="health_care_empty_body">Registra desparasitaciones y otros cuidados para recibir avisos.</string>
     <string name="health_add_care">Agregar cuidado</string>
-    <string name="health_care_next">Próxima: %1$s · %2$s</string>
-    <string name="health_care_in_days">en %1$s</string>
-    <string name="health_care_today">hoy</string>
-    <string name="health_care_overdue">atrasada %1$s</string>
+    <string name="health_care_in_days">En %1$s</string>
+    <string name="health_care_overdue">%1$s tarde</string>
     <string name="health_care_last">Última: %1$s</string>
     <string name="health_care_no_date">Última: sin registrar</string>
-    <string name="health_care_reminder">Aviso</string>
     <string name="health_offline_note">Los avisos llegan aunque no tengas internet.</string>
     <string name="health_permission_title">Los avisos están desactivados</string>
-    <string name="health_permission_body">Actívalos en los ajustes del teléfono para saber cuándo toca el próximo cuidado.</string>
-    <string name="health_permission_ask_body">Actívalos para saber cuándo toca el próximo cuidado.</string>
+    <string name="health_permission_body">Actívalos en los ajustes del teléfono para saber cuándo toca el próximo cuidado o la próxima dosis.</string>
+    <string name="health_permission_ask_body">Actívalos para saber cuándo toca el próximo cuidado o la próxima dosis.</string>
     <string name="health_permission_enable">Activar avisos</string>
 
     <string name="health_weight_empty_title">Aún no hay pesos</string>
@@ -35,9 +32,6 @@
     <string name="health_weight_delete_body">%1$s del %2$s. Podrás deshacerlo durante unos segundos.</string>
     <string name="health_delete">Eliminar</string>
     <string name="health_weight_deleted">Peso eliminado</string>
-    <string name="health_undo">Deshacer</string>
-    <string name="health_care_done_today">Hecho hoy</string>
-    <string name="health_care_done_message">Marcado como hecho hoy</string>
     <string name="health_weight_delete_row">Eliminar el peso del %1$s: %2$s</string>
     <string name="health_care_edit">Editar cuidado</string>
 
@@ -77,4 +71,101 @@
     <string name="weight_error_future">La fecha no puede ser futura</string>
     <string name="health_no_pet">Agrega una mascota antes de registrar sus cuidados y su peso.</string>
     <string name="care_not_found">Este cuidado ya no existe.</string>
+    <string name="health_back">Volver</string>
+    <string name="health_treatment">En tratamiento</string>
+    <string name="health_treatment_none">Sin medicinas por ahora.</string>
+    <string name="health_record">Registro de %1$s</string>
+    <string name="health_weight_none">Sin registrar</string>
+    <string name="health_last_event">%1$s, %2$s</string>
+    <string name="health_finished">Medicinas anteriores</string>
+    <string name="health_finished_on">Terminó el %1$s</string>
+
+    <!-- Medicinas. La app nunca sugiere dosis ni dice que una dosis se olvidó. -->
+    <string name="medication_add">Agregar medicina</string>
+    <string name="medication_new">Nueva medicina</string>
+    <string name="medication_edit">Editar medicina</string>
+    <string name="medication_open">Ver medicina</string>
+    <string name="medication_day_of">Día %1$d de %2$d</string>
+    <string name="medication_day">Día %1$d</string>
+    <string name="medication_doses_of">%1$d de %2$d dosis</string>
+    <plurals name="medication_doses">
+        <item quantity="one">%1$d dosis dada</item>
+        <item quantity="other">%1$d dosis dadas</item>
+    </plurals>
+    <string name="medication_finished">Tratamiento terminado</string>
+    <string name="medication_prescribed">Lo que indicó tu veterinaria</string>
+    <string name="medication_dose">Dosis</string>
+    <string name="medication_frequency">Frecuencia</string>
+    <plurals name="medication_every">
+        <item quantity="one">Cada hora</item>
+        <item quantity="other">Cada %1$d horas</item>
+    </plurals>
+    <string name="medication_start">Inicio</string>
+    <string name="medication_end">Fin</string>
+    <string name="medication_no_end">Sin fecha de fin</string>
+    <string name="medication_no_advice">BestID no sugiere dosis. Si tienes una duda, llama a tu veterinaria.</string>
+    <string name="medication_call">Llamar a %1$s</string>
+    <string name="medication_form_hint">Copia los datos de la receta tal como te los dio tu veterinaria.</string>
+    <string name="medication_name">Medicina</string>
+    <string name="medication_name_placeholder">Ej. Gotas para el oído</string>
+    <string name="medication_dose_placeholder">Ej. 3 gotas, oído derecho</string>
+    <string name="medication_hours">Cada cuántas horas</string>
+    <string name="medication_hours_placeholder">Ej. 12</string>
+    <string name="medication_hours_help">Una vez al día son 24 horas.</string>
+    <string name="medication_first_time">Hora de la primera dosis</string>
+    <string name="medication_clear_end">Quitar la fecha de fin</string>
+    <string name="medication_reminder_help">A la hora de cada dosis</string>
+    <string name="medication_save">Guardar medicina</string>
+    <string name="medication_delete">Eliminar medicina</string>
+    <string name="medication_delete_title">¿Eliminar esta medicina?</string>
+    <string name="medication_delete_body">Se borra con sus dosis y avisos. Podrás deshacerlo durante unos segundos.</string>
+    <string name="medication_deleted">Medicina eliminada</string>
+    <string name="medication_not_found">Esta medicina ya no existe.</string>
+    <string name="medication_error_name">Escribe el nombre de la medicina</string>
+    <string name="medication_error_hours">Escribe cada cuántas horas se da</string>
+    <string name="medication_error_start">Elige el día de la primera dosis</string>
+    <string name="medication_error_time">Elige la hora de la primera dosis</string>
+    <string name="medication_error_end">El fin no puede ser antes del inicio</string>
+
+    <!-- Historial, síntomas, celo y gestación -->
+    <string name="log_history">Historial médico</string>
+    <string name="log_history_hint">Visitas, cirugías y diagnósticos</string>
+    <string name="log_history_empty">Anota sus visitas, diagnósticos y cirugías, con fotos de las recetas.</string>
+    <string name="log_symptoms">Síntomas</string>
+    <string name="log_symptoms_hint">Lo que notas entre visitas</string>
+    <string name="log_symptoms_empty">Anota lo que notes y cuándo empezó.</string>
+    <string name="log_symptoms_info">Sirve para contárselo a tu veterinaria. BestID no da diagnósticos.</string>
+    <string name="log_cycle">Celo y gestación</string>
+    <string name="log_cycle_hint">Fechas de inicio y fin</string>
+    <string name="log_cycle_empty">Anota cuándo empieza y cuándo termina.</string>
+    <string name="log_add_history">Agregar al historial</string>
+    <string name="log_add_symptom">Agregar síntoma</string>
+    <string name="log_add_cycle">Agregar celo o gestación</string>
+    <string name="log_all">Todo</string>
+    <string name="log_empty_title">Aún no hay nada anotado</string>
+    <string name="log_empty_filter">Nada de este tipo por ahora.</string>
+    <string name="log_open">Ver o editar</string>
+    <string name="log_until">Hasta el %1$s</string>
+    <plurals name="log_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="other">%1$d fotos</item>
+    </plurals>
+    <string name="event_edit">Editar registro</string>
+    <string name="event_title_visit">Motivo</string>
+    <string name="event_title_symptom">¿Qué notaste?</string>
+    <string name="event_title_note">Título</string>
+    <string name="event_hint_visit">Ej. Control anual</string>
+    <string name="event_hint_diagnosis">Ej. Otitis externa</string>
+    <string name="event_hint_surgery">Ej. Limpieza dental</string>
+    <string name="event_hint_symptom">Ej. Se rasca el oído</string>
+    <string name="event_hint_note">Ej. Cambió de veterinaria</string>
+    <string name="event_notes">Notas</string>
+    <string name="event_save">Guardar</string>
+    <string name="event_delete">Eliminar registro</string>
+    <string name="event_delete_title">¿Eliminar este registro?</string>
+    <string name="event_delete_body">Se borra con sus fotos. Podrás deshacerlo durante unos segundos.</string>
+    <string name="event_deleted">Registro eliminado</string>
+    <string name="event_not_found">Este registro ya no existe.</string>
+    <string name="event_error_title">Escribe qué pasó</string>
+    <string name="event_error_date">Elige la fecha</string>
 </resources>

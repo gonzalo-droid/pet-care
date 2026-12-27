@@ -1,5 +1,17 @@
 package com.bestid.core.data
 
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.LocalDateTime
+import com.bestid.core.data.repository.RoomPetDocumentRepository
+import com.bestid.core.data.repository.RoomHealthEventRepository
+import com.bestid.core.data.repository.RoomMedicationRepository
+import com.bestid.core.model.PetDocument
+import com.bestid.core.model.Medication
+import com.bestid.core.model.HealthEventKind
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.Food
+import com.bestid.core.model.DoseLog
+import com.bestid.core.model.DocumentKind
 import androidx.room.Room
 import com.bestid.core.data.backup.OkioBackupArchive
 import com.bestid.core.data.backup.RoomBackupStore
@@ -62,7 +74,8 @@ class BackupArchiveTest {
 
     private val lilith = Pet(
         "lilith", "Lilith", Species.CAT, "Mestiza", Sex.FEMALE, LocalDate(2023, 3, 1), null, "Mancha blanca en la cola",
-        "Tutor de Prueba", null, "photos/foto-lilith.jpg", t0, t0, null, microchip = "604000000000001",
+        "Tutor de Prueba", null, "photos/foto-lilith.jpg", t0, t0, null, microchip = "604000000000001", allergies = "Pollo", conditions = "Otitis frecuente",
+        food = Food("Croquetas", "Bolsa de 3 kg", "30 g", listOf(LocalTime(7, 0), LocalTime(19, 0)), "Pollo, leche", null), vetId = "vet-1",
     )
     private val record = VaccineRecord(
         id = "v1", petId = "lilith", applicationDate = LocalDate(2025, 12, 21), nextDate = LocalDate(2026, 12, 21),
@@ -73,6 +86,12 @@ class BackupArchiveTest {
     )
     private val deletedRecord = record.copy(id = "v0", applicationDate = LocalDate(2024, 6, 29), deletedAt = t0)
     private val care = CareTask("c1", "lilith", CareKind.DEWORM_INTERNAL, null, LocalDate(2026, 10, 1), 3, IntervalUnit.MONTH, LocalDate(2027, 1, 1), true, t0, t0, null)
+    private val medication = Medication(
+        "m1", "lilith", "Gotas para el oído", "3 gotas", 12, LocalDateTime(2026, 12, 3, 8, 0), LocalDate(2026, 12, 12), true, t0, t0, null,
+    )
+    private val dose = DoseLog("m1", 0, t0, t0, null)
+    private val event = HealthEvent("e1", "lilith", HealthEventKind.DIAGNOSIS, LocalDate(2026, 12, 3), null, "Otitis externa", null, listOf("pagina-1"), t0, t0, null)
+    private val document = PetDocument("d1", "lilith", DocumentKind.TRAVEL, null, LocalDate(2026, 12, 18), null, emptyList(), t0, t0, null)
     private val photos = listOf(
         Photo("pagina-1", "photos/pagina-1.jpg", 2000, 1500, t0),
         Photo("foto-lilith", "photos/foto-lilith.jpg", 800, 800, t0),
@@ -85,6 +104,9 @@ class BackupArchiveTest {
         RoomVaccineTypeRepository(phoneA).insert(VaccineType("custom:leucemia", "Leucemia felina", setOf(Species.CAT), true))
         RoomVaccineRecordRepository(phoneA).apply { upsert(record); upsert(deletedRecord) }
         phoneA.careTaskDao().upsert(with(care) { com.bestid.core.data.db.CareTaskEntity(id, petId, kind.name, title, lastDate.toString(), intervalValue, intervalUnit?.name, nextDate.toString(), reminderEnabled, t0.toEpochMilliseconds(), t0.toEpochMilliseconds(), null) })
+        RoomMedicationRepository(phoneA).apply { upsert(medication); upsertDose(dose) }
+        RoomHealthEventRepository(phoneA).upsert(event)
+        RoomPetDocumentRepository(phoneA).upsert(document)
         photos.forEach { RoomPhotoRepository(phoneA).insert(it) }
         filesA.write("photos/pagina-1.jpg", byteArrayOf(1, 2, 3, 4))
         filesA.write("photos/foto-lilith.jpg", byteArrayOf(5, 6))
@@ -107,6 +129,10 @@ class BackupArchiveTest {
         assertEquals(listOf(lilith), restored.pets)
         assertEquals(setOf(record, deletedRecord), restored.records.toSet())
         assertEquals(listOf(care), restored.cares)
+        assertEquals(listOf(medication), restored.medications)
+        assertEquals(listOf(dose), restored.doses)
+        assertEquals(listOf(event), restored.events)
+        assertEquals(listOf(document), restored.documents)
         assertEquals(listOf("Leucemia felina"), restored.vaccineTypes.map { it.label })
     }
 

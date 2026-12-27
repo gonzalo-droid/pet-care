@@ -42,12 +42,14 @@ kotlin {
             implementation(libs.koin.test)
         }
         iosTest.dependencies {
+            implementation(projects.core.testing)
             implementation(libs.compose.ui.test)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.datastore.preferences)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.koin.test)
+            implementation(libs.ktor.client.core)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.datastore.preferences)
         }

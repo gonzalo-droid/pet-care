@@ -1,5 +1,12 @@
 package com.bestid.app
 
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithText
+import org.koin.mp.KoinPlatform
+import kotlinx.coroutines.runBlocking
+import com.bestid.core.domain.port.LanguageChoice
+import com.bestid.core.domain.port.AppearanceStore
+import com.bestid.core.domain.port.Appearance
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -24,9 +31,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.bestid.app.di.appModules
 import com.bestid.core.data.db.BestIdDatabase
+import com.bestid.core.domain.FakeAccounts
+import com.bestid.core.domain.FakeIdentitySource
+import com.bestid.core.domain.port.Accounts
 import com.bestid.core.domain.port.NotificationPermission
 import com.bestid.core.domain.port.NotificationScheduler
 import com.bestid.core.domain.reminder.PlannedReminder
+import com.bestid.core.platform.account.LocalIdentitySourceOverride
 import kotlinx.cinterop.ExperimentalForeignApi
 import okio.Path.Companion.toPath
 import org.koin.core.context.startKoin
@@ -45,6 +56,7 @@ import kotlin.test.Test
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalForeignApi::class)
 class AccessibilityUiTest {
+    private val accounts = FakeAccounts()
     private val dir = NSTemporaryDirectory() + NSUUID().UUIDString
 
     @BeforeTest
@@ -56,6 +68,7 @@ class AccessibilityUiTest {
                 appModules + module {
                     single<RoomDatabase.Builder<BestIdDatabase>> { Room.inMemoryDatabaseBuilder<BestIdDatabase>() }
                     single { PreferenceDataStoreFactory.createWithPath { "$dir/prefs.preferences_pb".toPath() } }
+                    single<Accounts> { accounts }
                     single<NotificationScheduler> {
                         object : NotificationScheduler {
                             override suspend fun permission() = NotificationPermission.DENIED
@@ -66,6 +79,8 @@ class AccessibilityUiTest {
                 },
             )
         }
+        // Los textos que buscan las pruebas están en español, sea cual sea el idioma del simulador.
+        runBlocking { KoinPlatform.getKoin().get<AppearanceStore>().set(Appearance(language = LanguageChoice.SPANISH)) }
     }
 
     @AfterTest
@@ -75,7 +90,10 @@ class AccessibilityUiTest {
     fun largeTextDoesNotCutAndTouchTargetsAreBigEnough() = runComposeUiTest {
         setContent {
             val base = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) { App() }
+            CompositionLocalProvider(
+                LocalDensity provides Density(base.density, fontScale = 2f),
+                LocalIdentitySourceOverride provides FakeIdentitySource(),
+            ) { App() }
         }
 
         waitForText("La cartilla de tu mascota")
@@ -86,8 +104,19 @@ class AccessibilityUiTest {
         onNodeWithText("Siguiente").performScrollTo().performClick()
         waitForText("Te avisamos cuándo le toca")
         checkScreen("Bienvenida 3")
+        onNodeWithText("Empezar").performScrollTo().performClick()
+        waitForText("Entra a BestID")
+        checkScreen("Entrar")
+        accounts.failure = IllegalStateException("sin internet")
+        onNodeWithText("Continuar con Google").performScrollTo().performClick()
+        waitForText("No pudimos entrar")
+        checkScreen("Entrar, con error")
+        accounts.failure = null
+        onNodeWithText("Entrar como invitado").performScrollTo().performClick()
+        waitForText("Empieza con tu mascota")
+        checkScreen("Empieza con tu mascota")
 
-        onNodeWithText("Empezar sin fotos").performScrollTo().performClick()
+        onNodeWithText("Agregar mascota").performScrollTo().performClick()
         waitForText("Nueva mascota")
         checkScreen("Nueva mascota")
         onNode(hasSetTextAction() and hasContentDescription("Nombre")).performTextInput("Lilith")
@@ -101,13 +130,50 @@ class AccessibilityUiTest {
             waitForIdle()
             checkScreen(tab)
         }
+        checkNewScreens()
 
         onNode(hasContentDescription("Ajustes")).performClick()
         waitForText("Hora de los avisos")
         checkScreen("Ajustes")
+        onNodeWithText("Continuar con Google").performScrollTo().performClick()
+        waitForText("Carla Mendoza")
+        onNodeWithText("Carla Mendoza").performClick()
+        waitForText("Entraste con Google")
+        checkScreen("Tu cuenta")
+        onNode(hasContentDescription("Volver")).performClick()
+        waitForText("Hora de los avisos")
         onNodeWithText("Aún no exportaste un respaldo").performScrollTo().performClick()
         waitForText("Exportar respaldo")
         checkScreen("Respaldo")
+    }
+
+    /** Lo que se abre desde "Agregar" y desde las filas de Salud y Mascota. Empieza y termina en Mascota. */
+    private fun ComposeUiTest.checkNewScreens() {
+        for ((option, title) in listOf("Medicina" to "Nueva medicina", "Peso" to "Guardar peso", "Visita" to "Esterilización", "Papeles" to "Nuevo documento")) {
+            onNode(hasContentDescription("Agregar")).performClick()
+            waitForText("¿Qué anotamos de Lilith?")
+            checkScreen("Agregar")
+            onNodeWithText(option).performScrollTo().performClick()
+            waitForText(title)
+            checkScreen(title)
+            onNode(hasContentDescription("Cerrar")).performClick()
+            waitForText("Su carnet")
+        }
+        for ((tab, row, body) in listOf(
+            Triple("Salud", "Historial médico", "Agregar al historial"),
+            Triple("Salud", "Peso", "Agregar peso"),
+            Triple("Mascota", "Comida", "Guardar comida"),
+            Triple("Mascota", "Documentos", "Agregar documento"),
+        )) {
+            // En Salud el título de la pantalla dice lo mismo que la pestaña, que va al final.
+            onAllNodesWithText(tab).onLast().performClick()
+            waitForIdle()
+            onNodeWithText(row).performScrollTo().performClick()
+            waitForText(body)
+            checkScreen(row)
+            onNode(hasContentDescription("Volver") or hasContentDescription("Cerrar")).performClick()
+            waitForIdle()
+        }
     }
 
     private fun ComposeUiTest.waitForText(text: String) {

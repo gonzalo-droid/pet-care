@@ -1,6 +1,9 @@
 package com.bestid.core.domain.reminder
 
 import com.bestid.core.model.CareTask
+import com.bestid.core.domain.schedule.MedicationSchedule
+import com.bestid.core.model.DoseLog
+import com.bestid.core.model.Medication
 import com.bestid.core.model.Pet
 import com.bestid.core.model.VaccineRecord
 import com.bestid.core.model.VaccineType
@@ -11,6 +14,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** Datos que necesita el motor. Solo se consideran mascotas, registros y cuidados activos. */
@@ -22,11 +26,16 @@ data class ReminderInput(
     val reminderTime: LocalTime,
     val now: Instant,
     val timeZone: TimeZone,
+    val medications: List<Medication> = emptyList(),
+    val doses: List<DoseLog> = emptyList(),
     /** iOS permite 64 avisos pendientes por app: se programan los 50 más cercanos (sección 11). */
     val limit: Int = MAX_SCHEDULED,
 ) {
     companion object {
         const val MAX_SCHEDULED = 50
+
+        /** Tope de dosis programadas: un tratamiento no deja sin aviso a una vacuna. */
+        const val MAX_DOSES = 30
     }
 }
 
@@ -37,6 +46,7 @@ data class ReminderInput(
  * - 7 días antes, 1 día antes y el mismo día, a la hora preferida; y un seguimiento a los 3 días.
  * - Una vacuna deja de avisar si ya hay un registro posterior de la misma mascota con algún tipo
  *   en común (ya se puso la siguiente dosis). Un cuidado se actualiza al registrar su última fecha.
+ * - Medicinas con aviso: a la hora de cada dosis que no se marcó, sin avisos previos ni seguimiento.
  * - Solo avisos futuros, ordenados y limitados a los [ReminderInput.limit] más cercanos.
  */
 object ReminderEngine {
@@ -57,13 +67,44 @@ object ReminderEngine {
                 add(Due(ReminderRefType.CARE, care.id, pet, ReminderSubject.Care(care.kind, care.title), date))
             }
         }
-        return dues.asSequence()
+        val order = compareBy<PlannedReminder> { it.fireAt }.thenBy { it.id }
+        val doses = input.doseReminders(pets).sortedWith(order).take(minOf(ReminderInput.MAX_DOSES, input.limit))
+        val dates = dues
             .flatMap { due -> ReminderKind.entries.map { kind -> due.toReminder(kind, input) } }
             .filter { it.fireAt > input.now }
-            .sortedWith(compareBy<PlannedReminder> { it.fireAt }.thenBy { it.id })
-            .take(input.limit)
-            .toList()
+            .sortedWith(order)
+            .take(input.limit - doses.size)
+        return (dates + doses).sortedWith(order)
     }
+
+    private fun ReminderInput.doseReminders(pets: Map<String, Pet>): List<PlannedReminder> {
+        val given = doses.groupBy({ it.medicationId }, { it.dose })
+        return medications.flatMap { medication ->
+            val pet = pets[medication.petId]
+            if (pet == null || medication.deletedAt != null || !medication.reminderEnabled) return@flatMap emptyList()
+            val subject = ReminderSubject.Medication(medication.name, medication.dose)
+            MedicationSchedule.upcoming(medication, given[medication.id].orEmpty().toSet(), now.toLocalDateTime(timeZone))
+                .take(ReminderInput.MAX_DOSES)
+                .map { dose ->
+                    PlannedReminder(
+                        id = "medication:${medication.id}:${dose.at}:${signature(pet, subject)}",
+                        refType = ReminderRefType.MEDICATION,
+                        refId = medication.id,
+                        petId = pet.id,
+                        petName = pet.name,
+                        subject = subject,
+                        kind = ReminderKind.SAME_DAY,
+                        dueDate = dose.at.date,
+                        fireAt = dose.at.toInstant(timeZone),
+                    )
+                }
+                .filter { it.fireAt > now }
+                .toList()
+        }
+    }
+
+    /** El ID incluye lo que se muestra (nombre, asunto) para reprogramar si cambia. */
+    private fun signature(pet: Pet, subject: ReminderSubject) = "${pet.name}|$subject".hashCode().toUInt().toString(16)
 
     private data class Due(
         val refType: ReminderRefType,
@@ -76,10 +117,8 @@ object ReminderEngine {
     private fun Due.toReminder(kind: ReminderKind, input: ReminderInput): PlannedReminder {
         val day = date.plus(DatePeriod(days = kind.daysFromDue))
         val fireAt = LocalDateTime(day, input.reminderTime).toInstant(input.timeZone)
-        // El ID incluye lo que se muestra (nombre, asunto) para reprogramar si cambia.
-        val signature = "${pet.name}|$subject".hashCode().toUInt().toString(16)
         return PlannedReminder(
-            id = "${refType.name.lowercase()}:$refId:${kind.name.lowercase()}:$date:$signature",
+            id = "${refType.name.lowercase()}:$refId:${kind.name.lowercase()}:$date:${signature(pet, subject)}",
             refType = refType,
             refId = refId,
             petId = pet.id,

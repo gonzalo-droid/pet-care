@@ -1,5 +1,8 @@
 package com.bestid.feature.settings
 
+import com.bestid.feature.settings.resources.backup_done_medications
+import com.bestid.feature.settings.resources.backup_done_events
+import com.bestid.feature.settings.resources.backup_done_documents
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +28,7 @@ import com.bestid.core.domain.backup.ImportResult
 import com.bestid.core.domain.port.AppClock
 import com.bestid.core.domain.reminder.ShouldAskNotificationPermission
 import com.bestid.core.domain.usecase.ObserveLastBackup
+import com.bestid.core.navigation.AccountRoute
 import com.bestid.core.navigation.BackupRoute
 import com.bestid.core.navigation.LicensesRoute
 import com.bestid.core.navigation.SettingsRoute
@@ -225,8 +229,11 @@ private fun summaryText(summary: BackupSummary): String {
     val parts = listOfNotNull(
         summary.pets.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_pets, it, it) },
         summary.records.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_vaccines, it, it) },
+        summary.medications.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_medications, it, it) },
         summary.cares.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_cares, it, it) },
+        summary.events.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_events, it, it) },
         summary.weights.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_weights, it, it) },
+        summary.documents.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_documents, it, it) },
         summary.photos.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.backup_done_photos, it, it) },
     )
     if (parts.isEmpty()) return stringResource(Res.string.backup_done_nothing)
@@ -241,6 +248,9 @@ fun NavGraphBuilder.settingsFlows(
     onOpenBackup: () -> Unit,
     onOpenCatalog: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenAccount: () -> Unit,
+    onOpenPet: () -> Unit,
+    onAddPet: () -> Unit,
     onDeletedAll: () -> Unit,
     onAskPermission: () -> Unit,
 ) {
@@ -250,8 +260,12 @@ fun NavGraphBuilder.settingsFlows(
             onOpenBackup = onOpenBackup,
             onOpenCatalog = onOpenCatalog,
             onOpenLicenses = onOpenLicenses,
+            onOpenAccount = onOpenAccount,
             onDeletedAll = onDeletedAll,
         )
+    }
+    composable<AccountRoute> {
+        AccountScreen(onClose = onClose, onOpenBackup = onOpenBackup, onOpenPet = onOpenPet, onAddPet = onAddPet)
     }
     composable<LicensesRoute> { LicensesScreen(onClose = onClose) }
     composable<BackupRoute> { entry ->
@@ -262,4 +276,5 @@ fun NavGraphBuilder.settingsFlows(
 val settingsModule = module {
     viewModelOf(::SettingsViewModel)
     viewModelOf(::BackupViewModel)
+    viewModelOf(::AccountViewModel)
 }

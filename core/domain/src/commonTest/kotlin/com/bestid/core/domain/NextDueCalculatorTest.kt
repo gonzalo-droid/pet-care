@@ -49,4 +49,21 @@ class NextDueCalculatorTest {
         assertEquals("recent", due.record.id)
         assertEquals(-10, due.daysLeft)
     }
+
+    @Test
+    fun agendaListsUpcomingByDateAndSkipsTheOldOnes() {
+        val agenda = NextDueCalculator.agenda(
+            listOf(record("far", LocalDate(2027, 6, 1)), record("old", LocalDate(2026, 1, 1)), record("near", LocalDate(2026, 12, 31))),
+            today,
+        )
+        assertEquals(listOf("near", "far"), agenda.map { it.record.id })
+    }
+
+    @Test
+    fun anOverdueDoseIsNotPendingOnceTheSameVaccineIsAppliedAgain() {
+        val overdue = record("old", LocalDate(2026, 1, 1))
+        val again = overdue.copy(id = "new", applicationDate = LocalDate(2026, 1, 5), nextDate = null)
+        assertNull(NextDueCalculator.nextDue(listOf(overdue, again), today))
+        assertEquals("old", NextDueCalculator.nextDue(listOf(overdue, again.copy(typeIds = listOf("leucemia"))), today)?.record?.id)
+    }
 }

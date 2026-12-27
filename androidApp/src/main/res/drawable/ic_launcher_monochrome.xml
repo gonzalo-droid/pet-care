@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La placa en un solo color (íconos con tema de Android 13): los ojos y el ojal son huecos. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.56" android:scaleY="0.56" android:translateX="20.40" android:translateY="20.40">
+        <path android:fillColor="#FFFFFF" android:pathData="M22 58 21 24C21 15 29 12 36 17L66 34z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M88 30C104 34 114 46 114 62 114 82 103 92 97 84z"/>
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M17,66a41,41 0 1,0 82,0a41,41 0 1,0 -82,0z M49.5,40a6.5,6.5 0 1,0 13,0a6.5,6.5 0 1,0 -13,0z M35,65a6,6 0 1,0 12,0a6,6 0 1,0 -12,0z M67,65a6,6 0 1,0 12,0a6,6 0 1,0 -12,0z M50.5,76a6.5,4.5 0 1,0 13,0a6.5,4.5 0 1,0 -13,0z"/>
+    </group>
+</vector>

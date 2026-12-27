@@ -4,6 +4,7 @@ import com.bestid.app.navigation.MainViewModel
 import com.bestid.core.data.di.dataModule
 import com.bestid.core.domain.di.domainModule
 import com.bestid.core.platform.platformModule
+import com.bestid.core.ui.uiModule
 import com.bestid.feature.cartilla.cartillaModule
 import com.bestid.feature.health.healthModule
 import com.bestid.feature.home.homeModule
@@ -26,6 +27,7 @@ val appModules: List<Module> = listOf(
     dataModule,
     platformModule(),
     domainModule,
+    uiModule,
     appModule,
     homeModule,
     cartillaModule,

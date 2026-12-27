@@ -10,7 +10,9 @@ import com.bestid.core.domain.port.VetRepository
 import com.bestid.core.domain.port.WeightRepository
 import com.bestid.core.domain.schedule.NextDue
 import com.bestid.core.domain.schedule.NextDueCalculator
+import com.bestid.core.domain.usecase.ObserveTreatments
 import com.bestid.core.model.CareTask
+import com.bestid.core.model.Medication
 import com.bestid.core.model.Pet
 import com.bestid.core.model.Photo
 import com.bestid.core.model.VaccineRecord
@@ -24,6 +26,8 @@ import kotlinx.datetime.LocalDate
  * nombre del tutor sin marcar (D58). La dirección nunca va en la ficha (D34).
  */
 data class SheetOptions(
+    /** Alergias y condiciones. */
+    val includeAlerts: Boolean = true,
     val includeVaccines: Boolean = true,
     val includeCardPhotos: Boolean = true,
     val includeCare: Boolean = true,
@@ -45,6 +49,8 @@ data class PetSheet(
     val nextDue: NextDue?,
     /** Desparasitaciones y otros cuidados, por próxima fecha. */
     val care: List<CareTask>,
+    /** Medicinas del tratamiento en curso. */
+    val medications: List<Medication>,
     val weights: List<WeightEntry>,
     /** Páginas de la cartilla, sin repetir, en el orden de las vacunas. */
     val cardPhotos: List<Photo>,
@@ -59,6 +65,7 @@ class BuildPetSheet(
     private val vets: VetRepository,
     private val care: CareTaskRepository,
     private val weights: WeightRepository,
+    private val treatments: ObserveTreatments,
     private val photos: PhotoRepository,
     private val clock: AppClock,
 ) {
@@ -73,11 +80,17 @@ class BuildPetSheet(
         val pageIds = if (options.includeCardPhotos) petRecords.flatMap { it.sourcePhotoIds }.distinct() else emptyList()
         val pages = photos.get(pageIds).associateBy { it.id }
         return PetSheet(
-            pet = pet.copy(ownerName = pet.ownerName.takeIf { options.includeOwnerName }, ownerAddress = null),
+            pet = pet.copy(
+                ownerName = pet.ownerName.takeIf { options.includeOwnerName },
+                ownerAddress = null,
+                allergies = pet.allergies.takeIf { options.includeAlerts },
+                conditions = pet.conditions.takeIf { options.includeAlerts },
+            ),
             vaccinesIncluded = options.includeVaccines,
             vaccines = vaccines,
             nextDue = NextDueCalculator.nextDue(petRecords, today),
             care = if (options.includeCare) care.observeForPet(petId).first() else emptyList(),
+            medications = if (options.includeCare) treatments(petId).first().filter { it.next != null }.map { it.medication } else emptyList(),
             weights = if (options.includeWeight) weights.observeForPet(petId).first() else emptyList(),
             cardPhotos = pageIds.mapNotNull { pages[it] },
             generatedOn = today,

@@ -26,6 +26,19 @@ data class BestIdElevation(val card: Dp = 6.dp)
 @Immutable
 data class BestIdSizes(
     val minTouch: Dp = 48.dp,
+    /** Disco "+" de la barra de abajo y cuánto sobresale. */
+    val barDisc: Dp = 60.dp,
+    val barLift: Dp = 14.dp,
+    /** Marca de una dosis en su cuadrícula y tramo de un día en la barra de avance. */
+    val doseMark: Dp = 24.dp,
+    val dayBar: Dp = 8.dp,
+    /** Línea chica del peso en Salud. */
+    val sparkWidth: Dp = 72.dp,
+    val sparkHeight: Dp = 28.dp,
+    /** Dibujo de un documento en su tarjeta. */
+    val documentArt: Dp = 104.dp,
+    /** Retrato de "Agregar", hasta donde sube la hoja. */
+    val addPortrait: Dp = 220.dp,
     /** Ancho máximo del contenido en tablets e iPad (TAB-01): se centra y el resto es fondo. */
     val contentMaxWidth: Dp = 720.dp,
     val primaryButton: Dp = 58.dp,
@@ -38,30 +51,39 @@ data class BestIdSizes(
     val avatarMedium: Dp = 56.dp,
     val avatarLarge: Dp = 96.dp,
     val thumb: Dp = 72.dp,
-    /** Ilustraciones de gato y perro de la Bienvenida. */
-    val illustration: Dp = 120.dp,
-    /** Íconos grandes de la introducción y su círculo de fondo. */
-    val introIcon: Dp = 32.dp,
-    val introIconCircle: Dp = 72.dp,
-    /** Puntos del indicador de páginas: el activo es más ancho (no solo cambia el color). */
-    val pageDot: Dp = 8.dp,
-    val pageDotActive: Dp = 24.dp,
+    /** Ojal del botón principal: distancia de su centro al borde, radio y grosor del aro. */
+    val eyeletInset: Dp = 27.dp,
+    val eyelet: Dp = 9.dp,
+    val eyeletRing: Dp = 4.dp,
+    /** Correa del collar, su gancho y la placa grande que cuelga de ella. */
+    val strap: Dp = 16.dp,
+    val hookWidth: Dp = 13.dp,
+    val hookHeight: Dp = 28.dp,
+    val collarTag: Dp = 132.dp,
+    val medal: Dp = 72.dp,
+    val sticker: Dp = 82.dp,
+    /** Sticker de la Cartilla y el hueco del próximo. */
+    val albumSticker: Dp = 116.dp,
+    /** Encabezado de Inicio: el retrato (o la foto), dónde empieza la hoja que lo tapa y dónde cuelga la placa. */
+    val heroPortrait: Dp = 300.dp,
+    val heroPhoto: Dp = 236.dp,
+    val heroSheetTop: Dp = 270.dp,
+    val heroTagTop: Dp = 190.dp,
+    /** Marca: placa con el nombre al lado. */
+    val brandLogo: Dp = 44.dp,
+    /** Escena con la mascota (primer uso): el alto al que se dibuja y entre cuáles se escala. */
+    val heroScene: Dp = 430.dp,
+    val heroMin: Dp = 240.dp,
+    val heroMax: Dp = 520.dp,
+    /** Puntos del indicador de páginas: el activo es una placa más grande (no solo cambia el color). */
+    val pageDot: Dp = 14.dp,
+    val pageDotActive: Dp = 26.dp,
     val border: Dp = 2.dp,
     val chartHeight: Dp = 200.dp,
-    val ring: Dp = 112.dp,
-    val ringStroke: Dp = 10.dp,
-    val dateTile: Dp = 52.dp,
+    val dateTile: Dp = 60.dp,
     /** Cuadro con el ícono de una StatCard. */
     val statIcon: Dp = 34.dp,
     val actionPill: Dp = 40.dp,
-    val rail: Dp = 2.dp,
-    /** Carnet: alto del encabezado verde, cuánto lo monta el avatar, aro del avatar, paso de la trama y muescas. */
-    val idCardHeader: Dp = 96.dp,
-    val idCardAvatarLift: Dp = 44.dp,
-    val idCardRing: Dp = 5.dp,
-    val idCardDots: Dp = 44.dp,
-    /** Radio de cada punto de la trama y su distancia al borde de la celda. */
-    val idCardDotRadius: Dp = 7.dp,
-    val idCardDotOffset: Dp = 20.dp,
-    val idCardNotch: Dp = 20.dp,
+    /** Retrato del carnet. */
+    val idCardPortrait: Dp = 152.dp,
 )

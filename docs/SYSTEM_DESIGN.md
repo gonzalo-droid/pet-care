@@ -39,16 +39,16 @@ Enlaces:
 |---|---|---|
 | Plataformas | Android e iOS desde el lanzamiento | [Decidido] |
 | Tecnología | Kotlin Multiplatform con interfaz compartida en Compose Multiplatform | [Decidido] |
-| Datos | Solo en el teléfono. Sin cuenta, sin login, sin sincronización en el MVP (D61). Avisos locales, sin push (D62) | [Decidido] |
-| Backend | Sin servidor propio y sin base de datos en la nube: datos solo en el teléfono (D61). Firebase (proyecto `bestid-c931a`) se usa solo para Crashlytics (D48) y, con M3, para leer la cartilla con Firebase AI Logic (D57). Sin notificaciones push (D62) | [Decidido] |
+| Datos | Solo en el teléfono, sin sincronización en el MVP (D61). El ingreso con Google o Apple es opcional y no guarda copia (D66). Avisos locales, sin push (D62) | [Decidido] |
+| Backend | Sin servidor propio y sin base de datos en la nube: datos solo en el teléfono (D61). Firebase (proyecto `bestid-c931a`) se usa para Crashlytics (D48), para el ingreso opcional con Firebase Auth (D66) y, con M3, para leer la cartilla con Firebase AI Logic (D57). Sin notificaciones push (D62) | [Decidido] |
 | Equipo | Gonzalo desarrolla | [Decidido] |
 | Nombre | BestID ("bestie" + ID: la identidad de tu mascota). En tienda va con complemento: "BestID: cartilla de tu mascota". Riesgos: en español puede leerse "vestid"; existen "bestID Attendance" (app de asistencia, otra categoría) y un desarrollador "VestID" en Google Play. Revisar marca en INDECOPI antes de publicar (sección 20) | [Decidido, con riesgo] |
 | Catálogo de vacunas por especie | Lo valida un veterinario antes del lanzamiento | [Decidido] |
 | Respaldo | Exportar e importar un archivo de respaldo, más el respaldo del sistema operativo | [Decidido] |
 | Primer uso | Empieza escaneando: la foto crea la mascota y sus vacunas | [Decidido] |
 | Navegación | 4 pestañas: Inicio, Cartilla, Salud, Mascota. Compartir es un botón, no una pestaña | [Decidido] |
-| Alcance del lanzamiento | Escaneo, vacunas a mano, cartilla, avisos, desparasitación y otros cuidados, peso con gráfico, compartir en PDF, varias mascotas | [Decidido] |
-| Fuera del MVP | Cuenta y nube, enlace compartible, tema oscuro, citas, recetas, gastos, QR, panel para veterinarias, cobro (plan de pago con RevenueCat después de la beta, D63) | [Decidido] |
+| Alcance del lanzamiento | Escaneo, vacunas a mano, cartilla, avisos, desparasitación y otros cuidados, medicinas con aviso por dosis, historial médico, síntomas, celo, comida y documentos (D67), peso con gráfico, compartir en PDF, varias mascotas, tema oscuro e inglés (D68) | [Decidido] |
+| Fuera del MVP | Copia en la nube (la cuenta es solo local, D66), enlace compartible, citas, recetas (las emite la veterinaria: la app solo copia la indicación), gastos, QR, panel para veterinarias, cobro (plan de pago con RevenueCat después de la beta, D63) | [Decidido] |
 
 ## 3. Historias de usuario
 
@@ -74,15 +74,17 @@ Onboarding (sin pestañas)
   O1 Bienvenida -> O2 Captura -> O3 Leyendo -> O4 Revisar lectura -> O5 Permiso de avisos -> Inicio
   O1 "Empezar sin cartilla" -> P2 Agregar mascota (mínimo) -> O5 -> Inicio
 
-App (barra superior con selector de mascota + barra inferior de 4 pestañas)
+App (barra superior con selector de mascota + barra inferior de 4 pestañas y "+" al centro)
+  "+"        -> ¿Qué anotamos?: foto de la cartilla, vacuna, medicina, cuidado, peso, visita, síntoma, celo, papeles
   Inicio     -> Ajustes (ícono), Captura, Detalle de vacuna, Salud
   Cartilla   -> Detalle de vacuna -> Editar vacuna
              -> Agregar vacuna (Captura o A mano)
              -> Compartir (botón)
-  Salud      -> segmento Cuidados | Peso
-             -> Agregar o editar cuidado, Agregar peso
+  Salud      -> Medicina, Agregar o editar cuidado
+             -> Peso, Historial médico, Síntomas, Celo y gestación
   Mascota    -> Editar mascota, Agregar mascota, Eliminar mascota
-Ajustes      -> Respaldo (exportar, importar), Avisos, Privacidad, Acerca de
+             -> Comida, Documentos, llamar a la veterinaria
+Ajustes      -> Apariencia (tema, idioma), Avisos, Respaldo (exportar, importar), Tu cuenta, Privacidad, Acerca de
 ```
 
 La barra superior muestra el selector de mascota (avatar y nombre, toca para cambiar o agregar) en las 4 pestañas. Todas las pestañas muestran datos solo de la mascota seleccionada. La selección se recuerda entre sesiones.
@@ -91,24 +93,31 @@ La barra superior muestra el selector de mascota (avatar y nombre, toca para cam
 
 | ID | Pantalla | Ruta | Tipo | Contenido clave |
 |---|---|---|---|---|
-| O1 | Bienvenida | `onboarding/welcome` | Pantalla completa | Tres páginas deslizables (D46): qué es, qué guarda y los avisos. La última lleva "Escanear cartilla" (principal), "Empezar sin cartilla" (secundario) y "Tengo un respaldo" |
+| O1 | Bienvenida | `onboarding/welcome` | Pantalla completa | Tres páginas deslizables (D46, D65): qué es, qué guarda y los avisos. "Saltar" y "Empezar" llevan a "Empieza con tu mascota": "Agregar mascota" (principal), "Empezar con las fotos de su cartilla" (secundario) y "Tengo un respaldo" |
+| O1b | Entrar | `onboarding/welcome` | Página de O1 | Entre las tres páginas y "Empieza con tu mascota" (D66). "Continuar con Apple" (solo iPhone), "Continuar con Google" y "Entrar como invitado". Estados: conectando, no pudimos entrar y ese correo ya entra con otro botón. No aparece si ya hay cuenta o si Firebase no está configurado |
 | O2 | Captura | `scan/capture` | Flujo modal | Consejos de foto, "Tomar foto" (cámara del sistema), "Elegir de galería" (hasta 4 páginas), miniaturas de las páginas elegidas, "Leer cartilla" |
 | O3 | Leyendo | `scan/reading` | Estado | Progreso, texto "Estamos leyendo la cartilla", cancelar. Errores: sin internet, no se pudo leer |
 | O4 | Revisar lectura | `scan/review` | Flujo modal | Sección Mascota detectada (si es primer uso o no coincide) y lista de registros detectados, cada uno confirmable o descartable. Campos dudosos en durazno con ícono y la palabra "Revisa", resueltos con una pregunta o un campo. Aviso de paneles vacíos ignorados. "Guardar N vacunas" fijo al pie |
 | O5 | Permiso de avisos | `onboarding/notifications` | Pantalla completa | Explica para qué son los avisos y luego pide el permiso del sistema. "Ahora no" permitido |
-| H1 | Inicio | `home` | Pestaña | Tarjeta de mascota, próximo aviso con días restantes, última vacuna, último peso, botón "Escanear cartilla" |
-| C1 | Cartilla | `cartilla` | Pestaña | Próxima dosis, lista de registros por fecha, botones "Agregar vacuna" y "Compartir" |
+| H1 | Inicio | `home` | Pestaña | La mascota con la placa de lo que falta (días, "Hoy", días tarde en rojo o "Sin fecha"), acción de lo que toca hoy o está atrasado ("Hecho hoy" o "Registrar la vacuna"), las dosis de hoy con "Ya se la di", "Lo que sigue" con hasta 3 fechas, última vacuna, último peso y "Agregar vacuna" |
+| C1 | Cartilla | `cartilla` | Pestaña | Álbum: el hueco del próximo sticker, una página por año con un sticker por vacuna, botones "Agregar vacuna" y "Compartir ficha". Si la especie no tiene vacunas en el catálogo, los stickers son cuidados hechos y visitas |
 | C2 | Detalle de vacuna | `vaccine/{id}` | Detalle | Fecha, próxima fecha, tipos, productos con lote, elaboración y vencimiento, veterinaria, foto original y foto del sticker, editar, eliminar |
 | C3 | Agregar o editar vacuna | `vaccine/edit?id=` | Formulario | Tipos filtrados por especie, "Otra" a mano, fecha, próxima fecha, y en "Más detalles" productos, lotes, veterinaria y foto del sticker |
 | C4 | Agregar vacuna: elegir método | hoja inferior | Hoja | "Escanear cartilla" o "Agregar a mano" |
-| S1 | Salud | `health?tab=care|weight` | Pestaña | Segmento Cuidados (lista con aviso activado o no) y Peso (gráfico, último registro, lista) |
+| S1 | Salud | `health` | Pestaña | En tratamiento (medicinas con su avance), Cuidados ("Hecho hoy"), registro de la mascota (peso, historial médico, síntomas, celo y gestación) y medicinas anteriores |
 | S2 | Agregar o editar cuidado | `care/edit?id=` | Formulario | Tipo (desparasitación interna, externa, otro), título si es otro, última fecha, intervalo en días o meses, aviso sí o no |
-| S3 | Agregar peso | `weight/new` | Formulario | Fecha (hoy por defecto), peso en kg |
-| M1 | Mascota | `pet` | Pestaña | Carnet BestID con foto, especie, sexo, raza, nacimiento, señas, tutor, número de vacunas y próxima fecha. Botones "Compartir carnet", "Completar datos" y "+ Agregar otra mascota" |
-| M2 | Agregar o editar mascota | `pet/edit?id=` | Formulario | Obligatorios: nombre y especie. En "Más detalles": raza, sexo, fecha de nacimiento (aproximada permitida), señas particulares, propietario, dirección, foto |
+| S3 | Peso | `weights`, `weight/new` | Detalle y formulario | Gráfico, último registro y lista. Fecha (hoy por defecto) y peso en kg |
+| S4 | Medicina | `medication/{id}`, `medication/edit?id=` | Detalle y formulario | "Ya se la di", cuadro de dosis de los últimos días, lo que indicó la veterinaria y botón para llamarla. Formulario: nombre, dosis, cada cuántas horas, primera dosis, fin y aviso |
+| S5 | Historial médico, Síntomas, Celo y gestación | `log/{grupo}`, `event/edit?id=` | Lista y formulario | Por año, con filtro por tipo. Tipo, título, fecha (y fin en celo o gestación), notas y fotos |
+| N1 | ¿Qué anotamos? | `add` | Flujo modal | Foto de la cartilla o a mano: vacuna, medicina, cuidado, peso, visita, síntoma, celo (no en machos) y papeles |
+| M1 | Mascota | `pet` | Pestaña | Carnet BestID con foto, especie, sexo, edad, alergias y condiciones, raza, nacimiento, señas, microchip y tutor. "Compartir ficha", editar, Comida, Documentos, Veterinaria con botón para llamar y "Agregar otra mascota" |
+| M2 | Agregar o editar mascota | `pet/edit?id=` | Formulario | Obligatorios: nombre y especie. En "Más detalles": raza, sexo, fecha de nacimiento (aproximada permitida), señas particulares, microchip, alergias, condiciones, veterinaria, propietario, dirección, foto |
+| M3 | Comida | `food`, `food/edit` | Detalle y formulario | Marca, presentación, cantidad por comida, horas, lo que le cae mal y notas |
+| M4 | Documentos | `documents`, `document/edit?id=` | Lista y formulario | Tipo, vencimiento, notas y fotos. El que vence en un mes o menos se destaca |
 | SH1 | Compartir ficha | `share` | Flujo modal | Vista previa, casillas de qué incluir, "Compartir PDF" (hoja del sistema, incluye WhatsApp) |
-| A1 | Ajustes | `settings` | Detalle | Respaldo, avisos (hora del aviso), privacidad, acerca de, versión |
+| A1 | Ajustes | `settings` | Detalle | Cuenta (entrar, o con quién se entró), tema, idioma, respaldo, avisos (hora del aviso), privacidad, acerca de, versión |
 | A2 | Respaldo | `settings/backup` | Detalle | "Exportar respaldo", "Importar respaldo", fecha del último respaldo exportado |
+| A3 | Tu cuenta | `settings/account` | Detalle | Nombre, correo y proveedor, las mascotas de este teléfono, dónde están los datos, "Cerrar sesión" y "Eliminar cuenta" (pide entrar una vez más; las mascotas se quedan) |
 
 ### Estados obligatorios en cada pantalla que aplique
 
@@ -142,6 +151,8 @@ Ajustes → Respaldo → "Exportar" genera un archivo `.zip` y abre la hoja del 
 
 ## 6. Prototipo y decisiones de diseño
 
+> La identidad visual cambió con D65 (colores, letra, botones, mascotas y Bienvenida). El prototipo de `docs/design` vale por la estructura de las pantallas, no por su aspecto.
+
 El prototipo tiene 15 tableros en 3 filas y coincide con este documento:
 - **Primer uso:** Bienvenida, Fotos de la cartilla, Leyendo, Revisar lectura, Permiso de avisos.
 - **App de 4 pestañas:** Inicio, Cartilla, Detalle de vacuna, Salud (Cuidados y Peso), Mascota.
@@ -163,36 +174,55 @@ Lo que el prototipo no muestra y se construye con los mismos componentes:
 
 | Token | Valor | Uso |
 |---|---|---|
-| bg | #FBF6EC | Fondo de pantallas |
+| bg | #F1FBF7 | Fondo de pantallas |
 | surface | #FFFFFF | Tarjetas y campos |
-| ink | #2B3A36 | Texto principal |
-| muted | #5A6B65 | Texto secundario |
-| line | #EADFCB | Bordes |
-| track | #EFE6D3 | Fondo del control segmentado |
-| outline | #CDBF9F | Separadores decorativos (1,82:1 sobre surface, no delimita controles) |
-| outlineStrong | #A48C55 | Borde de controles: botón secundario y punteado, campos, chips (3,25:1 sobre surface) |
-| primary | #2F7D68 | Acciones, elemento activo |
+| ink | #10312A | Texto principal y borde del botón secundario |
+| muted | #4A6059 | Texto secundario |
+| line | #DCE5E1 | Bordes |
+| track | #DFECE6 | Fondo del control segmentado |
+| outline | #A9BDB5 | Separadores decorativos (1,97:1 sobre surface, no delimita controles) |
+| outlineStrong | #6B8279 | Borde de controles: botón punteado, campos, chips (4,12:1 sobre surface) |
+| primary | #0F4A3C | Acciones, elemento activo |
 | onPrimary | #FFFFFF | Texto sobre primary |
-| primarySoft | #DDF1E8 | Estado correcto, selección |
-| primaryInk | #1F5E4D | Texto sobre primarySoft |
-| alert | #FFE0CC | Avisos y datos por confirmar |
-| alertInk | #7A3B1B | Texto sobre alert |
-| error | #B3261E | Errores de formulario |
+| primarySoft | #D3F2E6 | Estado correcto, selección |
+| primaryInk | #10312A | Texto sobre primarySoft |
+| eyelet | #8FCDB9 | Aro del ojal de la placa |
+| hook | #7C918A | Gancho de metal de la placa |
+| stitch | blanco al 55 % | Pespunte de la correa |
+| alert | #FFDCD3 | Avisos y datos por confirmar |
+| alertInk | #6E1A0B | Texto sobre alert |
+| error | #CC2F17 | Errores de formulario |
 
-Contraste verificado con la fórmula WCAG (prueba `ContrastTest`): onPrimary sobre primary 4,94:1; muted sobre bg 5,23:1; primary sobre bg 4,58:1; outlineStrong sobre surface 3,25:1. El texto no seleccionado del control segmentado usa ink. El color nunca es la única señal: los avisos llevan texto y los estados llevan etiqueta.
+Cada especie tiene además una `PetPalette` (D65): `ground` va detrás del retrato, `soft` es el fondo de su pantalla y `strap` es la correa.
 
-Tema oscuro: fuera del MVP. La app fuerza tema claro en ambas plataformas `[Decidido]`.
+| Paleta | ground | soft | strap |
+|---|---|---|---|
+| brand (sin mascota) | #B5E8D3 | #F1FBF7 | #E23D78 |
+| cat | #C9BBFF | #F5F1FF | #E23D78 |
+| dog | #FFD39B | #FFF6EA | #1F7FB5 |
+| rabbit | #FFBCD0 | #FFF2F6 | #7A5AE0 |
+| fish | #8FE3DA | #ECFAF8 | #F4B400 |
+| turtle | #C3E58C | #F5FBE9 | #F08A24 |
+| smallMammal | #F2CF7E | #FFF9E9 | #D9532C |
+| bird | #A8DDFF | #EFF8FF | #9A6238 |
+| reptile | #FFDD6B | #FFFAE5 | #8B5E3C |
+| other | #FFAF9A | #FFF3EF | #6B4BD8 |
+
+Contraste verificado con la fórmula WCAG (prueba `ContrastTest`): onPrimary sobre primary 10,17:1; muted sobre bg 6,40:1; primary sobre bg 9,63:1; error sobre bg 4,99:1; outlineStrong sobre bg 3,90:1; ink, muted y primary sobre el `soft` de cada paleta, 4,5:1 o más. El texto no seleccionado del control segmentado usa ink. El color nunca es la única señal: los avisos llevan texto y los estados llevan etiqueta.
+
+Tema oscuro (D68): mismo juego de tokens con otros valores (`DarkBestIdColors` en `Color.kt`); correas, placas, dibujos y stickers no cambian. `ContrastTest` mide los dos temas.
 
 ### Tipografía, forma y espacio
 
-- Fuente: Nunito (500, 700, 800), incluida en la app con Compose Resources. No se descarga.
-- Escala: display 32/800, título 26/800, subtítulo 20/800, tarjeta 18/800, cuerpo 16/700, apoyo 14/700, etiqueta de barra 13/700. Ningún texto de la app baja de 13.
+- Fuentes: Paytone One (400, su único peso) en títulos y números grandes, y Nunito (500, 700, 800) en el resto. Incluidas en la app con Compose Resources; no se descargan.
+- Escala: hero 44, display 30, título 26 y subtítulo 20 en Paytone One; tarjeta 18/800, cuerpo 16/700, apoyo 14/700, etiqueta de barra 13/700. Ningún texto de la app baja de 13.
 - Respeta la escala de texto del sistema hasta 200 % sin cortar contenido (usar `sp` y permitir que las tarjetas crezcan).
-- Radios: tarjetas 24 a 28, campos 18, botones 24, chips y badges completamente redondeados.
+- Radios: tarjetas 24 a 28, campos 18, botones 27, chips y badges completamente redondeados.
 - Espaciado base de 4: 4, 8, 12, 16, 20, 24, 32. Margen lateral de pantalla 20.
 - Alto táctil mínimo 48 dp. Botón principal 58, secundario 52.
+- La placa (D65): el botón principal tiene un ojal a la izquierda, radio 29 de ese lado y 16 del otro, sin sombra ni canto. Al tocarlo se balancea desde el ojal.
 - Íconos: Material Symbols Rounded, trazo 2, tamaño 24 `[Propuesta]`.
-- Ilustraciones: avatar genérico de gato y perro cuando no hay foto `[Pendiente]` encargar ilustraciones propias; usar placeholders simples mientras tanto.
+- Ilustraciones: un retrato por especie, de frente y con collar (`pet_*.xml`), cuando no hay foto (D65). "Otro" es un dinosaurio.
 
 ### Componentes (módulo `designsystem`)
 
@@ -203,31 +233,40 @@ Elevación (D44): las tarjetas de superficie (`PlainCard` y las que se construye
 | Componente | Props principales | Notas |
 |---|---|---|
 | AppTheme | content | Aplica tokens, fuente y formas |
-| MainScaffold | selectedTab, petSelector, content | Barra superior con selector y barra inferior de 4 pestañas |
+| MainScaffold | selectedTab, petSelector, containerColor, topBarColor, content | Barra superior con selector y barra inferior de 4 pestañas, con los colores de la especie. Cada pantalla centra su contenido con `centeredMaxWidth()` |
+| PetHero | species, photo, tag | La mascota en grande (foto o dibujo) con la placa colgando del collar (D65) |
 | FlowScaffold | title, onClose, content, bottomAction | Para flujos modales y formularios; botón principal fijo al pie |
 | PetSelector | pets, selectedId, onSelect, onAdd | Avatar y nombre; abre hoja con la lista |
-| BottomBar | selected, onSelect | Inicio, Cartilla, Salud, Mascota |
-| PrimaryButton, SecondaryButton, DashedButton, TextAction | text, onClick, icon?, loading? | Estados deshabilitado y cargando |
+| BottomBar | tabs, selected, onSelect, onAdd | Inicio, Cartilla, "+", Salud, Mascota |
+| SpeciesPicker | options, selected, onSelect | Los retratos de las nueve especies |
+| DoseCard, DoseGrid | dose, onGive; days, hours | La dosis que toca con "Ya se la di", y las de los últimos días |
+| TimeField | label, value, onClick, error? | Hora; abre un reloj |
+| PrimaryButton, SecondaryButton, DashedButton, TextAction | text, onClick, icon?, loading? | Estados deshabilitado y cargando. PrimaryButton es la placa con ojal (D65) |
+| ProviderButton | brand, text, onClick, enabled, loading | "Continuar con Apple" o "con Google", con los colores y el logo que exige cada marca, sin el ojal (D66) |
+| PetMedals | pets, onSelect, onAdd | Las mascotas colgadas de la correa y el hueco para agregar otra |
+| SmallButton | text, onClick | Acción corta que no ocupa todo el ancho ("Saltar") |
+| Strap, HangingMedal, CollarTag, EmptyCollarTag | color; icon, label; value, unit; text | La correa y lo que cuelga de ella (D65) |
+| HeroPage | palette, hero, top, content, bottom | Pantalla del primer uso: escena con la mascota, texto y botones al pie |
+| PageIndicator | count, current, description | La página actual es una placa llena y más grande |
 | FormField | label, value, onValueChange, placeholder, helper?, error?, optional?, keyboardType | Texto, número, teléfono, multilínea |
 | DateField | label, value, onChange, allowApproximate? | Abre selector nativo de fecha |
 | SelectField | label, options, selected | Para especie y tipo de cuidado |
 | ChipToggle | label, selected, onToggle | Para tipos de vacuna (multiselección) |
 | ChipChoice | label, selected, onSelect | Para sexo (selección única) |
-| SegmentedControl | options, selected | Para Salud (Cuidados, Peso) |
+| SegmentedControl | options, selected | Dos o tres opciones cortas |
 | SwitchRow | title, subtitle, checked | Para activar avisos de un cuidado |
 | ExpandableSection | title, content | "Más detalles" |
 | InfoCard, AlertCard, PlainCard | content | Fondo primarySoft, alert o surface |
 | StatCard | label, value, action? | Última vacuna, último peso |
-| VaccineRecordCard | record, onClick | Fecha, productos, chips de tipos, veterinaria |
-| DateTile | day, month, contentDescription, review? | Mosaico de día y mes; primarySoft, o alert con review cuando la fecha está por confirmar. Crece con la letra (D44) |
-| CountdownRing | value, unit, progress? | Anillo de cuenta regresiva de Inicio; crece con la letra y se lee junto al texto que acompaña |
+| AlbumSticker | art, name, detail, onClick, review? | Sticker de una vacuna en la página de su año; con review lleva "! Por confirmar" |
+| StickerSlot | day, month, contentDescription, color | Hueco punteado con la fecha de la próxima vacuna |
+| DateTile | day, month, contentDescription, review?, tint? | Círculo de día y mes; el color de la especie, o alert con review cuando la fecha está por confirmar. Crece con la letra (D44) |
 | ReviewStrip | text, actionText, onAction | Franja alert con ícono de advertencia (Warning) para un dato dudoso; toque de 48 dp o más |
-| TimelineItem | date, content | Riel con mosaico de fecha a la izquierda y la tarjeta al lado; con letra grande se apila (D43) |
 | ProgressRow | text, progress, actionText, onClick | Barra de avance con acción ("Faltan raza y tutor · Completar") en el carnet |
 | ReviewRecordBlock | draft, onChange, included, onToggleIncluded | Bloque de O4 con campos dudosos en durazno |
 | ListRow | label, value | Dos columnas |
 | Badge | text, tone (ok, alert, neutral) | |
-| PetAvatar | photo?, species, size | Placeholder por especie |
+| PetAvatar | photo?, species, size | Foto, o el retrato de su especie sobre su color |
 | PetIdCard | name, photo, species, subtitle, details, vaccineCount, nextDate, completion? | Carnet de la pestaña Mascota (encabezado con trama, avatar montado, datos llenos y ProgressRow si faltan, D44) y base de la ficha en PDF |
 | ReviewField | reason, content | Fondo alert, ícono y la palabra "Revisa"; contiene una pregunta (ChipChoice) o un campo |
 | NotificationPreview | title, body | Ejemplo de aviso en la pantalla de permiso |
@@ -272,6 +311,7 @@ Criterio de terminado de M0: cada componente tiene preview en estados normal, de
 | `ShareSheet` (compartir archivo) | `Intent.ACTION_SEND` con FileProvider | `UIActivityViewController` |
 | `FilePicker` (importar respaldo) | Storage Access Framework | `UIDocumentPickerViewController` |
 | `CardReader` (enviar fotos y recibir JSON) | SDK de Firebase AI Logic para Android | SDK de Firebase AI Logic para iOS (Swift), expuesto a Kotlin con una interfaz |
+| `IdentitySource` (entrar con Apple o Google, D66) | Credential Manager, solo Google | `ASAuthorizationController` para Apple y `ASWebAuthenticationSession` con PKCE para Google |
 | Verificación de la app (App Check) | Play Integrity | App Attest |
 
 Toda la lógica (qué avisos existen, cuándo, con qué texto) vive en código común. Las implementaciones por plataforma solo ejecutan.
@@ -305,7 +345,9 @@ Reglas: la UI solo observa estado y envía eventos. Toda escritura pasa por un c
 ## 9. Modelo de datos
 
 ```kotlin
-enum class Species { DOG, CAT, REPTILE, BIRD, SMALL_MAMMAL, OTHER }
+enum class Species { DOG, CAT, REPTILE, BIRD, SMALL_MAMMAL, RABBIT, FISH, TURTLE, OTHER }
+enum class HealthEventKind { VISIT, DIAGNOSIS, SURGERY, STERILIZATION, NOTE, SYMPTOM, HEAT, PREGNANCY }
+enum class DocumentKind { TRAVEL, INSURANCE, MICROCHIP, PEDIGREE, OTHER }
 enum class Sex { FEMALE, MALE }
 enum class DatePrecision { EXACT, MONTH, YEAR }
 enum class RecordSource { SCAN, MANUAL }
@@ -319,7 +361,9 @@ data class Pet(
   val birthDate: LocalDate?, val birthDatePrecision: DatePrecision?,
   val distinguishingMarks: String?,          // "mancha blanca en la cola"
   val ownerName: String?, val ownerAddress: String?,
-  val photoPath: String?,
+  val photoPath: String?, val microchip: String?,
+  val allergies: String?, val conditions: String?,   // se ven en el carnet y en el PDF (D67)
+  val vetId: String?, val food: Food?,               // Food: nombre, presentación, cantidad, horas, lo que le cae mal, notas
   val createdAt: Instant, val updatedAt: Instant, val deletedAt: Instant?
 )
 
@@ -365,6 +409,30 @@ data class CareTask(
 
 data class WeightEntry(
   val id: String, val petId: String, val date: LocalDate, val grams: Int,   // en gramos para evitar decimales
+  val createdAt: Instant, val updatedAt: Instant, val deletedAt: Instant?
+)
+
+data class Medication(                        // D67: lo que indicó la veterinaria
+  val id: String, val petId: String, val name: String, val dose: String?,
+  val everyHours: Int, val start: LocalDateTime,   // primera dosis, en hora local
+  val endDate: LocalDate?, val reminderEnabled: Boolean,
+  val createdAt: Instant, val updatedAt: Instant, val deletedAt: Instant?
+)
+
+data class DoseLog(                           // "Ya se la di"; dose = número de la dosis, desde 0
+  val medicationId: String, val dose: Int, val givenAt: Instant,
+  val updatedAt: Instant, val deletedAt: Instant?
+)
+
+data class HealthEvent(                       // historial médico, síntomas, celo y gestación
+  val id: String, val petId: String, val kind: HealthEventKind,
+  val date: LocalDate, val endDate: LocalDate?, val title: String?, val notes: String?, val photoIds: List<String>,
+  val createdAt: Instant, val updatedAt: Instant, val deletedAt: Instant?
+)
+
+data class PetDocument(                       // seguro, certificado de viaje, pedigrí...
+  val id: String, val petId: String, val kind: DocumentKind, val title: String?,
+  val expiresOn: LocalDate?, val notes: String?, val photoIds: List<String>,
   val createdAt: Instant, val updatedAt: Instant, val deletedAt: Instant?
 )
 
@@ -464,6 +532,7 @@ Función pura que, a partir de las vacunas con `nextDateConfirmed`, los cuidados
 - 7 días antes, 1 día antes y el mismo día, a la hora preferida (9:00 por defecto) `[Propuesta]`.
 - Texto: "A {nombre} le toca su {vacuna o cuidado} en {n} días", "Mañana le toca su {…} a {nombre}", "Hoy le toca su {…} a {nombre}".
 - Cuidados: `nextDate = lastDate + intervalValue` en días o en meses de calendario según `intervalUnit`. La app no sugiere intervalos; los pone el dueño `[Decidido]`.
+- Medicinas (D67): a la hora de cada dosis sin marcar, hasta 30 por adelantado. Sin aviso previo ni seguimiento.
 - Pasada la fecha sin registrar nada: un aviso "¿Ya le pusiste su {…} a {nombre}?" a los 3 días, que abre el registro para marcarlo hecho `[Propuesta]`.
 
 ### Programación por plataforma
@@ -476,9 +545,9 @@ Función pura que, a partir de las vacunas con `nextDateConfirmed`, los cuidados
 
 ## 12. Compartir en PDF
 
-- Página A4 vertical: encabezado con nombre de la app, foto y datos de la mascota, tabla de vacunas (fecha, tipos, producto, lote, vencimiento, veterinaria), próximas fechas, desparasitaciones y otros cuidados (última vez y próxima), historial de peso y fotos de la cartilla en páginas siguientes. Cada parte se puede desmarcar (D58).
+- Página A4 vertical: encabezado con nombre de la app, foto y datos de la mascota, tabla de vacunas (fecha, tipos, producto, lote, vencimiento, veterinaria), próximas fechas, medicinas en curso, desparasitaciones y otros cuidados (última vez y próxima), historial de peso y fotos de la cartilla en páginas siguientes. Cada parte se puede desmarcar (D58).
 - Pie: "Generado por la app el {fecha}. Los datos fueron registrados por el dueño; verificar con la cartilla original."
-- No incluye dirección ni propietario salvo que se marquen.
+- Alergias y condiciones van arriba, con los datos (se pueden desmarcar). La dirección nunca se incluye (D34); el propietario, solo si se marca.
 - Se genera en el teléfono, sin internet.
 
 ## 13. Respaldo
@@ -490,12 +559,12 @@ Función pura que, a partir de las vacunas con `nextDateConfirmed`, los cuidados
 
 ## 14. Privacidad, seguridad y tiendas
 
-- Sin cuenta ni nube: los datos quedan en el teléfono. Las fotos solo salen para leerlas con Gemini a través de Firebase AI Logic.
+- Sin nube: los datos quedan en el teléfono, con o sin cuenta. Si la persona entra, Firebase Auth guarda su nombre, su correo y un ID (D66). Las fotos solo salen para leerlas con Gemini a través de Firebase AI Logic.
 - Con usuarios reales, usar el nivel de pago de la Gemini Developer API. Según los términos de Google, el contenido enviado en el nivel gratuito puede usarse para mejorar sus productos `[Verificar en los términos vigentes antes del lanzamiento]`.
 - La política de privacidad debe decir que las fotos se envían a Google para leerlas y que la app no tiene servidor propio que las guarde.
 - Datos personales: nombre y dirección del propietario, ambos opcionales.
 - Sin datos personales en logs, en Sentry ni en analítica (configurar Sentry para no enviar PII ni capturas de pantalla).
-- Sin cuenta, no aplica la obligación de las tiendas de borrar cuenta. Ajustes incluye "Borrar todos los datos".
+- Las tiendas obligan a poder eliminar la cuenta: está en Ajustes → Tu cuenta, y en Apple además revoca el permiso. Google Play pide también una página web para hacerlo `[Pendiente]`. Ajustes incluye "Borrar todos los datos", que cierra la sesión.
 - Google Play: completar la sección de seguridad de datos (fotos enviadas para procesamiento, no guardadas).
 - App Store: etiquetas de privacidad, `PrivacyInfo.xcprivacy` y textos de permiso de cámara y fotos en español.
 - `[Pendiente]` revisar con asesoría las obligaciones de la ley peruana de protección de datos personales y redactar la política de privacidad.
@@ -506,7 +575,7 @@ Función pura que, a partir de las vacunas con `nextDateConfirmed`, los cuidados
 - Todo elemento interactivo con descripción para TalkBack y VoiceOver; íconos decorativos ocultos.
 - Orden de foco lógico; los campos con error anuncian el error.
 - Texto hasta 200 % sin cortes. Probar la barra inferior con texto grande.
-- Idioma es-PE con Compose Resources. Fechas dd/MM/aaaa, peso en kg con coma decimal, días con plural correcto ("1 día", "2 días").
+- Idiomas es-PE (por defecto) e inglés (D68), con Compose Resources. En español, peso en kg con coma decimal; en inglés, con punto, días con plural correcto ("1 día", "2 días").
 
 ## 16. Métricas
 

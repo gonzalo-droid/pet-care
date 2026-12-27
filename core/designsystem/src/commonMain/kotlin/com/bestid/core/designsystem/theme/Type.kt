@@ -11,21 +11,23 @@ import com.bestid.core.designsystem.resources.Res
 import com.bestid.core.designsystem.resources.nunito_bold
 import com.bestid.core.designsystem.resources.nunito_extrabold
 import com.bestid.core.designsystem.resources.nunito_medium
+import com.bestid.core.designsystem.resources.paytone_one
 import org.jetbrains.compose.resources.Font
 
 /**
- * Escala tipográfica de la sección 7. Todo en `sp` para respetar la escala de texto del sistema.
+ * Escala tipográfica de la sección 7: Paytone One en títulos y números grandes, Nunito en el resto.
+ * Todo en `sp` para respetar la escala de texto del sistema.
  * Ningún estilo baja de 13 sp.
  */
 @Immutable
 data class BestIdTypography(
-    /** 44/800, el número de días que faltan (prototipo de Inicio) */
+    /** 44, Paytone One: el número de días que faltan */
     val hero: TextStyle,
-    /** 32/800 */
+    /** 30, Paytone One: título de las pantallas de una sola idea */
     val display: TextStyle,
-    /** 26/800 */
+    /** 26, Paytone One */
     val title: TextStyle,
-    /** 20/800 */
+    /** 20, Paytone One */
     val subtitle: TextStyle,
     /** 18/800 */
     val card: TextStyle,
@@ -54,18 +56,23 @@ internal fun nunitoFontFamily(): FontFamily = FontFamily(
     Font(Res.font.nunito_extrabold, FontWeight.ExtraBold),
 )
 
-internal fun bestIdTypography(family: FontFamily): BestIdTypography {
+@Composable
+internal fun paytoneFontFamily(): FontFamily = FontFamily(Font(Res.font.paytone_one, FontWeight.Normal))
+
+internal fun bestIdTypography(family: FontFamily, titleFamily: FontFamily): BestIdTypography {
     fun style(size: Int, weight: FontWeight, lineHeight: Int) = TextStyle(
         fontFamily = family,
         fontWeight = weight,
         fontSize = size.sp,
         lineHeight = lineHeight.sp,
     )
+    // Paytone One trae un solo peso: pedir otro haría que el sistema lo engorde.
+    fun title(size: Int, lineHeight: Int) = style(size, FontWeight.Normal, lineHeight).copy(fontFamily = titleFamily)
     return BestIdTypography(
-        hero = style(44, FontWeight.ExtraBold, 48),
-        display = style(32, FontWeight.ExtraBold, 40),
-        title = style(26, FontWeight.ExtraBold, 32),
-        subtitle = style(20, FontWeight.ExtraBold, 26),
+        hero = title(44, 50),
+        display = title(30, 36),
+        title = title(26, 32),
+        subtitle = title(20, 26),
         card = style(18, FontWeight.ExtraBold, 24),
         body = style(16, FontWeight.Bold, 22),
         bodyStrong = style(16, FontWeight.ExtraBold, 22),

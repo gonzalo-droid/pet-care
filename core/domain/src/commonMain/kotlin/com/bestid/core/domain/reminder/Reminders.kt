@@ -5,7 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** A qué apunta un aviso; al tocarlo se abre ese registro. */
-enum class ReminderRefType { VACCINE, CARE }
+enum class ReminderRefType { VACCINE, CARE, MEDICATION }
 
 /** Momento del aviso respecto de la fecha (sección 11). */
 enum class ReminderKind(val daysFromDue: Int) {
@@ -28,6 +28,9 @@ sealed interface ReminderSubject {
     data class Vaccine(val typeLabel: String?) : ReminderSubject
 
     data class Care(val kind: CareKind, val title: String?) : ReminderSubject
+
+    /** Se avisa a la hora de cada dosis, con lo que anotó la persona. */
+    data class Medication(val name: String, val dose: String?) : ReminderSubject
 }
 
 /** Un aviso que debería estar programado. */

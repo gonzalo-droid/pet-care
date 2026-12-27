@@ -9,3 +9,7 @@
 # Crashlytics (CRA-02): conservar archivo y línea para que el mapping de R8 dé trazas legibles.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Cuenta (D66): CredentialManager busca por nombre su proveedor de Google Play Services.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

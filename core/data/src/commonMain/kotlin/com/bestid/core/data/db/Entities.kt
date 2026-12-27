@@ -25,6 +25,11 @@ data class PetEntity(
     val deletedAt: Long?,
     /** v4: microchip. */
     val microchip: String? = null,
+    /** v5: alergias, condiciones, comida (JSON) y su veterinaria. */
+    val allergies: String? = null,
+    val conditions: String? = null,
+    val food: String? = null,
+    val vetId: String? = null,
 )
 
 @Entity(tableName = "vets")
@@ -122,4 +127,62 @@ data class PhotoEntity(
     val width: Int,
     val height: Int,
     val createdAt: Long,
+)
+
+/** v5: medicinas, sus dosis dadas, lo anotado en Salud y los documentos. */
+@Entity(tableName = "medications", indices = [Index("petId")])
+data class MedicationEntity(
+    @PrimaryKey val id: String,
+    val petId: String,
+    val name: String,
+    val dose: String?,
+    val everyHours: Int,
+    val start: String,
+    val endDate: String?,
+    val reminderEnabled: Boolean,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+)
+
+@Entity(tableName = "dose_logs", indices = [Index("medicationId")])
+data class DoseLogEntity(
+    /** "medicationId:dose": una fila por dosis. */
+    @PrimaryKey val id: String,
+    val medicationId: String,
+    val dose: Int,
+    val givenAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+)
+
+@Entity(tableName = "health_events", indices = [Index("petId")])
+data class HealthEventEntity(
+    @PrimaryKey val id: String,
+    val petId: String,
+    val kind: String,
+    val date: String,
+    val endDate: String?,
+    val title: String?,
+    val notes: String?,
+    /** JSON */
+    val photoIds: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
+)
+
+@Entity(tableName = "pet_documents", indices = [Index("petId")])
+data class PetDocumentEntity(
+    @PrimaryKey val id: String,
+    val petId: String,
+    val kind: String,
+    val title: String?,
+    val expiresOn: String?,
+    val notes: String?,
+    /** JSON */
+    val photoIds: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long?,
 )

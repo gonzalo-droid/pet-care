@@ -1,5 +1,10 @@
 package com.bestid.feature.onboarding
 
+import com.bestid.feature.onboarding.resources.permission_title_medication
+import com.bestid.feature.onboarding.resources.permission_example_title_medication
+import com.bestid.feature.onboarding.resources.permission_example_body_medication
+import com.bestid.feature.onboarding.resources.permission_celebration_medication
+import com.bestid.feature.onboarding.resources.permission_body_medication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,7 +82,7 @@ class NotificationPermissionViewModel(
  * aviso y recién entonces pide el permiso del sistema. "Ahora no" está permitido.
  */
 @Composable
-fun NotificationPermissionScreen(onDone: () -> Unit, viewModel: NotificationPermissionViewModel = koinViewModel()) {
+fun NotificationPermissionScreen(onDone: () -> Unit, forMedication: Boolean = false, viewModel: NotificationPermissionViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val requester = rememberNotificationPermissionRequester { onDone() }
     val name = state.pet?.name ?: stringResource(Res.string.permission_pet_fallback)
@@ -102,27 +107,29 @@ fun NotificationPermissionScreen(onDone: () -> Unit, viewModel: NotificationPerm
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CelebrationBadge(
-            if (state.vaccineCount > 0) {
+            if (forMedication) {
+                stringResource(Res.string.permission_celebration_medication, name)
+            } else if (state.vaccineCount > 0) {
                 pluralStringResource(Res.plurals.permission_celebration_vaccines, state.vaccineCount, name, state.vaccineCount)
             } else {
                 stringResource(Res.string.permission_celebration_care, name)
             },
         )
         Text(
-            stringResource(Res.string.permission_title),
+            stringResource(if (forMedication) Res.string.permission_title_medication else Res.string.permission_title),
             style = BestIdTheme.typography.title,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            stringResource(Res.string.permission_body),
+            stringResource(if (forMedication) Res.string.permission_body_medication else Res.string.permission_body),
             style = BestIdTheme.typography.body,
             color = BestIdTheme.colors.muted,
             textAlign = TextAlign.Center,
         )
         NotificationPreview(
-            title = stringResource(Res.string.permission_example_title, name),
-            body = stringResource(Res.string.permission_example_body, name),
+            title = stringResource(if (forMedication) Res.string.permission_example_title_medication else Res.string.permission_example_title, name),
+            body = stringResource(if (forMedication) Res.string.permission_example_body_medication else Res.string.permission_example_body, name),
         )
     }
 }

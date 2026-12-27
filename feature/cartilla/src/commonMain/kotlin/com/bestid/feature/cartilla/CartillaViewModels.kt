@@ -1,7 +1,7 @@
 package com.bestid.feature.cartilla
 
-import com.bestid.core.ui.attempt
-import kotlinx.coroutines.flow.asStateFlow
+import com.bestid.core.ui.displayName
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bestid.core.domain.port.AppClock
@@ -10,32 +10,42 @@ import com.bestid.core.domain.schedule.NextDueCalculator
 import com.bestid.core.domain.usecase.DeleteVaccineRecord
 import com.bestid.core.domain.usecase.GetPhotos
 import com.bestid.core.domain.usecase.GetVet
+import com.bestid.core.domain.usecase.ObserveCareTasks
+import com.bestid.core.domain.usecase.ObserveHealthEvents
 import com.bestid.core.domain.usecase.ObservePet
 import com.bestid.core.domain.usecase.ObserveSelectedPet
 import com.bestid.core.domain.usecase.ObserveVaccineRecord
 import com.bestid.core.domain.usecase.ObserveVaccineRecords
 import com.bestid.core.domain.usecase.ObserveVaccineTypes
+import com.bestid.core.model.CareTask
+import com.bestid.core.model.HealthEvent
+import com.bestid.core.model.HealthEventKind
 import com.bestid.core.model.Pet
 import com.bestid.core.model.Photo
 import com.bestid.core.model.VaccineRecord
 import com.bestid.core.model.VaccineType
 import com.bestid.core.model.Vet
+import com.bestid.core.ui.Retry
+import com.bestid.core.ui.attempt
+import com.bestid.core.ui.label
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import com.bestid.core.ui.Retry
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** Etiqueta de cada tipo de un registro, con el catálogo cargado. */
+@Composable
 internal fun List<String>.labels(types: Map<String, VaccineType>): List<String> =
-    mapNotNull { id -> types[id]?.label }
+    mapNotNull { id -> types[id]?.displayName() }
 
 data class CartillaState(
     val loading: Boolean = true,
@@ -47,7 +57,33 @@ data class CartillaState(
     val nextDue: NextDue? = null,
     /** Registros con la fecha próxima o algún tipo sin confirmar (igual que Inicio). */
     val toConfirm: Int = 0,
+    /**
+     * Cuidados y visitas, para las especies sin vacunas en el catálogo y sin ninguna registrada.
+     * `null` = se muestra el álbum de vacunas.
+     */
+    val care: CareAlbum? = null,
+    val today: LocalDate? = null,
 )
+
+/** El álbum de quien no lleva vacunas: lo que viene y lo ya hecho, del más reciente al más antiguo. */
+data class CareAlbum(val next: CareTask?, val done: List<Done>) {
+    sealed interface Done {
+        val date: LocalDate
+
+        data class Care(val task: CareTask, override val date: LocalDate) : Done
+        data class Visit(val event: HealthEvent) : Done {
+            override val date: LocalDate get() = event.date
+        }
+    }
+
+    companion object {
+        fun of(cares: List<CareTask>, events: List<HealthEvent>) = CareAlbum(
+            next = cares.filter { it.nextDate != null }.minByOrNull { it.nextDate!! },
+            done = (cares.mapNotNull { task -> task.lastDate?.let { Done.Care(task, it) } } +
+                events.filter { it.kind == HealthEventKind.VISIT }.map { Done.Visit(it) }).sortedByDescending { it.date },
+        )
+    }
+}
 
 /** Cartilla (C1): registros de la mascota seleccionada, del más reciente al más antiguo. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -55,6 +91,8 @@ class CartillaViewModel(
     observeSelectedPet: ObserveSelectedPet,
     observeRecords: ObserveVaccineRecords,
     observeTypes: ObserveVaccineTypes,
+    observeCares: ObserveCareTasks,
+    observeEvents: ObserveHealthEvents,
     clock: AppClock,
 ) : ViewModel() {
     private val retryCartillaState = Retry()
@@ -65,7 +103,8 @@ class CartillaViewModel(
                 if (pet == null) {
                     flowOf(CartillaState(loading = false))
                 } else {
-                    combine(observeRecords(pet.id), observeTypes()) { records, types ->
+                    combine(observeRecords(pet.id), observeTypes(), observeCares(pet.id), observeEvents(pet.id)) { records, types, cares, events ->
+                        val hasCatalog = types.any { pet.species in it.species }
                         CartillaState(
                             loading = false,
                             pet = pet,
@@ -73,6 +112,8 @@ class CartillaViewModel(
                             types = types.associateBy { it.id },
                             nextDue = NextDueCalculator.nextDue(records, clock.today()),
                             toConfirm = records.count { (it.nextDate != null && !it.nextDateConfirmed) || it.typeIdsToConfirm.isNotEmpty() },
+                            care = if (hasCatalog || records.isNotEmpty()) null else CareAlbum.of(cares, events),
+                            today = clock.today(),
                         )
                     }
                 }

@@ -101,7 +101,7 @@ class SaveVaccineRecord(
             typeIds = typeIds.distinct(),
             typeIdsToConfirm = existing?.typeIdsToConfirm.orEmpty() - typeIds.toSet(),
             items = items,
-            vetId = resolveVet(draft.vetName, draft.vetContact),
+            vetId = vets.resolve(draft.vetName, draft.vetContact, clock, ids),
             source = existing?.source ?: RecordSource.MANUAL,
             sourcePhotoIds = draft.sourcePhotoIds.distinct(),
             stickerPhotoId = draft.stickerPhotoId,
@@ -127,20 +127,21 @@ class SaveVaccineRecord(
                 ).also { types.insert(it) }.id
         }
     }
+}
 
-    private suspend fun resolveVet(name: String?, contact: String?): String? {
-        val cleanName = name.cleaned() ?: return null
-        val cleanContact = contact.cleaned()
-        val now = clock.now()
-        val existing = vets.observeAll().first().firstOrNull { it.name.normalized() == cleanName.normalized() }
-        return when {
-            existing == null -> Vet(ids.newId(), cleanName, cleanContact, now, now, null).also { vets.upsert(it) }.id
-            cleanContact != null && cleanContact != existing.contact -> {
-                vets.upsert(existing.copy(contact = cleanContact, updatedAt = now))
-                existing.id
-            }
-            else -> existing.id
+/** La veterinaria con ese nombre: reutiliza la que ya existe (y actualiza su teléfono) o la crea. */
+internal suspend fun VetRepository.resolve(name: String?, contact: String?, clock: AppClock, ids: IdGenerator): String? {
+    val cleanName = name.cleaned() ?: return null
+    val cleanContact = contact.cleaned()
+    val now = clock.now()
+    val existing = observeAll().first().firstOrNull { it.name.normalized() == cleanName.normalized() }
+    return when {
+        existing == null -> Vet(ids.newId(), cleanName, cleanContact, now, now, null).also { upsert(it) }.id
+        cleanContact != null && cleanContact != existing.contact -> {
+            upsert(existing.copy(contact = cleanContact, updatedAt = now))
+            existing.id
         }
+        else -> existing.id
     }
 }
 

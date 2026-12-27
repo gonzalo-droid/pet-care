@@ -1,9 +1,12 @@
 package com.bestid.core.domain.reminder
 
 import com.bestid.core.domain.port.AppClock
+import com.bestid.core.domain.port.AppearanceStore
+import com.bestid.core.domain.port.LanguageChoice
 import com.bestid.core.domain.port.CareTaskRepository
 import com.bestid.core.domain.port.NotificationPermission
 import com.bestid.core.domain.port.NotificationScheduler
+import com.bestid.core.domain.port.MedicationRepository
 import com.bestid.core.domain.port.PetRepository
 import com.bestid.core.domain.port.ReminderSettingsStore
 import com.bestid.core.domain.port.ScheduledNotificationRepository
@@ -30,6 +33,7 @@ class SyncReminders(
     private val pets: PetRepository,
     private val records: VaccineRecordRepository,
     private val cares: CareTaskRepository,
+    private val medications: MedicationRepository,
     private val types: VaccineTypeRepository,
     private val settings: ReminderSettingsStore,
     private val scheduled: ScheduledNotificationRepository,
@@ -50,6 +54,8 @@ class SyncReminders(
                 reminderTime = settings.reminderTime.first(),
                 now = clock.now(),
                 timeZone = timeZone(),
+                medications = medications.observeAll().first(),
+                doses = medications.observeDoses().first(),
             ),
         ) + listOfNotNull(testReminder(activePets.firstOrNull()?.name))
         val current = scheduled.getAll()
@@ -89,7 +95,7 @@ class SyncReminders(
 
 /**
  * Mantiene los avisos al día mientras la app está abierta: vuelve a sincronizar cuando cambian
- * mascotas, vacunas, cuidados o la hora preferida (y una vez al empezar, que cubre "al abrir la app").
+ * mascotas, vacunas, cuidados, medicinas, la hora preferida o el idioma (y una vez al empezar, que cubre "al abrir la app").
  * La primera sincronización de cada arranque reprograma todo: si la base vino de un respaldo del
  * sistema (Android Auto Backup o restaurar el iPhone), la tabla de avisos programados dice que ya
  * existen, pero el sistema operativo del teléfono nuevo no los tiene (D35).
@@ -98,17 +104,22 @@ class ReminderCoordinator(
     private val pets: PetRepository,
     private val records: VaccineRecordRepository,
     private val cares: CareTaskRepository,
+    private val medications: MedicationRepository,
     private val settings: ReminderSettingsStore,
+    private val appearance: AppearanceStore,
     private val sync: SyncReminders,
 ) {
     @OptIn(FlowPreview::class)
     suspend fun run() {
-        var first = true
-        combine(pets.observePets(), records.observeAll(), cares.observeAll(), settings.reminderTime) { _, _, _, _ -> }
+        // El texto de un aviso se escribe al programarlo: con otro idioma, todos se escriben de nuevo.
+        var written: LanguageChoice? = null
+        val treatments = combine(medications.observeAll(), medications.observeDoses(), ::Pair)
+        val data = combine(pets.observePets(), records.observeAll(), cares.observeAll(), treatments) { _, _, _, _ -> }
+        combine(data, settings.reminderTime, appearance.appearance) { _, _, look -> look.language }
             .debounce(DEBOUNCE)
-            .collect {
-                sync(force = first)
-                first = false
+            .collect { language ->
+                sync(force = language != written)
+                written = language
             }
     }
 

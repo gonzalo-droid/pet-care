@@ -23,7 +23,7 @@ enum class TopLevelDestination(
     val icon: DrawableResource,
 ) {
     HOME(HomeGraph, HomeGraph::class, Res.string.tab_home, BestIdIcons.Home),
-    CARTILLA(CartillaGraph, CartillaGraph::class, Res.string.tab_cartilla, BestIdIcons.Vaccines),
+    CARTILLA(CartillaGraph, CartillaGraph::class, Res.string.tab_cartilla, BestIdIcons.Album),
     HEALTH(HealthGraph, HealthGraph::class, Res.string.tab_health, BestIdIcons.Health),
-    PET(PetGraph, PetGraph::class, Res.string.tab_pet, BestIdIcons.PetsFilled),
+    PET(PetGraph, PetGraph::class, Res.string.tab_pet, BestIdIcons.Tag),
 }

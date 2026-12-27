@@ -58,7 +58,7 @@ class ReminderEngineTest {
         cares: List<CareTask> = emptyList(),
         pets: List<Pet> = listOf(lilith),
         limit: Int = 50,
-    ) = ReminderEngine.plan(ReminderInput(pets, records, cares, types, LocalTime(9, 0), now, lima, limit))
+    ) = ReminderEngine.plan(ReminderInput(pets, records, cares, types, LocalTime(9, 0), now, lima, limit = limit))
 
     @Test
     fun threeRemindersAndFollowUpAtPreferredHourInLima() {

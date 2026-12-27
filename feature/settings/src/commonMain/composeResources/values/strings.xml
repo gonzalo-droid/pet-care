@@ -3,37 +3,48 @@
     <!-- Ajustes (A1) -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_back">Volver</string>
-    <string name="settings_backup">Respaldo</string>
-    <string name="settings_backup_last">Último respaldo: %1$s</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_automatic">Automático</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_title">Idioma de la app</string>
+    <string name="settings_language_note">Lo que tú escribiste, como nombres y notas, no cambia.</string>
+    <string name="settings_language_auto_hint">El de tu teléfono</string>
+    <string name="settings_language_es">Español</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_data">Tus datos</string>
+    <string name="settings_backup">Respaldo en archivo</string>
+    <string name="settings_backup_last">Último: %1$s</string>
     <string name="settings_backup_never">Aún no exportaste un respaldo</string>
     <string name="settings_reminders">Avisos</string>
     <string name="settings_reminder_time">Hora de los avisos</string>
-    <string name="settings_reminder_time_value">%1$d:%2$s %3$s</string>
-    <string name="settings_am">a. m.</string>
-    <string name="settings_pm">p. m.</string>
     <string name="settings_reminder_time_dialog">¿A qué hora te avisamos?</string>
     <string name="settings_reminder_time_hint">Los avisos de vacunas y cuidados llegan a esta hora.</string>
     <string name="settings_reminders_state">Avisos en este teléfono</string>
     <string name="settings_reminders_on">Activados</string>
     <string name="settings_reminders_off">Apagados</string>
-    <string name="settings_reminders_enable">Activar avisos</string>
-    <string name="settings_privacy">Privacidad</string>
-    <string name="settings_privacy_body">Tus datos y fotos se guardan solo en este teléfono: BestID no tiene cuenta ni servidor. Solo salen del teléfono cuando tú compartes una ficha o exportas un respaldo. Si la app se cierra por un error, envía un informe técnico sin tus datos para poder arreglarlo.</string>
+    <string name="settings_privacy_body">Los datos y las fotos de tus mascotas se guardan solo en este teléfono: BestID no los recibe. Solo salen del teléfono cuando tú compartes una ficha o exportas un respaldo. Si entras con una cuenta, solo guardamos tu nombre y tu correo. Si la app se cierra por un error, envía un informe técnico sin tus datos para poder arreglarlo.</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_terms">Términos y condiciones</string>
-    <string name="settings_about">Acerca de</string>
+    <string name="settings_about">BestID</string>
+    <string name="settings_legal">Legal</string>
     <string name="settings_about_us">Sobre nosotros</string>
     <string name="settings_contact">Escríbenos</string>
     <string name="settings_contact_subject">BestID: consulta</string>
     <string name="settings_contact_body">\n\n—\nBestID %1$s · %2$s</string>
     <string name="settings_share">Compartir la app</string>
+    <string name="settings_share_hint">Por WhatsApp o donde quieras</string>
     <string name="settings_share_text">Yo llevo la cartilla de vacunas de mi mascota en BestID, y me avisa de las próximas. Descárgala aquí: %1$s</string>
     <string name="settings_rate">Dejar una reseña</string>
-    <string name="settings_about_body">BestID te ayuda a llevar la cartilla de vacunas de tu mascota. No reemplaza la opinión de tu veterinaria.</string>
-    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_about_body">No reemplaza la opinión de tu veterinaria.</string>
+    <string name="settings_version">BestID %1$s</string>
     <string name="settings_delete_all">Borrar todos los datos</string>
+    <string name="settings_delete_hint">De este teléfono</string>
     <string name="settings_delete_title">¿Borrar todos los datos?</string>
-    <string name="settings_delete_body">Se borran todas las mascotas, vacunas, cuidados, pesos, fotos y avisos de este teléfono. No se puede deshacer. Si quieres conservarlos, exporta un respaldo antes.</string>
+    <string name="settings_delete_body">Se borran de este teléfono todas las mascotas, con sus vacunas, medicinas, cuidados, historial médico, pesos, documentos, fotos y avisos. No se puede deshacer. Si quieres conservarlos, exporta un respaldo antes.</string>
+    <string name="settings_delete_account">También se cierra tu sesión, pero tu cuenta no se elimina: eso se hace en Tu cuenta.</string>
     <string name="settings_delete_confirm">Borrar todo</string>
     <string name="settings_tools">Herramientas de prueba</string>
     <string name="settings_open_catalog">Ver catálogo de componentes</string>
@@ -42,9 +53,32 @@
     <string name="settings_test_reminder_denied_body">Sin el permiso, el aviso de prueba no puede llegar. Actívalo en los ajustes del teléfono.</string>
     <string name="settings_test_reminder_done">Listo. Cierra la app o reinicia el teléfono: el aviso debería llegar en 1 minuto.</string>
 
+    <!-- Tu cuenta (A3, D66) -->
+    <string name="account_title">Tu cuenta</string>
+    <string name="account_guest_title">Estás como invitado</string>
+    <string name="account_guest_body">Entrar es opcional. Tus datos se guardan en este teléfono.</string>
+    <string name="account_provider">Entraste con %1$s</string>
+    <string name="provider_apple">Apple</string>
+    <string name="provider_google">Google</string>
+    <string name="account_pets">Tus mascotas</string>
+    <string name="account_data">Tus datos</string>
+    <string name="account_data_title">Guardados en este teléfono</string>
+    <string name="account_data_body">Tu cuenta no guarda una copia. Para pasarlos a otro teléfono, usa el respaldo en archivo.</string>
+    <string name="account_sign_out">Cerrar sesión</string>
+    <string name="account_sign_out_hint">Al cerrar sesión, los datos se quedan en este teléfono.</string>
+    <string name="account_delete">Eliminar cuenta</string>
+    <string name="account_deleting">Eliminando la cuenta…</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_body">Se borra tu cuenta de BestID. No se puede deshacer. Para confirmar que eres tú, te pediremos entrar con %1$s una vez más.</string>
+    <string name="account_delete_pets">%1$s y sus avisos se quedan en este teléfono.</string>
+    <string name="account_delete_keep">Conservar mi cuenta</string>
+    <string name="account_delete_failed_title">No pudimos eliminar tu cuenta</string>
+    <string name="account_delete_failed_body">Tu cuenta sigue abierta. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="account_delete_other_body">Confirmaste con otra cuenta. Inténtalo de nuevo con la que ves en esta pantalla.</string>
+
     <!-- Respaldo (A2) -->
     <string name="backup_title">Respaldo</string>
-    <string name="backup_body">El respaldo es un archivo con tus mascotas, vacunas, cuidados, pesos y fotos. Guárdalo en Drive, en Archivos o envíatelo por WhatsApp. Para pasar tus datos a otro teléfono, impórtalo allí.</string>
+    <string name="backup_body">El respaldo es un archivo con todo lo que anotaste de tus mascotas, también las fotos. Guárdalo en Drive, en Archivos o envíatelo por WhatsApp. Para pasar tus datos a otro teléfono, impórtalo allí.</string>
     <string name="backup_last">Último respaldo exportado: %1$s</string>
     <string name="backup_never">Aún no exportaste un respaldo.</string>
     <string name="backup_export">Exportar respaldo</string>
@@ -82,16 +116,28 @@
     <string name="backup_error_too_new">Ese respaldo se hizo con una versión más nueva de BestID. Actualiza la app e inténtalo de nuevo.</string>
     <string name="backup_error_export">No pudimos crear el respaldo. Inténtalo de nuevo.</string>
     <string name="backup_restore_title">Restaurar respaldo</string>
-    <string name="backup_restore_body">Elige el archivo .zip que exportaste desde BestID en tu otro teléfono. Se agregarán sus mascotas, vacunas, cuidados, pesos y fotos.</string>
+    <string name="backup_restore_body">Elige el archivo .zip que exportaste desde BestID en tu otro teléfono. Se agregará todo lo que tiene de tus mascotas, también las fotos.</string>
     <string name="backup_continue">Continuar</string>
     <string name="settings_licenses">Licencias</string>
     <string name="licenses_title">Licencias</string>
     <string name="licenses_intro">BestID usa software de código abierto. Gracias a quienes lo hacen.</string>
     <string name="licenses_apache_title">Apache License 2.0</string>
-    <string name="licenses_apache_body">Kotlin, Compose Multiplatform, AndroidX (Room, DataStore, Navigation, Lifecycle), Koin, kotlinx (coroutines, serialization, datetime), Ktor, Coil, Okio, Firebase Crashlytics y los íconos Material Symbols.</string>
+    <string name="licenses_apache_body">Kotlin, Compose Multiplatform, AndroidX (Room, DataStore, Navigation, Lifecycle, Credentials), Koin, kotlinx (coroutines, serialization, datetime), Ktor, Coil, Okio, Firebase Crashlytics y los íconos Material Symbols.</string>
     <string name="licenses_ofl_title">SIL Open Font License 1.1</string>
-    <string name="licenses_ofl_body">La fuente Nunito.</string>
+    <string name="licenses_ofl_body">Las fuentes Nunito y Paytone One.</string>
     <string name="licenses_sqlite">SQLite es de dominio público.</string>
     <string name="licenses_show_text">Ver el texto de la licencia</string>
     <string name="licenses_hide_text">Ocultar el texto</string>
+    <plurals name="backup_done_medications">
+        <item quantity="one">1 medicina</item>
+        <item quantity="other">%1$d medicinas</item>
+    </plurals>
+    <plurals name="backup_done_events">
+        <item quantity="one">1 registro del historial</item>
+        <item quantity="other">%1$d registros del historial</item>
+    </plurals>
+    <plurals name="backup_done_documents">
+        <item quantity="one">1 documento</item>
+        <item quantity="other">%1$d documentos</item>
+    </plurals>
 </resources>

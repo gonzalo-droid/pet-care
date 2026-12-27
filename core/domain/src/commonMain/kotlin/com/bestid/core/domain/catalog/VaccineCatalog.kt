@@ -34,4 +34,15 @@ object VaccineCatalog {
      */
     fun suggestedFor(all: List<VaccineType>, species: Species): List<VaccineType> =
         all.filter { species in it.species }
+
+    private val english = mapOf(
+        "Tos de perreras" to "Kennel cough",
+        "Rabia" to "Rabies",
+        "Rinotraqueítis" to "Rhinotracheitis",
+        "Panleucopenia" to "Panleukopenia",
+        "Leucemia" to "Leukemia",
+    )
+
+    /** El nombre en el idioma de la app. Los demás se escriben igual, o los escribió la persona. */
+    fun nameIn(language: String, label: String): String = if (language == "en") english[label] ?: label else label
 }

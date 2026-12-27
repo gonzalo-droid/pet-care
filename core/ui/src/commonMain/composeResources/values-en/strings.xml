@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <plurals name="days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="species_dog">Dog</string>
+    <string name="species_dog_female">Dog</string>
+    <string name="species_cat">Cat</string>
+    <string name="species_cat_female">Cat</string>
+    <string name="species_reptile">Reptile</string>
+    <string name="species_bird">Bird</string>
+    <string name="species_small_mammal">Rodent</string>
+    <string name="species_rabbit">Rabbit</string>
+    <string name="species_fish">Fish</string>
+    <string name="species_turtle">Turtle</string>
+    <string name="species_other">Other</string>
+    <string name="sex_female">Female</string>
+    <string name="sex_male">Male</string>
+    <string name="list_and">%1$s and %2$s</string>
+    <string name="separator_dot">%1$s · %2$s</string>
+    <string name="care_deworm_internal">Internal deworming</string>
+    <string name="care_deworm_external">External deworming</string>
+    <string name="care_other">Other care</string>
+    <string name="vaccine_cat_triple">Feline triple</string>
+    <string name="vaccine_and_more">%1$s and %2$d more</string>
+    <string name="care_done_today">Done today</string>
+    <string name="care_done_message">Marked as done today</string>
+    <string name="action_undo">Undo</string>
+    <string name="weight_kg">%1$s kg</string>
+    <string name="photo_take">Take photo</string>
+    <string name="photo_gallery">Choose from gallery</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="photo_camera_denied_title">The camera has no permission</string>
+    <string name="photo_camera_denied_body">To take photos, allow the camera in your phone's settings. You can also choose them from the gallery.</string>
+    <plurals name="photo_failed">
+        <item quantity="one">We couldn't open 1 photo. Try another one.</item>
+        <item quantity="other">We couldn't open %1$d photos. Try other ones.</item>
+    </plurals>
+    <string name="state_load_error">We couldn't load the data. Try again.</string>
+    <string name="state_save_error">We couldn't save the changes. Try again.</string>
+    <string name="state_delete_error">We couldn't delete it. Try again.</string>
+    <string name="sign_in_apple">Continue with Apple</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_in_connecting">Connecting…</string>
+    <string name="sign_in_failed_title">We couldn't sign you in</string>
+    <string name="sign_in_failed_body">Check your internet connection and your account, and try again.</string>
+    <string name="sign_in_other_body">That email already has a BestID account. Sign in with the button you used the first time.</string>
+    <string name="time_am">AM</string>
+    <string name="time_pm">PM</string>
+    <string name="time_value">%1$d:%2$s %3$s</string>
+    <string name="time_hour">%1$d %2$s</string>
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="dose_give">Mark as given</string>
+    <string name="dose_given_message">Dose marked as given</string>
+    <string name="dose_last">Last given: %1$s</string>
+    <string name="dose_next">Next dose: %1$s</string>
+    <string name="event_visit">Visit</string>
+    <string name="event_diagnosis">Diagnosis</string>
+    <string name="event_surgery">Surgery</string>
+    <string name="event_sterilization">Spay or neuter</string>
+    <string name="event_note">Note</string>
+    <string name="event_symptom">Symptom</string>
+    <string name="event_heat">Heat</string>
+    <string name="event_pregnancy">Pregnancy</string>
+    <string name="document_travel">Travel certificate</string>
+    <string name="document_insurance">Insurance</string>
+    <string name="document_microchip">Microchip registration</string>
+    <string name="document_pedigree">Pedigree</string>
+    <string name="document_other">Other document</string>
+    <string name="photos_label">Photos</string>
+    <string name="photos_add">Add photo</string>
+    <string name="photos_description">Photo %1$d</string>
+    <string name="photos_view">View photo</string>
+    <string name="vet_call">Call</string>
+    <plurals name="age_years">
+        <item quantity="one">%1$d year old</item>
+        <item quantity="other">%1$d years old</item>
+    </plurals>
+    <plurals name="age_months">
+        <item quantity="one">%1$d month old</item>
+        <item quantity="other">%1$d months old</item>
+    </plurals>
+    <string name="day_today_inline">today</string>
+    <string name="day_tomorrow_inline">tomorrow</string>
+    <string name="language_code">en</string>
+    <string name="decimal_separator">.</string>
+</resources>

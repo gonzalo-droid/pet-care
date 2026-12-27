@@ -1,30 +1,32 @@
 # Flujo de humo (TST-08): bienvenida → primera mascota → Inicio → Ajustes → Licencias.
-# Corre igual en Android e iOS (mismo identificador). Uso: .github/scripts/e2e.sh
+# Corre igual en Android e iOS (mismo identificador) y con el teléfono en español o en inglés.
+# Uso: .github/scripts/e2e.sh
 appId: com.nekodojo.bestid
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "La cartilla de tu mascota.*"
+    visible: "(La cartilla de tu mascota|Your pet's vaccination booklet).*"
     timeout: 30000
-- tapOn: "Saltar"
-- tapOn: "Empezar sin fotos"
-- assertVisible: "Nueva mascota"
-- tapOn: "Ej. Lilith"
+- tapOn: "Saltar|Skip"
+- tapOn: "Agregar mascota|Add pet"
+- assertVisible: "Nueva mascota|New pet"
+- tapOn: "Perro|Dog"
+- tapOn: "Ej. Lilith|E.g. Lilith"
 - inputText: "Toby"
 - hideKeyboard
-- tapOn: "Perro"
 - scrollUntilVisible:
-    element: "Guardar mascota"
-- tapOn: "Guardar mascota"
+    element: "Guardar mascota|Save pet"
+- tapOn: "Guardar mascota|Save pet"
 - extendedWaitUntil:
     visible: ".*Toby.*"
     timeout: 15000
-- tapOn: "Ajustes"
-- assertVisible: "Respaldo"
+- tapOn: "Ajustes|Settings"
 - scrollUntilVisible:
-    element: "Licencias"
-- tapOn: "Licencias"
+    element: "Respaldo en archivo|Backup file"
+- scrollUntilVisible:
+    element: "Licencias|Licenses"
+- tapOn: "Licencias|Licenses"
 - assertVisible: "Apache License 2.0"
 - assertVisible: "SIL Open Font License 1.1"
 - takeScreenshot: build/e2e/licencias

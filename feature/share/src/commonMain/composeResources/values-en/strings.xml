@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_title">Share summary</string>
+    <string name="share_close">Close</string>
+    <string name="share_preview">PDF preview</string>
+    <string name="share_include">What should we include?</string>
+    <string name="share_vaccines">Vaccines with lot and date</string>
+    <string name="share_card_photos">Photos of the booklet</string>
+    <string name="share_care">Medicines, deworming and care</string>
+    <string name="share_weight">Weight history</string>
+    <string name="share_owner">Owner's name</string>
+    <string name="share_no_address">The address is never included in the summary.</string>
+    <string name="share_button">Share PDF</string>
+    <string name="share_hint">Choose WhatsApp or another app in the next step.</string>
+    <string name="share_no_pet">Add a pet to share their summary.</string>
+    <string name="share_error">We couldn't create the PDF. Try again.</string>
+    <string name="share_no_vaccines_preview">No vaccines recorded</string>
+    <plurals name="share_vaccine_count">
+        <item quantity="one">%1$d vaccine</item>
+        <item quantity="other">%1$d vaccines</item>
+    </plurals>
+    <string name="pdf_brand">BestID · Health summary</string>
+    <string name="pdf_file_name">Summary-%1$s.pdf</string>
+    <string name="pdf_file_fallback">pet</string>
+    <string name="pdf_section_data">Details</string>
+    <string name="pdf_species">Species</string>
+    <string name="pdf_sex">Sex</string>
+    <string name="pdf_breed">Breed</string>
+    <string name="pdf_birth">Date of birth</string>
+    <string name="pdf_birth_approx">%1$s (approximate)</string>
+    <string name="pdf_marks">Distinctive markings</string>
+    <string name="pdf_microchip">Microchip</string>
+    <string name="pdf_owner">Owner</string>
+    <string name="pdf_section_next">Next dose</string>
+    <string name="pdf_next_line">%1$s: %2$s</string>
+    <string name="pdf_next_unconfirmed">%1$s: %2$s (date to confirm)</string>
+    <string name="pdf_next_none">No upcoming dates recorded.</string>
+    <string name="pdf_vaccine_fallback">Vaccine</string>
+    <string name="pdf_section_vaccines">Vaccines</string>
+    <string name="pdf_col_date">Date</string>
+    <string name="pdf_col_types">Types</string>
+    <string name="pdf_col_product">Product and lot</string>
+    <string name="pdf_col_expiry">Expires</string>
+    <string name="pdf_col_vet">Vet</string>
+    <string name="pdf_lot">lot %1$s</string>
+    <string name="pdf_no_vaccines">No vaccines recorded.</string>
+    <string name="pdf_section_care">Deworming and care</string>
+    <string name="pdf_col_care">Care</string>
+    <string name="pdf_col_last">Last time</string>
+    <string name="pdf_col_next">Next</string>
+    <string name="pdf_section_weight">Weight history</string>
+    <string name="pdf_col_weight">Weight</string>
+    <string name="pdf_page">Booklet, page %1$d</string>
+    <string name="pdf_footer">Created by BestID on %1$s. The details were entered by the owner; check them against the original booklet.</string>
+    <string name="share_alerts">Allergies and conditions</string>
+    <string name="pdf_allergies">Allergies</string>
+    <string name="pdf_conditions">Conditions</string>
+    <string name="pdf_section_medications">Current medicines</string>
+    <string name="pdf_col_medication">Medicine</string>
+    <string name="pdf_col_dose">Prescribed dose</string>
+    <string name="pdf_col_frequency">Frequency</string>
+    <string name="pdf_col_until">Until</string>
+    <plurals name="pdf_every_hours">
+        <item quantity="one">Every hour</item>
+        <item quantity="other">Every %1$d hours</item>
+    </plurals>
+</resources>

@@ -1,6 +1,6 @@
 # BestID
 
-App móvil (Android e iOS) que digitaliza la cartilla de vacunación de mascotas con una foto, guarda el historial y avisa las próximas vacunas y desparasitaciones. Mercado inicial: Perú. Idioma de la UI: español (es-PE).
+App móvil (Android e iOS) que digitaliza la cartilla de vacunación de mascotas con una foto, guarda el historial y avisa las próximas vacunas y desparasitaciones. Mercado inicial: Perú. Idiomas de la UI: español (es-PE, por defecto) e inglés.
 
 **Fuente de verdad:** `docs/SYSTEM_DESIGN.md`. Léelo completo antes de la primera tarea y vuelve a la sección que corresponda antes de cada hito. Si algo de este archivo choca con ese documento, gana el documento y avísame.
 
@@ -22,7 +22,7 @@ App móvil (Android e iOS) que digitaliza la cartilla de vacunación de mascotas
 - Errores: Firebase Crashlytics con los SDK nativos, solo fatales y solo en release (D48, reemplaza a Sentry). Proyecto de Firebase `bestid-c931a`.
 - Lectura de cartilla: detrás de la interfaz `CardReader`; la tecnología se decide antes de M3 (D4, D29).
 - Ktor client (para la alternativa de servicio propio de la sección 10).
-- Sin backend propio, sin login y sin sincronización en el MVP. Todo se guarda en el teléfono.
+- Sin backend propio y sin sincronización en el MVP. Todo se guarda en el teléfono. El ingreso con Google, Apple o como invitado es opcional y solo local, con Firebase Auth por REST (D66, `docs/CUENTA.md`).
 
 ## Estructura
 
@@ -31,7 +31,7 @@ App móvil (Android e iOS) que digitaliza la cartilla de vacunación de mascotas
 /composeApp          raíz de la UI compartida: App(), navegación, Koin, MainViewController de iOS
 /core/model          entidades y enums (Kotlin puro)
 /core/designsystem   tokens, AppTheme, componentes con previews, íconos, fuente, catálogo
-/core/ui             presentación compartida entre features: etiquetas (especie, sexo), fechas es-PE, plurales
+/core/ui             presentación compartida entre features: etiquetas (especie, sexo), fechas, plurales
 /core/navigation     rutas tipadas; los features navegan solo a través de ellas
 /core/domain         casos de uso, validaciones, próxima dosis, ReminderEngine y puertos (repositorios, avisos)
 /core/data           Room, DataStore, repositorios, fotos y respaldo
@@ -46,11 +46,11 @@ Un feature nunca depende de otro feature. `core/designsystem` no depende de `cor
 
 ## Reglas que no se rompen
 
-1. **Design system primero:** colores, tipografía (Nunito incluida en la app), radios y espaciados salen solo de los tokens de la sección 7 vía `AppTheme`. Ninguna pantalla define colores o tamaños sueltos. Si falta una variante, se agrega al componente.
+1. **Design system primero:** colores, tipografía (Paytone One en títulos y Nunito en el resto, incluidas en la app), radios y espaciados salen solo de los tokens de la sección 7 vía `AppTheme`. Ninguna pantalla define colores o tamaños sueltos. Si falta una variante, se agrega al componente.
 2. **Accesibilidad:** toques de 48 dp o más, ningún texto bajo 13 sp, contraste de 4,5:1 o más, estados nunca solo por color, `contentDescription` en íconos con acción, texto hasta 200 % sin cortes.
-3. **Textos** en Compose Resources (es-PE), nunca escritos en el código.
+3. **Textos** en Compose Resources, nunca escritos en el código. Cada texto va en `values` (es-PE) y en `values-en`.
 4. **Código de plataforma** solo detrás de las interfaces de la sección 8 (`ImagePicker`, `ImageProcessor`, `NotificationScheduler`, `PdfRenderer`, `ShareSheet`, `FilePicker`, `CardReader`) y `DatePicker` (D14). La lógica de avisos vive en `ReminderEngine`, común y pura.
-5. **La IA propone, la persona confirma:** nada leído de la cartilla se guarda sin confirmación, y un dato ilegible queda vacío, nunca se inventa.
+5. **Sin consejo veterinario:** la app nunca sugiere dosis, intervalos ni diagnósticos (D67). **La IA propone, la persona confirma:** nada leído de la cartilla se guarda sin confirmación, y un dato ilegible queda vacío, nunca se inventa.
 6. **Privacidad:** sin datos personales en logs, Crashlytics ni analítica. Sin claves ni secretos en el repositorio. `google-services.json` y `GoogleService-Info.plist` van en `.gitignore`.
 7. **Datos de prueba:** las fotos reales de cartillas no se suben al repositorio. Ponlas en `testdata/private/`, que va en `.gitignore`.
 8. **Base de datos:** entidades con UUID, `createdAt`, `updatedAt` y `deletedAt`. Cada cambio de esquema trae su migración.
@@ -68,4 +68,4 @@ Un feature nunca depende de otro feature. `core/designsystem` no depende de `cor
 
 ## Fuera del MVP (no implementar)
 
-Cuenta y nube, enlace compartible, tema oscuro (la app fuerza tema claro), citas, recetas, gastos, QR, panel para veterinarias, cobro.
+Copia en la nube, enlace compartible, citas, recetas, gastos, QR, panel para veterinarias, cobro.

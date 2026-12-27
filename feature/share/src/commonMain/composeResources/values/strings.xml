@@ -7,7 +7,7 @@
     <string name="share_include">¿Qué incluimos?</string>
     <string name="share_vaccines">Vacunas con lote y fecha</string>
     <string name="share_card_photos">Fotos de la cartilla</string>
-    <string name="share_care">Desparasitaciones y cuidados</string>
+    <string name="share_care">Medicinas, desparasitaciones y cuidados</string>
     <string name="share_weight">Historial de peso</string>
     <string name="share_owner">Nombre del tutor</string>
     <string name="share_no_address">La dirección nunca se incluye en la ficha.</string>
@@ -17,7 +17,7 @@
     <string name="share_error">No pudimos crear el PDF. Inténtalo de nuevo.</string>
     <string name="share_no_vaccines_preview">Sin vacunas registradas</string>
     <plurals name="share_vaccine_count">
-        <item quantity="one">1 vacuna</item>
+        <item quantity="one">%1$d vacuna</item>
         <item quantity="other">%1$d vacunas</item>
     </plurals>
 
@@ -56,4 +56,16 @@
     <string name="pdf_col_weight">Peso</string>
     <string name="pdf_page">Cartilla, página %1$d</string>
     <string name="pdf_footer">Generado por BestID el %1$s. Los datos fueron registrados por el tutor; verificar con la cartilla original.</string>
+    <string name="share_alerts">Alergias y condiciones</string>
+    <string name="pdf_allergies">Alergias</string>
+    <string name="pdf_conditions">Condiciones</string>
+    <string name="pdf_section_medications">Medicinas en curso</string>
+    <string name="pdf_col_medication">Medicina</string>
+    <string name="pdf_col_dose">Dosis indicada</string>
+    <string name="pdf_col_frequency">Frecuencia</string>
+    <string name="pdf_col_until">Hasta</string>
+    <plurals name="pdf_every_hours">
+        <item quantity="one">Cada hora</item>
+        <item quantity="other">Cada %1$d horas</item>
+    </plurals>
 </resources>
