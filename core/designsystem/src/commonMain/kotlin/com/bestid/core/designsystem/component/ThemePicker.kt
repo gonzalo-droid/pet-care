@@ -65,7 +65,7 @@ fun ThemePicker(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Uni
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .background(if (selected) colors.primarySoft else colors.surface, BestIdTheme.shapes.pill)
-                        .padding(horizontal = BestIdTheme.spacing.xs, vertical = BestIdTheme.spacing.xxs),
+                        .padding(BestIdTheme.spacing.xxs),
                 )
             }
         }
